@@ -49,7 +49,7 @@ it('creates a paddock once and rejects an edit with a stale version',async()=>{
 
 it('uses a database-generated cut without confusing query time with transaction start',async()=>{
  const result=await asRole(ADMIN,async c=>{
-  const start=(await c.query('SELECT ganpro_now_ms() t')).rows[0].t;
+  const start=(await c.query('SELECT floor(extract(epoch FROM clock_timestamp())*1000)::bigint t')).rows[0].t;
   const snapshot=(await c.query('SELECT ganpro_treasury_snapshot() data')).rows[0].data;
   expect(snapshot.as_of).toBeGreaterThanOrEqual(Number(start));return snapshot;
  });

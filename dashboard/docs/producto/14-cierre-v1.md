@@ -1,3 +1,5 @@
+> Actualización posterior: [Supabase real y corrección 83](15-actualizacion-supabase.md). Los resultados y limitaciones siguientes describen el incremento original.
+
 # Implementación y verificación de Ganpro V1
 
 Esta entrega implementa las correcciones del [informe inicial](AUDITORIA_BASE.md) sobre

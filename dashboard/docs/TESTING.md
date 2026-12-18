@@ -123,3 +123,9 @@ El iniciador de navegador crea una credencial service_role local de prueba para 
 Sólo acepta bases locales `_tests`, fuerza Supabase de prueba y escucha en loopback. No exporta la clave
 ni se utiliza para arrancar un deployment. Los formularios cerrados siguen montados para conservar borradores;
 los tests deben buscar controles dentro del diálogo visible, evitando coincidencias con opciones ocultas.
+
+Las fixtures ahora reproducen los GRANT EXECUTE predeterminados de Supabase.
+La migración 83 cierra los helpers a clientes y conserva los RPC autorizados.
+La prueba de reloj usa directamente clock_timestamp(), sin exigir un helper interno como API pública.
+Las tres regresiones de runtime cubren grants explícitos a anon, pgcrypto en extensions y el intercambio
+reservado al servidor. Probarlas también en PostgreSQL 17, como el proyecto real.

@@ -88,3 +88,5 @@ La app puede capturar en campo sin conexión, mostrando lo pendiente y sin afirm
 El responsable puede obtener una explicación del resultado y actuar desde el registro relacionado sin volver a cargarlo.
 
 Estado de la implementación actual: [Cierre V1 y verificación](14-cierre-v1.md).
+
+Ejecución sobre Supabase: [Actualización real, preservación y pendientes](15-actualizacion-supabase.md).

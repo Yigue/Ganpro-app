@@ -7,6 +7,8 @@ WITH functions AS (
  AND p.prokind='f'
 )
 SELECT
+ NOT EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND starts_with(p.proname,'ganpro_') AND has_function_privilege('anon',p.oid,'EXECUTE')) AS funciones_api_sin_acceso_anonimo,
+ (SELECT coalesce(array_to_string(p.proconfig,',') LIKE '%extensions%',false) FROM pg_proc p WHERE p.oid=to_regprocedure('public.ganpro_device_register(uuid,text,uuid)')) AS runtime_83_compatible,
  to_regprocedure('public.ganpro_v1_capabilities()') IS NOT NULL AS contrato_82_instalado,
  to_regprocedure('public.ganpro_device_register(uuid,text,uuid)') IS NOT NULL AS dispositivos_66_instalados,
  to_regprocedure('public.ganpro_weight_review(jsonb)') IS NOT NULL AS revision_pesos_81_instalada,

@@ -1,13 +1,13 @@
 # Adopción y despliegue
 
-La entrega V1 requiere las migraciones 01–82 y la nueva app Expo.
+La entrega V1 requiere las migraciones 01–83 y la nueva app Expo.
 Consultar [cierre V1](producto/14-cierre-v1.md) para la transición de dispositivos y los pendientes de aceptación.
 
-Este PR no aplica cambios a Supabase ni publica Vercel. Antes de habilitarlo:
+La aplicación sobre el proyecto Ganpro-app está registrada en [actualización real de Supabase](producto/15-actualizacion-supabase.md). No se desplegó Vercel desde esa ejecución. Para otra base o una instalación nueva:
 
 1. Respaldar y ensayar una copia de la base actual, incluyendo tablas móviles.
 2. Aplicar las migraciones del dashboard en orden. Las 01–05 ya existentes no se
-   reejecutan en una base que las tiene registradas. Las incorporadas por esta entrega son 63–82. Los paquetes 56→60, 60→62 y 62→82 están congelados por tramo y tienen precondiciones; no usarlos para completar una instalación parcial sin diagnosticarla.
+   reejecutan en una base que las tiene registradas. Las incorporadas por esta entrega son 63–83. Los paquetes 56→60, 60→62 y 62→82 están congelados por tramo y tienen precondiciones; después de 82 aplicar 83 para los permisos de Supabase y pgcrypto; no usarlos para completar una instalación parcial sin diagnosticarla.
 3. Si hay caravanas/RFID duplicados, la migración 08 se detiene: resolverlos con
    el responsable del campo, conservando trazabilidad; no fusiona datos sola.
    Los FK NOT VALID preservan huérfanos anteriores para conciliación explícita;

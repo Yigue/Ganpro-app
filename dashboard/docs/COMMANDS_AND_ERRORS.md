@@ -115,3 +115,16 @@ Para credenciales usar SecureStore, nunca AsyncStorage ni logs. Las exportacione
 explícitas y contienen capturas/recibos, sin la URL de autorización.
 
 La preparación de push v3 convierte únicamente relaciones opcionales vacías a NULL y el estado legado PENDING a PENDIENTE. No completa referencias requeridas ni transforma tareas terminadas en pendientes.
+
+## Permisos en Supabase administrado (83)
+
+Supabase puede asignar EXECUTE directamente a anon/authenticated/service_role al crear funciones.
+Revocar únicamente PUBLIC no elimina esas asignaciones. Cada helper nuevo debe revocar explícitamente
+los cuatro destinatarios y conceder sólo la entrada pública necesaria; no abrir una función interna
+para evitar un error de permisos. Las funciones ganpro_ tienen search_path fijo con pg_catalog,
+public y extensions, ya que pgcrypto reside en extensions en Supabase.
+
+83 conserva para authenticated el dispatcher, consultas autorizadas y gestión administrativa de dispositivos.
+Sync y el intercambio de credenciales sólo se conceden a service_role. Los triggers y helpers se ejecutan
+bajo el propietario del comando. Antes de publicar, ejecutar las pruebas con los permisos predeterminados
+de la plataforma y comprobar también una instalación de pgcrypto fuera de public.
