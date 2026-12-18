@@ -57,8 +57,9 @@ No hacer desde ellos ventas, pagos, modificaciones de stock o emails.
 La auditoría de negocio es `command_audit`, escrita por triggers en la transacción,
 con actor, origen, clave y antes/después. Contiene datos del establecimiento y su
 lectura requiere perfil autenticado. Los recibos no tienen política de lectura
-para clientes. La app móvil conserva su identidad de sync por clave; su auditoría
-no atribuye una persona que el protocolo v3 no transmite.
+para clientes. La app actual conserva la identidad del operador y del dispositivo autorizado.
+`command_audit.device_id` vincula capturas enviadas por ese teléfono. La clave compartida anterior
+sólo puede habilitarse durante una transición controlada y no acredita identidad individual.
 
 ## Contratos del campo
 
@@ -90,3 +91,27 @@ Ver [STOCK_FIELD_WORKFLOWS.md](STOCK_FIELD_WORKFLOWS.md) para flujos, condicione
 comerciales, calendario anual, recomendaciones climáticas y migraciones 57–60.
 
 Las altas de catálogo, programación, raciones, suplementos y precios usan `batch` para conservar el recibo al reenviar. `repro.service` y `config.paddock` agregan validación transaccional; requieren migraciones 61–62. El corte de tesorería es de sólo lectura y no genera asientos. Ver [correcciones analíticas](producto/13-correcciones-analisis.md).
+
+## Contrato V1, migraciones 63–82
+
+- `company.funding`, `company.reverse` y `company.asset-open`: sólo admin. Capital, interés y correcciones conservan vínculos y recibos; la apertura de un activo no registra caja.
+- `counterparty.save` usa versión de edición; los documentos mantienen el nombre histórico.
+- `analysis.save` conserva un corte de stock, documentos y precios con fuentes/supuestos; un reenvío devuelve el mismo corte.
+- `stock.weight-review`: sólo admin, versión y respaldo obligatorio; conserva valor y fecha de la pesada.
+- `health.apply-many` valida el grupo completo y aplica en una transacción con destinatarios fijos.
+- Los errores se muestran por etiqueta de campo y el diálogo conserva el borrador. El envío se realiza dentro de una transición React para impedir que el reset automático borre entradas rechazadas.
+
+Cada teléfono usa un token revocable y un operador aprobado. El servidor valida la credencial,
+el `device_id` y el rol en cada intercambio. El móvil primero publica sus identidades locales,
+luego envía comandos con clave estable y por último actualiza recibos, retiro e información confirmada.
+No procesar una cola antes de recuperarla del almacenamiento. Una respuesta HTTP 200 sin recibo válido
+no confirma una captura. Una respuesta perdida mantiene la clave; un rechazo de negocio conserva el registro
+para revisión. Cambiar de operador no autoriza a reenviar capturas bajo otra identidad.
+
+Las lecturas conservan `captureId`; pesos y traslados locales se escriben por batch atómico.
+Los pesos comerciales colectivos no forman parte de la GDP individual. Un peso antiguo sin procedencia
+queda identificado para revisión, sin completar su origen a partir de su importe.
+Para credenciales usar SecureStore, nunca AsyncStorage ni logs. Las exportaciones de recuperación son
+explícitas y contienen capturas/recibos, sin la URL de autorización.
+
+La preparación de push v3 convierte únicamente relaciones opcionales vacías a NULL y el estado legado PENDING a PENDIENTE. No completa referencias requeridas ni transforma tareas terminadas en pendientes.

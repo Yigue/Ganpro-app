@@ -46,7 +46,6 @@ export function RadarAnimation({
     return () => {
       rings.forEach(sv => cancelAnimation(sv));
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const animStyle0 = useAnimatedStyle(() => ({

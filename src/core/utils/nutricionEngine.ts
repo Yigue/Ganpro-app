@@ -1,3 +1,4 @@
+import {individualDailyGain} from '@shared/utils/herdMetrics';
 /**
  * Simplified INTA/NRC Beef maintenance requirements.
  * Based on: MS (kg/día) = 0.017 × PV^0.75 for maintenance
@@ -59,30 +60,7 @@ export function calcularBalanceNutricional(params: {
  * @param pesajes Array of { timestamp: Unix ms, valor: kg }
  */
 export function calcularGDP(
-  pesajes: Array<{ timestamp: number; valor: number }>
+  pesajes: { timestamp: number; valor: number }[]
 ): number | null {
-  if (pesajes.length < 2) return null;
-
-  // Sort ascending by timestamp
-  const sorted = [...pesajes].sort((a, b) => a.timestamp - b.timestamp);
-
-  // Convert timestamps to days from first measurement
-  const t0 = sorted[0].timestamp;
-  const points = sorted.map((p) => ({
-    x: (p.timestamp - t0) / 86_400_000, // days
-    y: p.valor,
-  }));
-
-  const n = points.length;
-  const sumX = points.reduce((acc, p) => acc + p.x, 0);
-  const sumY = points.reduce((acc, p) => acc + p.y, 0);
-  const sumXY = points.reduce((acc, p) => acc + p.x * p.y, 0);
-  const sumX2 = points.reduce((acc, p) => acc + p.x * p.x, 0);
-
-  const denominator = n * sumX2 - sumX * sumX;
-  if (denominator === 0) return null;
-
-  // Slope = GDP in kg/day
-  const slope = (n * sumXY - sumX * sumY) / denominator;
-  return slope;
+  return individualDailyGain(pesajes);
 }

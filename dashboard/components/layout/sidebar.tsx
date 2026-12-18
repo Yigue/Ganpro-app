@@ -20,6 +20,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <nav className="flex flex-col gap-0.5">
+      <Link href="/buscar" onClick={onNavigate} className="mb-3 rounded border px-3 py-2 text-sm">Buscar animal, tercero o comprobante</Link>
       {NAV_GROUPS.map(group=><section key={group.label} className="mb-3 border-b pb-3 last:border-0"><h2 className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{group.label}</h2>{group.items.map(({ href, label, icon: Icon }) => {
         const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
         return (
@@ -43,8 +44,8 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 function Brand({ establecimiento, renspa }: Pick<Props, 'establecimiento' | 'renspa'>) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-lg font-bold text-primary-foreground">G</div>
+    <div className="flex min-w-0 items-center gap-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary text-lg font-bold text-primary-foreground">G</div>
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{establecimiento}</p>
         {renspa && <p className="truncate text-xs text-muted-foreground">RENSPA {renspa}</p>}
@@ -83,7 +84,7 @@ export function Sidebar(props: Props) {
 
       <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-card/95 px-4 py-3 backdrop-blur lg:hidden">
         <Brand {...props} />
-        <button onClick={() => setOpen(true)} className="rounded-md p-2 hover:bg-muted" aria-label="Abrir menú">
+        <button onClick={() => setOpen(true)} className="shrink-0 rounded-md p-2 hover:bg-muted" aria-label="Abrir menú">
           <Menu className="h-5 w-5" />
         </button>
       </header>
@@ -94,7 +95,7 @@ export function Sidebar(props: Props) {
           <div className="absolute inset-y-0 left-0 flex w-72 flex-col gap-6 bg-card p-4 shadow-xl">
             <div className="flex items-center justify-between">
               <Brand {...props} />
-              <button onClick={() => setOpen(false)} className="rounded-md p-2 hover:bg-muted" aria-label="Cerrar menú">
+              <button onClick={() => setOpen(false)} className="shrink-0 rounded-md p-2 hover:bg-muted" aria-label="Cerrar menú">
                 <X className="h-5 w-5" />
               </button>
             </div>

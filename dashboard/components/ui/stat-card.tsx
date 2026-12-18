@@ -22,7 +22,7 @@ export function StatCard({
       </div>
       <p
         className={cn(
-          'mt-2 text-2xl font-semibold tabular-nums',
+          'mt-2 break-words text-2xl font-semibold tabular-nums',
           tone === 'success' && 'text-success',
           tone === 'warning' && 'text-warning',
           tone === 'danger' && 'text-danger',

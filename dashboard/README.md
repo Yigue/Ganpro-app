@@ -47,15 +47,15 @@ supabase/seed.sql                   datos de demostración
 3. **Variables de entorno** (ver `.env.example`):
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`: solo servidor, la usa el endpoint de sync
-   - `SYNC_API_KEY`: generala con `openssl rand -hex 24`
-4. Desplegá y creá tu usuario en `/login`. **El primero queda como admin**; los siguientes entran como asesor (solo lectura) hasta que el admin les cambie el rol en Configuración.
-5. **App GanPro**: en Ajustes, URL de sincronización = `https://<tu-dashboard>.vercel.app/api/k/<SYNC_API_KEY>` (el admin la copia desde Configuración → Sincronización).
+   - `GANPRO_ALLOW_LEGACY_SYNC=false`: mantener desactivado; `SYNC_API_KEY` sólo para una transición explícita con la app anterior.
+4. Desplegá y creá tu usuario en `/login`. Las cuentas nuevas quedan pendientes de aprobación, sin acceso al establecimiento. Un admin existente autoriza desde Configuración. Para una base vacía, el operador del proyecto debe establecer el primer admin siguiendo [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+5. **App GanPro**: el administrador autoriza cada teléfono y su operador en Configuración → Dispositivos; copia la URL generada en Ajustes del teléfono. La app guarda la credencial en SecureStore. Requiere una nueva compilación nativa.
 
 En local: `cp .env.example .env.local`, completá los valores y `npm install && npm run dev`.
 
 ## Sincronización
 
-- La app no cambia: sigue usando `GET /sync/pull`, `POST /sync/push` y `GET /sync/ping`.
+- Se conserva el esquema WatermelonDB v3 y sus rutas pull/push/ping. La app actual agrega comandos con recibo, persistencia de lecturas y autorización individual del dispositivo. Ver [cierre V1](docs/producto/14-cierre-v1.md).
 - Cada tabla tiene `server_created_at` / `server_updated_at` (los mantiene un trigger) y los borrados quedan en `sync_tombstones`, así que lo que se edita en el dashboard también baja al celular.
 - El push se rechaza con 409 si un registro cambió en el servidor después del último pull; WatermelonDB hace pull y reintenta.
 - Las columnas nuevas del dashboard (por ejemplo `acta_numero` o `dolar_oficial`) son opcionales: la app v3 las ignora y el push solo actualiza las columnas que manda.

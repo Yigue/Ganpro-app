@@ -1,3 +1,5 @@
+> Registro anterior. El incremento actual y sus condiciones de aceptación están en [14-cierre-v1.md](14-cierre-v1.md).
+
 # Ejecución del plan
 
 Alcance confirmado: toda la hacienda es propia; capitalización y propiedad de terceros quedan fuera de V1.
@@ -70,7 +72,7 @@ No se dispone de conexión Supabase/Vercel real en este entorno; no se inspeccio
 El usuario compartió un diagnóstico: falta el contrato 60. Ver evidencia y actualización protegida en 12-verificacion.md.
 La compilación nativa y el ensayo del lector/teléfono siguen pendientes; las pruebas puras no los sustituyen.
 
-Persisten decisiones y trabajos de S0/S1: saldos iniciales, fuentes de costos ambiguas,
+En ese incremento anterior persistían decisiones y trabajos de S0/S1: saldos iniciales, fuentes de costos ambiguas,
 procedencia de pesos históricos y contrato autenticado de comandos para cada dispositivo.
 Un comprobante sanitario manual sin vínculo explícito no puede deduplicarse contra una aplicación por importe o fecha.
 El costo histórico por lote/cabeza y la paridad financiera móvil tampoco se dan por resueltos en este incremento.

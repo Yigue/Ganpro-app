@@ -1,12 +1,12 @@
 import {AnimalRepository} from '@data/repositories/AnimalRepository';
 import { useRef, useCallback, useEffect } from 'react';
-import { TextInput, AppState, AppStateStatus, Keyboard } from 'react-native';
-import { useScanStore } from '@store/scanStore';
+import type { TextInput, AppStateStatus} from 'react-native';
+import { AppState, Keyboard } from 'react-native';
+import { useScanStore,useScanRecovery } from '@store/scanStore';
 import { useDatabase } from '@shared/hooks/useDatabase';
 import { useHapticFeedback } from '@shared/hooks/useHapticFeedback';
 import { useSoundFeedback } from '@shared/hooks/useSoundFeedback';
 import { normalizeRfid, isValidRfid } from '@shared/utils/rfidUtils';
-import type AnimalModel from '@data/models/AnimalModel';
 
 const SINGLE_DEBOUNCE_MS = 300;
 const CONTINUOUS_DEBOUNCE_MS = 3000;
@@ -85,6 +85,7 @@ export function useRFIDScanner(): UseRFIDScannerReturn {
 
   const processRfid = useCallback(
     async (rawId: string) => {
+      if(!useScanRecovery.getState().ready)return;
       const rfid = normalizeRfid(rawId);
       if (!isValidRfid(rfid)) return;
 
@@ -120,11 +121,11 @@ export function useRFIDScanner(): UseRFIDScannerReturn {
               estado: animal.estado,
             });
             triggerSuccess();
-            playSuccess();
+            void playSuccess();
           } else {
             hydrateQueueItem(rfid, { status: 'pending_registration' });
             triggerError();
-            playError();
+            void playError();
           }
         } catch (error) {
           hydrateQueueItem(rfid, { status: 'pending', error: 'DB error' });
@@ -143,13 +144,13 @@ export function useRFIDScanner(): UseRFIDScannerReturn {
           if (animal) {
             setPhase('found');
             triggerSuccess();
-            playSuccess();
+            void playSuccess();
             if (eventSheetTimeoutRef.current) clearTimeout(eventSheetTimeoutRef.current);
             eventSheetTimeoutRef.current = setTimeout(() => openEventSheet(), 50);
           } else {
             setPhase('not_found');
             triggerError();
-            playError();
+            void playError();
             if (registrationTimeoutRef.current) clearTimeout(registrationTimeoutRef.current);
             registrationTimeoutRef.current = setTimeout(() => openRegistrationModal(), 50);
           }
@@ -183,7 +184,7 @@ export function useRFIDScanner(): UseRFIDScannerReturn {
     (event: { nativeEvent: { text: string } }) => {
       const rfid = event.nativeEvent.text;
       inputRef.current?.clear();
-      if (rfid) processRfid(rfid);
+      if (rfid) void processRfid(rfid);
     },
     [processRfid]
   );
@@ -192,7 +193,7 @@ export function useRFIDScanner(): UseRFIDScannerReturn {
    * Accumulates characters as they arrive (fallback buffer).
    * Most HID readers terminate with Enter, so onSubmitEditing is primary.
    */
-  const onChangeText = useCallback((_text: string) => {
+  const onChangeText = useCallback(() => {
     // Buffer is read directly from nativeEvent.text in onSubmitEditing
   }, []);
 
@@ -205,7 +206,7 @@ export function useRFIDScanner(): UseRFIDScannerReturn {
    */
   const injectMock = useCallback(
     (rfid: string = MOCK_RFID) => {
-      processRfid(rfid);
+      void processRfid(rfid);
       ensureFocus();
     },
     [processRfid, ensureFocus]

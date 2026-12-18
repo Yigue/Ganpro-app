@@ -1,4 +1,5 @@
-import { Model, Relation } from '@nozbe/watermelondb';
+import type { Relation } from '@nozbe/watermelondb';
+import { Model } from '@nozbe/watermelondb';
 import { field, date, readonly, relation } from '@nozbe/watermelondb/decorators';
 import type AnimalModel from './AnimalModel';
 import type PotreroModel from './PotreroModel';
@@ -13,7 +14,11 @@ export class AnimalMovementModel extends Model {
   @relation('lotes', 'lote_origen_id') loteOrigen!: Relation<LoteModel>;
   @relation('lotes', 'lote_destino_id') loteDestino!: Relation<LoteModel>;
   @field('animal_id') animalId!: string;
-  @date('fecha') fecha!: number;
+  @field('fecha') fecha!: number;
+  @field('lote_origen_id') loteOrigenId!: string | null;
+  @field('lote_destino_id') loteDestinoId!: string | null;
+  @field('potrero_origen_id') potreroOrigenId!: string | null;
+  @field('potrero_destino_id') potreroDestinoId!: string | null;
   @readonly @date('created_at') createdAt!: number;
   @readonly @date('updated_at') updatedAt!: number;
 }

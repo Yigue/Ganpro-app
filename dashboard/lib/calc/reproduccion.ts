@@ -59,19 +59,6 @@ export function prenezPor(lista: Tacto[], animals: Map<string, Animal>, key: (a:
   return [...grupos.entries()].map(([grupo, ts]) => ({ grupo, ...prenez(ts) })).sort((a, b) => b.tactadas - a.tactadas);
 }
 
-/** Preñez atribuible a cada toro según los lotes donde estuvo en servicio. */
-export function prenezPorToro(lista: Tacto[], animals: Map<string, Animal>, servicios: Servicio[]): Prenez[] {
-  const out: Prenez[] = [];
-  for (const s of servicios) {
-    const delLote = lista.filter((t) => animals.get(t.animalId)?.lote_id === s.lote_id);
-    for (const toroId of s.toros) {
-      const toro = animals.get(toroId);
-      out.push({ grupo: toro ? `${toro.id_caravana} (${s.temporada})` : toroId, ...prenez(delLote) });
-    }
-  }
-  return out;
-}
-
 export function ccPromedio(registros: CondicionCorporal[]): number | null {
   if (!registros.length) return null;
   return registros.reduce((a, r) => a + r.score, 0) / registros.length;

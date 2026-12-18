@@ -26,54 +26,38 @@ jest.mock('@shared/hooks/useDatabase', () => ({
   useDatabase: () => mockDatabase,
 }));
 
-const setRfid = jest.fn();
-const setPhase = jest.fn();
-const openRegistrationModal = jest.fn();
-const openEventSheet = jest.fn();
+const mockSetRfid = jest.fn();
+const mockSetPhase = jest.fn();
+const mockOpenRegistrationModal = jest.fn();
+const mockOpenEventSheet = jest.fn();
 
-jest.mock('@store/scanStore', () => ({
-  useScanStore: () => ({
-    setRfid,
-    setPhase,
-    openRegistrationModal,
-    openEventSheet,
-  }),
-}));
+jest.mock('@store/scanStore', () => {
+  const state = () => ({
+    setRfid: mockSetRfid, setPhase: mockSetPhase,
+    openRegistrationModal: mockOpenRegistrationModal, openEventSheet: mockOpenEventSheet,
+    hardwareMode: 'single', batchMode: false, sessionActive: false,
+  });
+  return {useScanRecovery:{getState:()=>({ready:true})},useScanStore: Object.assign((selector: (data: ReturnType<typeof state>) => unknown) => selector(state()), {getState: state})};
+});
 
-const triggerSuccess = jest.fn();
-const triggerError = jest.fn();
+const mockTriggerSuccess = jest.fn();
+const mockTriggerError = jest.fn();
 
 jest.mock('@shared/hooks/useHapticFeedback', () => ({
   useHapticFeedback: () => ({
-    triggerSuccess,
-    triggerError,
+    triggerSuccess: mockTriggerSuccess,
+    triggerError: mockTriggerError,
     triggerSelection: jest.fn(),
     triggerHeavy: jest.fn(),
   }),
 }));
 
-const playSuccess = jest.fn();
-const playError = jest.fn();
+const mockPlaySuccess = jest.fn();
+const mockPlayError = jest.fn();
 
 jest.mock('@shared/hooks/useSoundFeedback', () => ({
-  useSoundFeedback: () => ({ playSuccess, playError }),
+  useSoundFeedback: () => ({ playSuccess: mockPlaySuccess, playError: mockPlayError }),
 }));
-
-// AppState and Keyboard come from react-native — stub them
-jest.mock('react-native', () => {
-  const actual = jest.requireActual('react-native');
-  return {
-    ...actual,
-    AppState: {
-      currentState: 'active',
-      addEventListener: jest.fn(() => ({ remove: jest.fn() })),
-    },
-    Keyboard: {
-      addListener: jest.fn(() => ({ remove: jest.fn() })),
-      dismiss: jest.fn(),
-    },
-  };
-});
 
 // Import the hook AFTER mocks are set up
 import { useRFIDScanner } from '../useRFIDScanner';
@@ -85,14 +69,14 @@ function resetAllMocks() {
   mockFetch.mockReset();
   mockQuery.mockClear();
   mockGet.mockClear();
-  setRfid.mockClear();
-  setPhase.mockClear();
-  openRegistrationModal.mockClear();
-  openEventSheet.mockClear();
-  triggerSuccess.mockClear();
-  triggerError.mockClear();
-  playSuccess.mockClear();
-  playError.mockClear();
+  mockSetRfid.mockClear();
+  mockSetPhase.mockClear();
+  mockOpenRegistrationModal.mockClear();
+  mockOpenEventSheet.mockClear();
+  mockTriggerSuccess.mockClear();
+  mockTriggerError.mockClear();
+  mockPlaySuccess.mockClear();
+  mockPlayError.mockClear();
 }
 
 async function flushPromises() {
@@ -123,9 +107,9 @@ describe('useRFIDScanner', () => {
     await flushPromises();
 
     // Assert
-    expect(setPhase).not.toHaveBeenCalledWith('scanning');
-    expect(setPhase).not.toHaveBeenCalledWith('found');
-    expect(setPhase).not.toHaveBeenCalledWith('not_found');
+    expect(mockSetPhase).not.toHaveBeenCalledWith('scanning');
+    expect(mockSetPhase).not.toHaveBeenCalledWith('found');
+    expect(mockSetPhase).not.toHaveBeenCalledWith('not_found');
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -141,16 +125,16 @@ describe('useRFIDScanner', () => {
     await flushPromises();
 
     // Assert
-    expect(setRfid).toHaveBeenCalledWith('AR123456');
-    expect(setPhase).toHaveBeenCalledWith('scanning');
-    expect(setPhase).toHaveBeenCalledWith('found');
-    expect(triggerSuccess).toHaveBeenCalledTimes(1);
-    expect(playSuccess).toHaveBeenCalledTimes(1);
+    expect(mockSetRfid).toHaveBeenCalledWith('AR123456');
+    expect(mockSetPhase).toHaveBeenCalledWith('scanning');
+    expect(mockSetPhase).toHaveBeenCalledWith('found');
+    expect(mockTriggerSuccess).toHaveBeenCalledTimes(1);
+    expect(mockPlaySuccess).toHaveBeenCalledTimes(1);
   });
 
   it('sets phase=not_found and opens registration when animal missing', async () => {
     // Arrange
-    mockFetch.mockResolvedValueOnce([]);
+    mockFetch.mockResolvedValue([]);
     const { result } = renderHook(() => useRFIDScanner());
 
     // Act
@@ -160,9 +144,9 @@ describe('useRFIDScanner', () => {
     await flushPromises();
 
     // Assert
-    expect(setPhase).toHaveBeenCalledWith('not_found');
-    expect(triggerError).toHaveBeenCalledTimes(1);
-    expect(playError).toHaveBeenCalledTimes(1);
+    expect(mockSetPhase).toHaveBeenCalledWith('not_found');
+    expect(mockTriggerError).toHaveBeenCalledTimes(1);
+    expect(mockPlayError).toHaveBeenCalledTimes(1);
   });
 
   it('debounces duplicate scans within the 300ms window', async () => {
@@ -195,8 +179,8 @@ describe('useRFIDScanner', () => {
     await flushPromises();
 
     // Assert
-    expect(setPhase).toHaveBeenCalledWith('error');
-    expect(triggerError).toHaveBeenCalled();
+    expect(mockSetPhase).toHaveBeenCalledWith('error');
+    expect(mockTriggerError).toHaveBeenCalled();
   });
 
   it('processes a second scan normally after the debounce window expires', async () => {

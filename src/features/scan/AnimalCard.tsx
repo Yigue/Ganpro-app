@@ -5,8 +5,8 @@ import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { useDatabase } from '@shared/hooks/useDatabase';
 import { StatusBadge } from '@shared/components/StatusBadge';
 import { colors, spacing, typography } from '@theme/index';
-import AnimalModel from '@data/models/AnimalModel';
-import LoteModel from '@data/models/LoteModel';
+import type AnimalModel from '@data/models/AnimalModel';
+import type LoteModel from '@data/models/LoteModel';
 import { SanidadRepository } from '@data/repositories/SanidadRepository';
 import type { CategoriaType } from '@core/constants/categories';
 import { format } from 'date-fns';
@@ -52,7 +52,7 @@ export function AnimalCard({ rfid }: Props) {
       }
     }
 
-    load();
+    void load();
     return () => { cancelled = true; };
   }, [rfid, database]);
 

@@ -1,16 +1,19 @@
-import { Database, Q } from '@nozbe/watermelondb';
-import type { Query } from '@nozbe/watermelondb';
-import { OperationCatalogModel } from '../models/OperationCatalogModel';
-import { OperationLogModel } from '../models/OperationLogModel';
-import { ScheduledOperationModel } from '../models/ScheduledOperationModel';
-import ProtocoloIATFModel from '../models/ProtocoloIATFModel';
-import EtapaProtocoloModel from '../models/EtapaProtocoloModel';
+import {useServerState} from '@store/serverStateStore';
+import { Q } from '@nozbe/watermelondb';
+import type { Query , Database} from '@nozbe/watermelondb';
+import type { OperationCatalogModel } from '../models/OperationCatalogModel';
+import type { OperationLogModel } from '../models/OperationLogModel';
+import type { ScheduledOperationModel } from '../models/ScheduledOperationModel';
+import type ProtocoloIATFModel from '../models/ProtocoloIATFModel';
+import type EtapaProtocoloModel from '../models/EtapaProtocoloModel';
 
 /**
  * SanidadRepository — V3 schema.
  * Migrated from MedicamentoModel/TratamientoSanidadModel (deleted in V3)
  * to OperationCatalogModel / OperationLogModel / ScheduledOperationModel.
  */
+export interface WithdrawalDetail {id?: string; fechaFinCarencia: number}
+
 export class SanidadRepository {
   constructor(private database: Database) {}
 
@@ -48,7 +51,7 @@ export class SanidadRepository {
     loteId?: string;
     operationId: string;
     fechaAplicacion: number;
-    dosis?: string;
+    dosis?: number;
     responsable?: string;
   }): Promise<OperationLogModel> {
     // Fetch the catalog entry to compute carencia end date
@@ -66,7 +69,7 @@ export class SanidadRepository {
         log.operationId = params.operationId;
         log.fechaAplicacion = params.fechaAplicacion;
         log.fechaFinCarencia = fechaFinCarencia;
-        log.dosis = params.dosis ?? '';
+        log.dosis = params.dosis ?? null;
         log.responsable = params.responsable ?? '';
       });
     });
@@ -76,7 +79,7 @@ export class SanidadRepository {
    * Returns the active carencia for an animal (fechaFinCarencia > now),
    * or null if no active quarantine.
    */
-  async getCarenciaActivaDetalle(animalId: string): Promise<OperationLogModel | null> {
+  async getCarenciaActivaDetalle(animalId: string): Promise<WithdrawalDetail | null> {
     const results = await this.database
       .get<OperationLogModel>('operation_logs')
       .query(
@@ -86,19 +89,17 @@ export class SanidadRepository {
         Q.take(1)
       )
       .fetch();
-    return results[0] ?? null;
+    const remote = useServerState.getState().withdrawals.find(row => row.animalId === animalId && row.until > Date.now());
+    const local = results[0];
+    if (remote && (!local || Number(local.fechaFinCarencia) < remote.until)) {
+      return {fechaFinCarencia: remote.until};
+    }
+    return local ?? null;
   }
 
   /** Returns true if the animal has an active quarantine period. */
   async isAnimalEnCarencia(animalId: string): Promise<boolean> {
-    const count = await this.database
-      .get<OperationLogModel>('operation_logs')
-      .query(
-        Q.where('animal_id', animalId),
-        Q.where('fecha_fin_carencia', Q.gt(Date.now()))
-      )
-      .fetchCount();
-    return count > 0;
+    return (await this.getCarenciaActivaDetalle(animalId)) != null;
   }
 
   queryLogsByAnimal(animalId: string): Query<OperationLogModel> {
@@ -125,7 +126,7 @@ export class SanidadRepository {
         op.operationId = params.operationId;
         op.loteId = params.loteId ?? '';
         op.fechaProgramada = params.fechaProgramada;
-        op.estado = 'PENDING';
+        op.estado = 'PENDIENTE';
       });
     });
   }
@@ -155,11 +156,11 @@ export class SanidadRepository {
     loteId: string;
     fechaInicio: number;
     notas?: string;
-    etapas: Array<{
+    etapas: {
       nombre: string;
       diasDesdeInicio: number;
       descripcion?: string;
-    }>;
+    }[];
   }): Promise<ProtocoloIATFModel> {
     return this.database.write(async () => {
       const protocolo = await this.database

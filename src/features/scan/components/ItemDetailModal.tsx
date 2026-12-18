@@ -1,3 +1,7 @@
+import {AnimalRepository} from '@data/repositories/AnimalRepository';
+import {TratamientoFormModal} from '@features/sanidad/TratamientoFormModal';
+import {positiveWeight} from '@shared/utils/numericInput';
+import {EventoRepository} from '@data/repositories/EventoRepository';
 import React, { useCallback, useState } from 'react';
 import {
   View,
@@ -12,8 +16,6 @@ import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useDatabase } from '@shared/hooks/useDatabase';
 import { useHapticFeedback } from '@shared/hooks/useHapticFeedback';
 import { useScanStore, type QueueItem } from '@store/scanStore';
-import { EVENTO_TIPO } from '@core/constants/eventTypes';
-import type EventoModel from '@data/models/EventoModel';
 import type AnimalModel from '@data/models/AnimalModel';
 import { CATEGORIAS_MACHO, CATEGORIAS_HEMBRA, type CategoriaType } from '@core/constants/categories';
 import { colors, spacing, typography } from '@theme/index';
@@ -125,45 +127,29 @@ function PendingContent({
 
   const [selectedAction, setSelectedAction] = useState<ActionType | null>(null);
   const [pesoValue, setPesoValue] = useState('');
-  const [vacunaValue, setVacunaValue] = useState('');
   const [notas, setNotas] = useState('');
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<CategoriaType | null>(null);
   const [saving, setSaving] = useState(false);
 
   const canSave =
-    selectedAction !== null &&
+    selectedAction !== null && selectedAction !== 'VACUNACION' &&
     (selectedAction === 'PESAJE'
-      ? pesoValue.trim().length > 0
-      : selectedAction === 'VACUNACION'
-      ? vacunaValue.trim().length > 0
+      ? positiveWeight(pesoValue) != null
       : categoriaSeleccionada !== null);
 
   const handleSave = useCallback(async () => {
-    if (!selectedAction || !item.animalId) return;
+    if (!selectedAction || !item.animalId || selectedAction === 'VACUNACION') return;
 
     setSaving(true);
     try {
-      await database.write(async () => {
-        if (selectedAction === 'CAMBIO_CATEGORIA' && categoriaSeleccionada) {
-          const animalRecord = await database.get<AnimalModel>('animals').find(item.animalId!);
-          await animalRecord.update((a) => {
-            a.categoria = categoriaSeleccionada;
-          });
-        } else {
-          await database.get<EventoModel>('eventos').create((evento) => {
-            evento.animalId = item.animalId!;
-            evento.tipo =
-              selectedAction === 'PESAJE' ? EVENTO_TIPO.PESAJE : EVENTO_TIPO.VACUNACION;
-            evento.valor = selectedAction === 'PESAJE' ? parseFloat(pesoValue) : null;
-            evento.notas =
-              selectedAction === 'PESAJE'
-                ? notas.trim()
-                : `${vacunaValue.trim()}${notas.trim() ? ` - ${notas.trim()}` : ''}`;
-            evento.loteDestinoId = null;
-            evento.timestamp = Date.now();
-          });
-        }
-      });
+      if (selectedAction === 'PESAJE') {
+        await new EventoRepository(database).create({
+          animalId: item.animalId, tipo: 'PESAJE', valor: positiveWeight(pesoValue) ?? undefined, notas: notas.trim(),
+        });
+      } else if(categoriaSeleccionada) {
+        const animal=await new AnimalRepository(database).findById(item.animalId);
+        await new AnimalRepository(database).updateCategoria(animal,categoriaSeleccionada);
+      }
 
       hydrateQueueItem(item.rfid, { status: 'processed' });
       triggerSuccess();
@@ -178,7 +164,6 @@ function PendingContent({
     selectedAction,
     item,
     pesoValue,
-    vacunaValue,
     notas,
     categoriaSeleccionada,
     database,
@@ -220,6 +205,7 @@ function PendingContent({
         })}
       </View>
 
+      {selectedAction === 'VACUNACION' && <TratamientoFormModal visible initialRfid={item.rfid} onClose={onClose}/>}
       {selectedAction === 'PESAJE' && (
         <View style={styles.fieldSection}>
           <Text style={styles.fieldLabel}>PESO (kg)</Text>
@@ -230,20 +216,6 @@ function PendingContent({
             keyboardType="decimal-pad"
             value={pesoValue}
             onChangeText={setPesoValue}
-            returnKeyType="done"
-          />
-        </View>
-      )}
-
-      {selectedAction === 'VACUNACION' && (
-        <View style={styles.fieldSection}>
-          <Text style={styles.fieldLabel}>VACUNA</Text>
-          <TextInput
-            style={styles.textInput}
-            placeholder="Ej: Aftosa, Brucelosis..."
-            placeholderTextColor={colors.textDisabled}
-            value={vacunaValue}
-            onChangeText={setVacunaValue}
             returnKeyType="done"
           />
         </View>
@@ -340,8 +312,8 @@ export function ItemDetailModal({ item, bottomSheetRef, onClose, onProcessed }: 
               hydrateQueueItem(item.rfid, {
                 status: 'pending',
                 animalId: animal.id,
-                categoria: animal.categoria as any,
-                estado: animal.estado as any,
+                categoria: animal.categoria,
+                estado: animal.estado,
               });
               // No cerramos el modal, el re-render cambiará el contenido a PendingContent
             }}

@@ -13,6 +13,7 @@ export const CATEGORIAS_GASTO = [
   'IMPUESTOS',
   'MANTENIMIENTO',
   'AMORTIZACION',
+  'INTERESES',
   'OTRO',
 ] as const;
 export const CATEGORIAS_INGRESO = ['VENTA', 'OTRO'] as const;
@@ -30,9 +31,9 @@ export function sumar(movs: MovimientoFinanciero[], tipo: 'GASTO' | 'INGRESO', f
 }
 
 /** Último precio cargado (la lista viene ordenada por fecha descendente o no; se ordena acá). */
-export function precioVigente(precios: PrecioMercado[]): PrecioMercado | null {
+export function precioVigente(precios: PrecioMercado[], asOf=Date.now()): PrecioMercado | null {
   if (!precios.length) return null;
-  return [...precios].sort((a, b) => b.fecha - a.fecha)[0];
+  return precios.filter(price=>price.fecha<=asOf).sort((a, b) => b.fecha - a.fecha)[0] ?? null;
 }
 
 /** Dólar del día más cercano anterior a la fecha; sin cotización previa devuelve null. */
@@ -77,6 +78,8 @@ export function porMes(movs: MovimientoFinanciero[], meses: string[], precios: P
 }
 
 export interface ValuacionCategoria {
+  pesados: number;
+  coberturaPct: number;
   categoria: string;
   cabezas: number;
   pesoPromedio: number | null;
@@ -97,7 +100,7 @@ export function valuacionRodeo(animals: Animal[], config: CategoriaConfig[], pre
       const col = cfg.get(categoria)?.precio_columna;
       const precioKg = precio && col ? ((precio[col] as number | null) ?? null) : null;
       const valor = pesoPromedio != null && precioKg != null ? lista.length * pesoPromedio * precioKg : null;
-      return { categoria, cabezas: lista.length, pesoPromedio, precioKg, valor };
+      return { categoria, cabezas: lista.length, pesados: pesos.length, coberturaPct: pesos.length / lista.length * 100, pesoPromedio, precioKg, valor };
     })
     .sort((a, b) => (cfg.get(a.categoria)?.orden ?? 99) - (cfg.get(b.categoria)?.orden ?? 99));
 }
@@ -131,20 +134,4 @@ export function produccionCarne(movs: MovimientoFinanciero[], difInventarioKg: n
   const vendidos = movs.filter((m) => m.tipo === 'INGRESO' && m.categoria === 'VENTA').reduce((a, m) => a + (m.kg ?? 0), 0);
   const comprados = movs.filter((m) => m.tipo === 'GASTO' && m.categoria === 'COMPRA').reduce((a, m) => a + (m.kg ?? 0), 0);
   return vendidos - comprados + difInventarioKg;
-}
-
-/**
- * Flujo de caja proyectado: cobros ya comprometidos (ventas a plazo) menos el gasto
- * mensual promedio de los últimos 6 meses. Las ventas futuras no se suponen.
- */
-export function flujoProyectado(historico: Mes[], pendientes: MovimientoFinanciero[], mesesFuturos: string[]) {
-  const ult = historico.slice(-6);
-  const promGas = ult.length ? ult.reduce((a, m) => a + m.gastos, 0) / ult.length : 0;
-  let acumulado = 0;
-  return mesesFuturos.map((mes) => {
-    const cobros = pendientes.filter((p) => mesKey(p.fecha_cobro ?? p.fecha) === mes).reduce((a, p) => a + p.monto, 0);
-    const neto = cobros - promGas;
-    acumulado += neto;
-    return { mes, cobros, gastos: promGas, neto, acumulado };
-  });
 }

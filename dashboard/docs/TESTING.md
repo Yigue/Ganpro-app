@@ -60,7 +60,7 @@ En otra terminal, con la misma configuración durante build y start:
 export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55442
 export NEXT_PUBLIC_SUPABASE_ANON_KEY=local-anon-key
 npm run build
-npm run start -- -p 3005 -H 127.0.0.1
+node tests/e2e/start-dashboard.mjs
 ```
 
 ```bash
@@ -106,3 +106,20 @@ Ver [detalle y límites](producto/12-verificacion.md). No se ejecutaron cambios 
 89 unitarias, 59 PostgreSQL/RLS y 12 Playwright aprobadas; lint, tipos y build Next aprobados.
 `npm run test:db:upgrade` verifica 60→62 en una base temporal local creada por el ensayo y eliminada al finalizar; nunca resetea la base indicada por la variable de conexión.
 Ver [alcance y actualización](producto/13-correcciones-analisis.md). No se ejecutaron migraciones en Supabase productivo ni una compilación nativa completa.
+
+## V1 y cliente móvil
+
+`npm run test:db:upgrade` comprueba 60→62 y `npm run test:db:upgrade:v1` comprueba 62→82.
+Ambos crean/eliminan únicamente una base hija local `_tests`; conservan registros de ejemplo,
+rechazan una base incompleta y la repetición del paquete. El segundo verifica la procedencia pendiente
+de los pesos antiguos conservando ID, valor y fecha.
+
+Desde la raíz: `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --runInBand`.
+El trabajo Mobile exporta bundles Android/iOS con Expo; no compila APK/IPA ni comprueba un lector real.
+Las pruebas de repositorio usan WatermelonDB/Loki en memoria con autoguardado desactivado;
+SQLite, permisos nativos, suspensión y recuperación del lector requieren el ensayo del teléfono.
+
+El iniciador de navegador crea una credencial service_role local de prueba para `/sync/command`.
+Sólo acepta bases locales `_tests`, fuerza Supabase de prueba y escucha en loopback. No exporta la clave
+ni se utiliza para arrancar un deployment. Los formularios cerrados siguen montados para conservar borradores;
+los tests deben buscar controles dentro del diálogo visible, evitando coincidencias con opciones ocultas.

@@ -3,7 +3,7 @@ import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { ObservableErrorBoundary } from '@shared/components/ObservableErrorBoundary';
 import { EmptyState } from '@shared/components/EmptyState';
 import { Button } from '@shared/components/Button';
-import withObservables from '@nozbe/with-observables';
+import { withObservables } from '@nozbe/watermelondb/react';
 import { Q } from '@nozbe/watermelondb';
 import { colors, spacing, typography } from '@theme/index';
 import { database } from '@data/database/database';

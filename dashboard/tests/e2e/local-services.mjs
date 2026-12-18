@@ -11,7 +11,7 @@ if(!['127.0.0.1','localhost'].includes(url.hostname)||!url.pathname.endsWith('_t
 const pool=new Pool({connectionString:url.toString()});
 const users=['admin','advisor','field'].map((name,i)=>({id:`10000000-0000-4000-8000-00000000000${i+1}`,email:`${name}@test.invalid`,aud:'authenticated',role:'authenticated',app_metadata:{provider:'email',providers:['email']},user_metadata:{},identities:[],created_at:'2026-01-01T00:00:00Z'}));
 for(const user of users)await pool.query("INSERT INTO auth.users(id,email) VALUES($1,$2) ON CONFLICT(id) DO NOTHING",[user.id,user.email]);
-await pool.query("UPDATE perfiles SET rol=CASE WHEN email='admin@test.invalid' THEN 'admin' WHEN email='field@test.invalid' THEN 'campo' ELSE 'asesor' END");
+await pool.query("UPDATE perfiles SET aprobado=true,rol=CASE WHEN email='admin@test.invalid' THEN 'admin' WHEN email='field@test.invalid' THEN 'campo' ELSE 'asesor' END");
 const valid=jwt=>{try{const [h,b,s]=jwt.split('.');const wanted=createHmac('sha256',secret).update(`${h}.${b}`).digest();const actual=Buffer.from(s,'base64url');if(actual.length!==wanted.length||!timingSafeEqual(actual,wanted))return null;const claims=JSON.parse(Buffer.from(b,'base64url'));return claims.exp>Date.now()/1000?users.find(u=>u.id===claims.sub):null;}catch{return null;}};
 const session=user=>({access_token:token({role:'authenticated',sub:user.id,email:user.email}),refresh_token:`local-${user.id}`,expires_in:86400,token_type:'bearer',user});
 await pool.query("INSERT INTO suplementos(id,nombre,tipo,materia_seca_pct,stock_kg) VALUES('browser-food','Alimento navegador','MAIZ',90,100) ON CONFLICT(id) DO NOTHING");

@@ -1,8 +1,8 @@
-import { Database, Q } from '@nozbe/watermelondb';
-import type { Query } from '@nozbe/watermelondb';
-import SuplementoModel from '../models/SuplementoModel';
-import RacionModel from '../models/RacionModel';
-import CondicionCorporalModel from '../models/CondicionCorporalModel';
+import { Q } from '@nozbe/watermelondb';
+import type { Query , Database} from '@nozbe/watermelondb';
+import type SuplementoModel from '../models/SuplementoModel';
+import type RacionModel from '../models/RacionModel';
+import type CondicionCorporalModel from '../models/CondicionCorporalModel';
 
 export class NutricionRepository {
   constructor(private database: Database) {}

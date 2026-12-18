@@ -24,7 +24,7 @@ const TIPOS = {
 
 type Tipo = keyof typeof TIPOS;
 
-export function MovimientoForm({ lotes, potreros, categorias,cuentas=[],linea,animals=[] }: { lotes: Lote[]; potreros: Potrero[]; categorias: CategoriaConfig[];cuentas?:LedgerSnapshot['cuentas'];linea?:EscenarioLinea|null;animals?:Animal[] }) {
+export function MovimientoForm({ lotes, potreros, categorias,cuentas=[],linea,animals=[],parties=[] }: { parties?:{id:string;nombre:string}[];lotes: Lote[]; potreros: Potrero[]; categorias: CategoriaConfig[];cuentas?:LedgerSnapshot['cuentas'];linea?:EscenarioLinea|null;animals?:Animal[] }) {
   const [tipo, setTipo] = useState<Tipo>(linea?.tipo??'VENTA');
   const [selected,setSelected]=useState<string[]>([]),[manual,setManual]=useState(false),[tags,setTags]=useState(''),[quantity,setQuantity]=useState(linea?.cabezas??1);
   const hoy = businessToday();
@@ -89,7 +89,7 @@ export function MovimientoForm({ lotes, potreros, categorias,cuentas=[],linea,an
           </Field>
         </div>
       )}
-      {conPlata && <CommerceFields sale={tipo==='VENTA'} cuentas={cuentas} cabezas={ingresa?(tags.trim()?tags.trim().split(/[\s,;]+/).length:quantity):manual?tags.trim().split(/[\s,;]+/).filter(Boolean).length:selected.length} price={linea?.precio_kg} kg={linea?.kg!=null?linea.kg*linea.cabezas:undefined}/>}
+      {conPlata && <CommerceFields parties={parties} sale={tipo==='VENTA'} cuentas={cuentas} cabezas={ingresa?(tags.trim()?tags.trim().split(/[\s,;]+/).length:quantity):manual?tags.trim().split(/[\s,;]+/).filter(Boolean).length:selected.length} price={linea?.precio_kg} kg={linea?.kg!=null?linea.kg*linea.cabezas:undefined}/>}
       {conDte && <DteFields sale={tipo==='VENTA'}/>}
       <Field label={tipo === 'MUERTE' ? 'Causa' : 'Notas'}>
         <Input name="notas" />

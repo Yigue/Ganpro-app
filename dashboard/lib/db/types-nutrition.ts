@@ -18,7 +18,7 @@ export interface Racion extends Base {
 }
 
 export interface PotreroFeedingLog extends Base {
-  costo_total?:number|null;snapshot_formula?:Array<{suplemento_id:string;porcentaje:number}>|null;
+  kg_materia_seca?:number|null;costo_total?:number|null;snapshot_formula?:Array<{suplemento_id:string;porcentaje:number}>|null;
   potrero_id: string;
   racion_id: string;
   cantidad_kg: number;

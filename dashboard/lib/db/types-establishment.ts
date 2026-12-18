@@ -57,6 +57,7 @@ export interface Establecimiento {
 }
 
 export interface Perfil {
+  aprobado?: boolean;
   id: string;
   nombre: string | null;
   email: string | null;

@@ -8,8 +8,8 @@ import {
   Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useScanStore } from '@store/scanStore';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useScanRecovery,useScanStore } from '@store/scanStore';
 import { useSyncStore } from '@store/syncStore';
 import { useRFIDScanner } from './hooks/useRFIDScanner';
 import { AnimalRegistrationModal } from './AnimalRegistrationModal';
@@ -38,6 +38,7 @@ const SHOW_MOCK_BUTTON =
   __DEV__ || process.env.EXPO_PUBLIC_ENABLE_MOCK_BUTTON === 'true';
 
 export function ScanScreen() {
+  const recovery=useScanRecovery();
   const currentRfid = useScanStore(s => s.currentRfid);
   const phase = useScanStore(s => s.phase);
   const isRegistrationModalOpen = useScanStore(s => s.isRegistrationModalOpen);
@@ -133,7 +134,7 @@ export function ScanScreen() {
     setSelectedQueueItem(item);
   }, []);
 
-  const handleItemProcessed = useCallback((_rfid: string) => {
+  const handleItemProcessed = useCallback(() => {
     setSelectedQueueItem(null);
     ensureFocus();
   }, [ensureFocus]);
@@ -143,6 +144,7 @@ export function ScanScreen() {
     ensureFocus();
   }, [ensureFocus]);
 
+  if(!recovery.ready)return <SafeAreaView style={{flex:1,padding:24,backgroundColor:colors.background}}><Text style={{color:colors.textPrimary}}>{recovery.failed?'Las lecturas guardadas requieren recuperación. Abrí Ajustes para conservar una copia antes de continuar.':'Recuperando las lecturas guardadas…'}</Text></SafeAreaView>;
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
 

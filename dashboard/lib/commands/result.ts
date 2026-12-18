@@ -1,5 +1,7 @@
 export interface ActionState {
   ok?: boolean;
+  recordId?: string;
+  href?: string;
   error?: string;
   message?: string;
   code?: string;

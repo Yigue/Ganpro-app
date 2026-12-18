@@ -6,6 +6,7 @@ export class DataError extends Error {
   constructor(public readonly providerCode: string) { super('DEPENDENCY_FAILURE'); }
 }
 const messages: Record<string, string> = {
+  DUPLICATE_PARTY: 'Ya existe un cliente o proveedor con ese nombre. Elegí el existente o cambiá el nombre.',
   CATEGORY_SELECTION: 'Hay animales seleccionados fuera de la categoría elegida. Revisá la selección.',
   TRADE_TERMS: 'Revisá el desbaste, el plazo y el vencimiento pactados. Deben corresponder entre sí.',
   DUPLICATE_LOT: 'Ya existe un lote con ese nombre. Elegí el existente o cambiá el nombre.',

@@ -1,8 +1,10 @@
+import {registerAnimals} from './registration';
+import {applyManga} from './MangaRepository';
 import {resolveAnimalIdentity} from '@shared/utils/animalIdentity';
-import { Database, Q } from '@nozbe/watermelondb';
-import AnimalModel from '../models/AnimalModel';
-import EventoModel from '../models/EventoModel';
-import { EVENTO_TIPO } from '@core/constants/eventTypes';
+import type { Database} from '@nozbe/watermelondb';
+import { Q } from '@nozbe/watermelondb';
+import type AnimalModel from '../models/AnimalModel';
+import type EventoModel from '../models/EventoModel';
 
 /**
  * Repository encapsulates all DB access for animals.
@@ -31,17 +33,8 @@ export class AnimalRepository {
     estado: string;
     loteId: string;
   }): Promise<AnimalModel> {
-    return this.database.write(async () => {
-      return this.database.get<AnimalModel>('animals').create((animal) => {
-        animal.idCaravana = `SIN-CARAVANA-${animal.id}`;
-        animal.rfid = params.rfid;
-        animal.sexo = params.sexo;
-        animal.categoria = params.categoria;
-        animal.raza = params.raza ?? '';
-        animal.estado = params.estado;
-        animal.loteId = params.loteId;
-      });
-    });
+    const animals=await registerAnimals(this.database,[params.rfid],params);
+    return animals[0];
   }
 
   /**
@@ -52,21 +45,9 @@ export class AnimalRepository {
   async transferToLote(
     animal: AnimalModel,
     toLoteId: string,
-    notas: string = ''
+    notas = ''
   ): Promise<void> {
-    await this.database.write(async () => {
-      await this.database.get<EventoModel>('eventos').create((evento) => {
-        evento.animalId = animal.id;
-        evento.tipo = EVENTO_TIPO.CAMBIO_LOTE;
-        evento.valor = null;
-        evento.notas = notas;
-        evento.loteDestinoId = toLoteId;
-        evento.timestamp = Date.now();
-      });
-      await animal.update((a) => {
-        a.loteId = toLoteId;
-      });
-    });
+    await applyManga(this.database, {action:'CAMBIO_LOTE', ids:[animal.id], weights:{}, lotId:toLoteId, category:null, notes:notas});
   }
 
   queryActive() {
@@ -88,11 +69,7 @@ export class AnimalRepository {
   }
 
   async updateCategoria(animal: AnimalModel, newCategoria: string): Promise<void> {
-    await this.database.write(async () => {
-      await animal.update((a) => {
-        a.categoria = newCategoria;
-      });
-    });
+    await applyManga(this.database, {action:'CAMBIO_CATEGORIA', ids:[animal.id], weights:{}, lotId:null, category:newCategoria, notes:''});
   }
 
   async updateEstado(

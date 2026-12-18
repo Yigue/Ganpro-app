@@ -1,4 +1,4 @@
-import withObservables from '@nozbe/with-observables';
+import { withObservables } from '@nozbe/watermelondb/react';
 import {Q} from '@nozbe/watermelondb';
 import {database} from '@data/database/database';
 import {EVENTO_TIPO} from '@core/constants/eventTypes';

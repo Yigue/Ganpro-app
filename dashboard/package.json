@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "db:upgrade:bundle": "python3 scripts/build-upgrade.py",
     "db:audit": "node scripts/audit-database.mjs",
-    "test:db:upgrade": "node tests/db/upgrade-60.mjs"
+    "test:db:upgrade": "node tests/db/upgrade-60.mjs",
+    "test:db:upgrade:v1": "node tests/db/upgrade-82.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

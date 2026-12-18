@@ -1,3 +1,5 @@
+import {getManagement} from '@/lib/management/data';
+import {reproductiveCohort} from '@/lib/calc/reproductive-cohort';
 import { costosPorLote } from '@/lib/calc/costos';
 import { DAY_MS,ejercicioAnterior,ejercicioDe } from '@/lib/calc/fechas';
 import { enRango,sumar,tipoCosto } from '@/lib/calc/finanzas';
@@ -50,10 +52,12 @@ const porCategoria = Object.entries(
 const lotesCostos = costosPorLote({ lotes, animals, movs, logs, catalogo: byId(catalogo), desde: periodo.inicio, hasta,eventos,movimientos });
 const sinAsignar=directos-lotesCostos.reduce((sum,l)=>sum+l.total,0);
 const servicio = servicios[0];
+const management = await getManagement(['ciclos']);
+const cohort = reproductiveCohort(servicio ? [servicio] : [], management.ciclos, eventos, hasta);
 const vientres = servicio?.vientres ?? animals.filter((a) => a.estado === 'ACTIVO' && ['Vaca', 'Vaquillona'].includes(a.categoria)).length;
 const pr = prenez(tactos(eventos, ahora - 365 * DAY_MS));
 const pesoTerneros = animals.filter((a) => a.estado === 'ACTIVO' && ['Ternero', 'Ternera'].includes(a.categoria) && a.peso_actual);
 const anual = (v: number) => (v * 365 * DAY_MS) / Math.max(DAY_MS, hasta - periodo.inicio);
-return {sinAsignar,exposure,ej,animals,lotes,movs,logs,catalogo,eventos,servicios,est,ahora,actual,periodo,hasta,delPeriodo,gastos,directos,estructura,total,cabezas,kg,terneros,porCategoria,lotesCostos,servicio,vientres,pr,pesoTerneros,anual,NOMBRE};
+return {cohort,sinAsignar,exposure,ej,animals,lotes,movs,logs,catalogo,eventos,servicios,est,ahora,actual,periodo,hasta,delPeriodo,gastos,directos,estructura,total,cabezas,kg,terneros,porCategoria,lotesCostos,servicio,vientres,pr,pesoTerneros,anual,NOMBRE};
 }
 export type PageData=Awaited<ReturnType<typeof loadCostos>>;

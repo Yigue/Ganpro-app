@@ -16,14 +16,15 @@ export function coefEV(config: CategoriaConfig[]): Map<string, number> {
   return new Map(config.map((c) => [c.categoria, c.ev]));
 }
 
-/** Suma de equivalentes vaca. Categorías sin coeficiente cuentan como 1. */
-export function totalEV(animals: Animal[], config: CategoriaConfig[]): number {
+/** Unknown category coefficients prevent presenting an incomplete carrying capacity as complete. */
+export function totalEV(animals: Animal[], config: CategoriaConfig[]): number | null {
   const ev = coefEV(config);
-  return animals.reduce((acc, a) => acc + (ev.get(a.categoria) ?? 1), 0);
+  if (animals.some(animal => !ev.has(animal.categoria))) return null;
+  return animals.reduce((acc, a) => acc + ev.get(a.categoria)!, 0);
 }
 
-export function cargaEVha(ev: number, hectareas: number | null | undefined): number | null {
-  if (!hectareas) return null;
+export function cargaEVha(ev: number | null, hectareas: number | null | undefined): number | null {
+  if (!hectareas || ev == null) return null;
   return ev / hectareas;
 }
 

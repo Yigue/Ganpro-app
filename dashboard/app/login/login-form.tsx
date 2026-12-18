@@ -26,14 +26,14 @@ export function LoginForm({ next }: { next?: string }) {
       {state.error && <p className="text-sm text-danger">{state.error}</p>}
       {state.info && <p className="text-sm text-info">{state.info}</p>}
       <Button type="submit" disabled={pending}>
-        {pending ? 'Un momento…' : modo === 'ingresar' ? 'Ingresar' : 'Crear cuenta'}
+        {pending ? 'Un momento…' : modo === 'ingresar' ? 'Ingresar' : 'Solicitar acceso'}
       </Button>
       <button
         type="button"
         className="text-sm text-muted-foreground underline-offset-4 hover:underline"
         onClick={() => setModo(modo === 'ingresar' ? 'registrarse' : 'ingresar')}
       >
-        {modo === 'ingresar' ? '¿No tenés cuenta? Crear una' : 'Ya tengo cuenta'}
+        {modo === 'ingresar' ? 'Solicitar acceso al establecimiento' : 'Ya tengo cuenta'}
       </button>
     </form>
   );

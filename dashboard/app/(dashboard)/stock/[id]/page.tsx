@@ -1,3 +1,4 @@
+import {WeightReview} from '@/components/stock/weight-review';
 import {getTreatmentHistory} from '@/lib/db/treatments';
 import {animalLabel} from '@/lib/stock/identity';
 import Link from 'next/link';
@@ -93,6 +94,7 @@ export default async function AnimalPage({ params }: { params: Promise<{ id: str
           </>
         }
       />
+      {perfil?.rol==='admin'&&<WeightReview events={eventos}/>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Peso actual" value={animal.peso_actual ? `${fmtNum(animal.peso_actual)} kg` : '—'} />
         <StatCard label="Ganancia diaria" value={g == null ? '—' : `${fmtNum(g, 2)} kg/día`} hint={`${pesajes.length} pesadas`} />

@@ -6,7 +6,7 @@ import { fmtNum } from '@/lib/calc/format';
 export interface FilaCategoria {
   categoria: string;
   cabezas: number;
-  ev: number;
+  ev: number | null;
   pesoPromedio: number | null;
 }
 

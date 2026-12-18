@@ -1,3 +1,4 @@
+import {registerAnimals} from '@data/repositories/registration';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
@@ -125,28 +126,10 @@ export function BulkRegistrationSheet({ visible, unknownItems, onClose }: Props)
         ? 'M'
         : 'H';
 
-      // ── Una sola transacción: sin writes anidadas ──────────────────────────
-      // AnimalRepository.create() tiene su propio database.write() interno.
-      // Llamarlo dentro de otro write() provoca deadlock en WatermelonDB.
-      // Escribimos directo y capturamos los records creados en memoria.
-      const created = await database.write(async () => {
-        const animalsCollection = database.get<import('@data/models/AnimalModel').default>('animals');
-        return Promise.all(
-          rfidsArray.map(rfid =>
-            animalsCollection.create(animal => {
-              animal.idCaravana = `SIN-CARAVANA-${animal.id}`;
-              animal.rfid = rfid;
-              animal.sexo = sexo;
-              animal.categoria = categoriaSeleccionada;
-              animal.raza = '';
-              animal.estado = ESTADO.ACTIVO;
-              animal.loteId = loteId;
-            })
-          )
-        );
+      const created = await registerAnimals(database,rfidsArray,{
+        sexo, categoria:categoriaSeleccionada, estado:'ACTIVO', loteId,
       });
 
-      // Hidratar el store desde los records ya creados — sin re-query ─────────
       created.forEach((animal, idx) => {
         hydrateQueueItem(rfidsArray[idx], {
           status: 'pending',

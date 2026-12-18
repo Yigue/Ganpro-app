@@ -85,7 +85,7 @@ export function ProtocoloFormModal({ visible, onClose }: Props) {
     setSaving(true);
     try {
       // Request notification permissions (non-blocking — app works without them)
-      await requestNotificationPermissions().catch(() => {});
+      await requestNotificationPermissions().catch(() => false);
 
       const repo = new SanidadRepository(database);
       const fechaInicio = Date.now();
@@ -121,7 +121,7 @@ export function ProtocoloFormModal({ visible, onClose }: Props) {
           const result = notifResults[i];
           return result?.status === 'fulfilled' ? { etapa, notifId: result.value } : null;
         })
-        .filter(Boolean) as Array<{ etapa: EtapaProtocoloModel; notifId: string }>;
+        .filter(Boolean) as { etapa: EtapaProtocoloModel; notifId: string }[];
 
       if (updates.length > 0) {
         await database.write(async () => {

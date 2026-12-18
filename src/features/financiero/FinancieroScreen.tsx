@@ -1,3 +1,7 @@
+import {useSyncStore} from '@store/syncStore';
+import {useCommandQueue} from '@store/commandQueueStore';
+import {PendingCommands} from '@shared/components/PendingCommands';
+import {parseDecimal} from '@shared/utils/numericInput';
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import {
   View,
@@ -41,6 +45,7 @@ function GastoFormModal({ visible, onClose }: { visible: boolean; onClose: () =>
   const [categoria, setCategoria] = useState<string>('OTRO');
   const [monto, setMonto] = useState('');
   const [descripcion, setDescripcion] = useState('');
+  const [counterparty,setCounterparty] = useState('');
   const [dteNumero, setDteNumero] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -51,6 +56,7 @@ function GastoFormModal({ visible, onClose }: { visible: boolean; onClose: () =>
       setCategoria('OTRO');
       setMonto('');
       setDescripcion('');
+      setCounterparty('');
       setDteNumero('');
     } else {
       bottomSheetRef.current?.dismiss();
@@ -58,20 +64,22 @@ function GastoFormModal({ visible, onClose }: { visible: boolean; onClose: () =>
   }, [visible]);
 
   const handleSave = useCallback(async () => {
-    if (!monto || parseFloat(monto) <= 0) {
+    if (parseDecimal(monto) == null || (parseDecimal(monto) ?? 0) <= 0) {
       Alert.alert('Error', 'Ingresá un monto válido');
       return;
     }
     setSaving(true);
     try {
-      const repo = new FinancieroRepository(db);
-      await repo.createMovimiento({
-        tipo,
-        categoria,
-        monto: parseFloat(monto),
-        fecha: Date.now(),
-        descripcion: descripcion.trim(),
-        dteNumero: dteNumero.trim(),
+      if (categoria === 'VENTA' || categoria === 'COMPRA') {
+        Alert.alert('Operación ganadera', 'Registrá la compra o venta desde Movimientos del dashboard para vincular los animales.');
+        return;
+      }
+      if (!counterparty.trim()) {
+        Alert.alert('Revisá el comprobante', 'Completá el cliente o proveedor.'); return;
+      }
+      await useCommandQueue.getState().enqueue('finance.document', {
+        tipo,categoria,monto:parseDecimal(monto)!.toFixed(2),fecha:Date.now(),vencimiento:Date.now(),
+        contraparte:counterparty.trim(),descripcion:descripcion.trim(),dte_numero:dteNumero.trim(),
       });
       triggerSuccess();
       onClose();
@@ -80,7 +88,7 @@ function GastoFormModal({ visible, onClose }: { visible: boolean; onClose: () =>
     } finally {
       setSaving(false);
     }
-  }, [tipo, categoria, monto, descripcion, dteNumero, db, triggerSuccess, onClose]);
+  }, [tipo, categoria, monto, descripcion, dteNumero, counterparty, db, triggerSuccess, onClose]);
 
   return (
     <BottomSheetModal
@@ -116,7 +124,7 @@ function GastoFormModal({ visible, onClose }: { visible: boolean; onClose: () =>
         <Text style={sheetStyles.fieldLabel}>CATEGORÍA</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={sheetStyles.chips}>
-            {Object.keys(CATEGORIA_MOVIMIENTO).map((cat) => {
+            {Object.keys(CATEGORIA_MOVIMIENTO).filter(cat=>!['VENTA','COMPRA'].includes(cat)).map((cat) => {
               const meta = CATEGORIA_META[cat];
               return (
                 <TouchableOpacity
@@ -152,6 +160,8 @@ function GastoFormModal({ visible, onClose }: { visible: boolean; onClose: () =>
           onChangeText={setMonto}
         />
 
+        <Text style={sheetStyles.fieldLabel}>CLIENTE / PROVEEDOR *</Text>
+        <TextInput style={sheetStyles.input} value={counterparty} onChangeText={setCounterparty}/>
         <Text style={sheetStyles.fieldLabel}>DESCRIPCIÓN</Text>
         <TextInput
           style={sheetStyles.input}
@@ -174,7 +184,7 @@ function GastoFormModal({ visible, onClose }: { visible: boolean; onClose: () =>
           label="GUARDAR"
           onPress={handleSave}
           size="lg"
-          disabled={!monto || parseFloat(monto) <= 0}
+          disabled={parseDecimal(monto) == null || (parseDecimal(monto) ?? 0) <= 0}
           loading={saving}
           style={sheetStyles.saveButton}
         />
@@ -210,16 +220,16 @@ function PrecioMercadoModal({ visible, onClose }: { visible: boolean; onClose: (
   }, [visible]);
 
   const handleSave = useCallback(async () => {
-    if (!novillo) { Alert.alert('Error', 'Ingresá el precio del novillo'); return; }
+    if ((parseDecimal(novillo)??0)<=0 || [ternero,vaca,vacaDescarte].some(value=>value.trim()&&(parseDecimal(value)??0)<=0)) { Alert.alert('Revisá los precios', 'Ingresá precios positivos. Podés usar coma decimal.'); return; }
     setSaving(true);
     try {
       const repo = new FinancieroRepository(db);
       await repo.upsertPrecioMercado({
         fecha: Date.now(),
-        novilloKg: parseFloat(novillo),
-        terneroKg: ternero ? parseFloat(ternero) : 0,
-        vacaKg: vaca ? parseFloat(vaca) : 0,
-        vacaDescarteKg: vacaDescarte ? parseFloat(vacaDescarte) : 0,
+        novilloKg: parseDecimal(novillo)!,
+        terneroKg: ternero ? parseDecimal(ternero)! : undefined,
+        vacaKg: vaca ? parseDecimal(vaca)! : undefined,
+        vacaDescarteKg: vacaDescarte ? parseDecimal(vacaDescarte)! : undefined,
         fuente: 'MANUAL',
       });
       triggerSuccess();
@@ -285,15 +295,15 @@ export function FinancieroScreen() {
   const [filterCategoria, setFilterCategoria] = useState<string | null>(null);
   const [showGastoModal, setShowGastoModal] = useState(false);
   const [showPrecioModal, setShowPrecioModal] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
+  const refreshing = useSyncStore(state=>state.status==='syncing');
 
   const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1000);
+    useSyncStore.getState().requestSync();
   }, []);
 
   return (
     <ObservableErrorBoundary fallbackTitle="Error al cargar finanzas">
+      <PendingCommands/>
       <FinancieroContainer
         filterCategoria={filterCategoria}
         onFilterChange={setFilterCategoria}

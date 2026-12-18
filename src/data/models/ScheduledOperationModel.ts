@@ -1,6 +1,7 @@
-import { Model, Relation } from '@nozbe/watermelondb';
+import type { Relation } from '@nozbe/watermelondb';
+import { Model } from '@nozbe/watermelondb';
 import { field, date, readonly, relation } from '@nozbe/watermelondb/decorators';
-import { OperationCatalogModel } from './OperationCatalogModel';
+import type { OperationCatalogModel } from './OperationCatalogModel';
 import type LoteModel from './LoteModel';
 
 export class ScheduledOperationModel extends Model {

@@ -1,3 +1,5 @@
+import {AnimalDetail} from './model/AnimalDetail';
+import {useSyncStore} from '@store/syncStore';
 import React, { useState, useCallback } from 'react';
 import { ObservableErrorBoundary } from '@shared/components/ObservableErrorBoundary';
 import { InventoryContainer } from './model/InventoryContainer';
@@ -11,20 +13,18 @@ import type { CategoriaType } from '@core/constants/categories';
  */
 export function InventoryScreen() {
   const [filterCategory, setFilterCategory] = useState<CategoriaType | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const refreshing = useSyncStore(state => state.status === 'syncing');
+  const [selected, setSelected] = useState<string | null>(null);
 
   const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    // WatermelonDB observables are reactive — spinner is pure UX feedback
-    setTimeout(() => setRefreshing(false), 1000);
+    useSyncStore.getState().requestSync();
   }, []);
 
-  const onAnimalPress = useCallback((_animal: AnimalModel) => {
-    // TODO: open AnimalDetailModal when implemented
-  }, []);
+  const onAnimalPress = useCallback((animal: AnimalModel) => { setSelected(animal.id); }, []);
 
   return (
     <ObservableErrorBoundary fallbackTitle="Error al cargar inventario">
+      {selected && <AnimalDetail id={selected} onClose={() => setSelected(null)}/>}
       <InventoryContainer
         filterCategory={filterCategory}
         onFilterChange={setFilterCategory}

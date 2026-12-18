@@ -1,6 +1,5 @@
-import { headers } from 'next/headers';
+import {Devices} from '@/components/config/devices';
 import { CategoriasForm, EstablecimientoForm, LoteForm, PotreroForm, PreciosForm, UsuariosTable } from '@/components/config/config-forms';
-import { SyncUrl } from '@/components/config/sync-section';
 import { Badge } from '@/components/ui/badge';
 import { PageHeader, Section } from '@/components/ui/section';
 import { StatCard } from '@/components/ui/stat-card';
@@ -26,11 +25,10 @@ export default async function ConfigPage() {
     selectAll('sync_logs', { filter: (q) => q.eq('synced', false) }),
   ]);
 
+  const devices = perfil?.rol === 'admin' ? await selectAll('dispositivos_campo', {columns:'id,usuario_id,nombre,revocado_en'}) : [];
   const supabase = await createClient();
   const { data: ultimoCambio } = await supabase.from('animals').select('server_updated_at').order('server_updated_at', { ascending: false }).limit(1).maybeSingle();
 
-  const h = await headers();
-  const base = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('host')}`;
   const esAdmin = perfil?.rol === 'admin';
   const editable = canEdit(perfil?.rol);
   const precio = precioVigente(precios);
@@ -142,8 +140,8 @@ export default async function ConfigPage() {
       <div id="sync">
         <Section title="Sincronización con la app GanPro" description="La app sincroniza con este dashboard; ambos usan las mismas tablas en Supabase">
           <div className="grid gap-6 lg:grid-cols-2">
-            {esAdmin ? <SyncUrl base={base} clave={process.env.SYNC_API_KEY ?? null} /> : <p className="text-sm text-muted-foreground">El administrador ve la dirección de sincronización.</p>}
-            <div className="grid grid-cols-3 gap-3">
+            {esAdmin ? <Devices users={perfiles} devices={devices}/> : <p className="text-sm text-muted-foreground">El administrador ve la dirección de sincronización.</p>}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <StatCard label="Último cambio" value={ultimoCambio?.server_updated_at ? fmtDate(ultimoCambio.server_updated_at) : '—'} hint="En animales" />
               <StatCard label="Cola manga" value={manga.filter((m) => m.status === 'PENDING').length} hint="Pendientes" />
               <StatCard label="Errores" value={manga.filter((m) => m.status === 'ERROR').length} tone={manga.some((m) => m.status === 'ERROR') ? 'danger' : 'default'} hint={`${syncLogs.length} logs sin sincronizar`} />

@@ -1,18 +1,17 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, SectionList, StyleSheet, RefreshControl, TouchableOpacity } from 'react-native';
 import type { SectionListData } from 'react-native';
-import { Model } from '@nozbe/watermelondb';
+import type { Model } from '@nozbe/watermelondb';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import withObservables from '@nozbe/with-observables';
+import { withObservables } from '@nozbe/watermelondb/react';
 import { Q } from '@nozbe/watermelondb';
-import { ObservableErrorBoundary } from '@shared/components/ObservableErrorBoundary';
 import { EmptyState } from '@shared/components/EmptyState';
 import { SanidadCalendar } from '../ui/SanidadCalendar';
 import { database } from '@data/database/database';
 import { colors, spacing, typography } from '@theme/index';
-import { OperationCatalogModel } from '@data/models/OperationCatalogModel';
-import { OperationLogModel } from '@data/models/OperationLogModel';
-import { ScheduledOperationModel } from '@data/models/ScheduledOperationModel';
+import type { OperationCatalogModel } from '@data/models/OperationCatalogModel';
+import type { OperationLogModel } from '@data/models/OperationLogModel';
+import type { ScheduledOperationModel } from '@data/models/ScheduledOperationModel';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -38,21 +37,21 @@ function SanidadView({
 }: SanidadContainerProps) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  const today = new Date();
-  const yearMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  const today = new Date(Date.now()-3*3600000);
+  const yearMonth = `${today.getUTCFullYear()}-${String(today.getUTCMonth() + 1).padStart(2, '0')}`;
 
   // Build calendar day info from logs and scheduled ops
   const calendarDays = useMemo(() => {
     const map = new Map<string, { hasScheduled: boolean; hasCompleted: boolean }>();
 
     scheduledOps.forEach((op) => {
-      const dateStr = new Date(op.fechaProgramada).toISOString().slice(0, 10);
+      const dateStr = new Date(Number(op.fechaProgramada) - 3 * 3600000).toISOString().slice(0, 10);
       const existing = map.get(dateStr) ?? { hasScheduled: false, hasCompleted: false };
       map.set(dateStr, { ...existing, hasScheduled: true });
     });
 
     operationLogs.forEach((log) => {
-      const dateStr = new Date(log.fechaAplicacion).toISOString().slice(0, 10);
+      const dateStr = new Date(Number(log.fechaAplicacion) - 3 * 3600000).toISOString().slice(0, 10);
       const existing = map.get(dateStr) ?? { hasScheduled: false, hasCompleted: false };
       map.set(dateStr, { ...existing, hasCompleted: true });
     });
@@ -64,7 +63,7 @@ function SanidadView({
   const filteredLogs = useMemo(() => {
     if (!selectedDate) return operationLogs;
     return operationLogs.filter((log) => {
-      const dateStr = new Date(log.fechaAplicacion).toISOString().slice(0, 10);
+      const dateStr = new Date(Number(log.fechaAplicacion) - 3 * 3600000).toISOString().slice(0, 10);
       return dateStr === selectedDate;
     });
   }, [operationLogs, selectedDate]);
@@ -73,13 +72,13 @@ function SanidadView({
   const filteredScheduled = useMemo(() => {
     if (!selectedDate) return scheduledOps;
     return scheduledOps.filter((op) => {
-      const dateStr = new Date(op.fechaProgramada).toISOString().slice(0, 10);
+      const dateStr = new Date(Number(op.fechaProgramada) - 3 * 3600000).toISOString().slice(0, 10);
       return dateStr === selectedDate;
     });
   }, [scheduledOps, selectedDate]);
 
-  const sections = useMemo((): ReadonlyArray<SectionListData<Model, { title: string; type: 'scheduled' | 'log' }>> => {
-    const result: Array<SectionListData<Model, { title: string; type: 'scheduled' | 'log' }>> = [];
+  const sections = useMemo((): readonly SectionListData<Model, { title: string; type: 'scheduled' | 'log' }>[] => {
+    const result: SectionListData<Model, { title: string; type: 'scheduled' | 'log' }>[] = [];
     if (filteredScheduled.length > 0) {
       result.push({ title: 'Programadas', data: filteredScheduled as Model[], type: 'scheduled' as const });
     }
@@ -196,7 +195,7 @@ export const SanidadContainer = withObservables(
       .get<ScheduledOperationModel>('scheduled_operations')
       .query(
         Q.where('fecha_programada', Q.lte(THIRTY_DAYS_AHEAD)),
-        Q.where('estado', Q.notEq('DONE'))
+        Q.where('estado', Q.oneOf(['PENDIENTE','PENDING']))
       )
       .observe(),
     operationCatalog: database

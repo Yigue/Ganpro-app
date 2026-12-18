@@ -150,3 +150,23 @@ END $preflight$;
 parts.extend(section(p) for p in files if 61<=number(p)<=62)
 parts.append("\nNOTIFY pgrst, 'reload schema';\nCOMMIT;\n")
 out=root.parent/'upgrade-60-to-62.sql';out.write_text(''.join(parts));print(out,out.stat().st_size)
+
+# V1 corrections require a complete 62 baseline and preserve every original identity.
+parts=["""-- GANPRO: base 01–62 completas. Ejecutar TODO junto.
+BEGIN;
+SET LOCAL lock_timeout='5s';
+SET LOCAL statement_timeout='180s';
+SELECT pg_advisory_xact_lock(20261109,1);
+DO $preflight$ BEGIN
+ IF to_regprocedure('public.ganpro_analysis_capabilities()') IS NULL OR
+ to_regprocedure('public.ganpro_treasury_snapshot(bigint)') IS NULL OR
+ to_regprocedure('public.ganpro_paddock_save(jsonb)') IS NULL THEN
+ RAISE EXCEPTION 'Se requieren las migraciones 01–62 completas. No se modificó nada.'; END IF;
+ IF to_regclass('public.dispositivos_campo') IS NOT NULL OR
+ EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='eventos' AND column_name='origen_peso') THEN
+ RAISE EXCEPTION 'Hay cambios 63+. Revisar el estado antes de continuar. No se modificó nada.'; END IF;
+END $preflight$;
+"""]
+parts.extend(section(p) for p in files if 63<=number(p)<=82)
+parts.append("\nNOTIFY pgrst, 'reload schema';\nCOMMIT;\n")
+out=root.parent/'upgrade-62-to-82.sql';out.write_text(''.join(parts));print(out,out.stat().st_size)

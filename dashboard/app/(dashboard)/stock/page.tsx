@@ -47,6 +47,8 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       lote: lotesById.get(a.lote_id ?? '')?.nombre ?? null,
       potrero: potrerosById.get(a.potrero_id ?? '')?.nombre ?? null,
       peso: a.peso_actual,
+      pesoOrigen: eventos.filter(event=>event.animal_id===a.id&&['PESAJE','PESO_ESTIMADO','PESO_ORIGEN_PENDIENTE'].includes(event.tipo))
+        .sort((left,right)=>right.timestamp-left.timestamp)[0]?.tipo==='PESAJE'?'Individual':'Estimado / origen pendiente',
       edadMeses: edadMeses(a, ahora),
       gdp: gdp(p),
       ultimaPesada: p[p.length - 1]?.timestamp ?? null,

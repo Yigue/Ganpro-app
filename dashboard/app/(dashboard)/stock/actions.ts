@@ -42,3 +42,9 @@ export const crearAlta=crearAccion(z.discriminatedUnion('modo',[
  animalSchema.extend({modo:z.literal('IDENTIFICADO'),id_caravana:z.string().trim().min(1,'Ingresá la caravana visual')}),
  intakeDefaults.extend({modo:z.literal('GENERICO'),cantidad:z.coerce.number().int().min(1).max(500),peso_actual:z.coerce.number().finite().positive().max(9999).optional()}),
 ]),async(d,c)=>{const {modo,...data}=d;const body=modo==='IDENTIFICADO'?{...data,fecha_nacimiento:'fecha_nacimiento' in data&&data.fecha_nacimiento?fechaMs(data.fecha_nacimiento):null}:data;return operationMessage(await runOperation(c,modo==='GENERICO'?'stock.generic':'stock.save',body));},{name:'stock.intake',revalidate:[...RUTAS,'/gestion','/movimientos','/reproduccion']});
+
+export const reviewWeight=crearAccion(z.object({
+ id:z.string().min(1),expected_version:z.coerce.number().int(),
+ origen:z.enum(['INDIVIDUAL','ESTIMADO','COLECTIVO']),motivo:z.string().trim().min(1).max(1000),
+}),async(data,client)=>operationMessage(await runOperation(client,'stock.weight-review',data)),
+{name:'stock.weight-review',roles:['admin'],revalidate:['/','/stock','/movimientos','/costos','/proyeccion/peso']});

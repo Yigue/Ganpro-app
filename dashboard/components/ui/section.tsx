@@ -18,12 +18,12 @@ export function Section({
 }) {
   return (
     <Card className={className}>
-      <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
+      <CardHeader className="flex-col items-start justify-between gap-4 space-y-0 sm:flex-row">
         <div className="flex flex-col gap-1">
           <CardTitle>{title}</CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </CardHeader>
       <CardContent className={cn(flush && 'px-0 pb-2')}>{children}</CardContent>
     </Card>

@@ -45,7 +45,7 @@ export const guardarLote=crearAccion(z.object({id:z.string().optional(),expected
 export const cambiarRol = crearAccion(
   z.object({ id: z.string().uuid(), rol: z.enum(['admin', 'campo', 'asesor']) }),
   async (d, supabase) => {
-    check(await supabase.from('perfiles').update({ rol: d.rol }).eq('id', d.id));
+    check(await supabase.from('perfiles').update({ rol: d.rol, aprobado: true }).eq('id', d.id));
   },
   { name: 'config.cambiarRol', roles: ['admin'], revalidate: ['/config'] },
 );
@@ -86,3 +86,7 @@ export const cargarPrecios = crearAccion(
   },
   { name: 'config.cargarPrecios', revalidate: ['/config', '/finanzas', '/'] },
 );
+
+export const setAdmission = crearAccion(z.object({id:z.string().uuid(),aprobado:z.enum(['true','false'])}),
+ async(data,client)=>{check(await client.from('perfiles').update({aprobado:data.aprobado==='true'}).eq('id',data.id));return 'Acceso actualizado.';},
+ {name:'config.admission',roles:['admin'],revalidate:['/config']});

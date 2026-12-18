@@ -1,3 +1,5 @@
+> Registro anterior. El incremento actual y sus condiciones de aceptación están en [14-cierre-v1.md](14-cierre-v1.md).
+
 # Correcciones del análisis del 24/11/2026
 
 Alcance: las siete observaciones de cálculos, duplicación de cargas y congruencia de reportes.

@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ActivityIndicator,
+
   Alert,
   ScrollView,
   TextInput as RNTextInput,

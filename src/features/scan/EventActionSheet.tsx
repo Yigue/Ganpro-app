@@ -1,3 +1,5 @@
+import {TratamientoFormModal} from '@features/sanidad/TratamientoFormModal';
+import {positiveWeight} from '@shared/utils/numericInput';
 import React, { useCallback, useEffect, useRef, useMemo, useState } from 'react';
 import {
   View,
@@ -6,25 +8,22 @@ import {
   TouchableOpacity,
   TextInput as RNTextInput,
   Alert,
-  ActivityIndicator,
-} from 'react-native';
+  } from 'react-native';
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useDatabase } from '@shared/hooks/useDatabase';
 import { useHapticFeedback } from '@shared/hooks/useHapticFeedback';
 import { Button } from '@shared/components/Button';
 import { colors, spacing, typography } from '@theme/index';
 import { EVENTO_TIPO, type EventoTipoType } from '@core/constants/eventTypes';
-import { calcularDensidadCarga } from '@core/utils/gisEngine';
 import type AnimalModel from '@data/models/AnimalModel';
 import type LoteModel from '@data/models/LoteModel';
-import { OperationLogModel } from '@data/models/OperationLogModel';
 import { AnimalRepository } from '@data/repositories/AnimalRepository';
 import { EventoRepository } from '@data/repositories/EventoRepository';
+import type {WithdrawalDetail} from '@data/repositories/SanidadRepository';
 import { SanidadRepository } from '@data/repositories/SanidadRepository';
-import { CATEGORIA, CATEGORIAS_MACHO, CATEGORIAS_HEMBRA, type CategoriaType } from '@core/constants/categories';
+import { CATEGORIAS_MACHO, CATEGORIAS_HEMBRA, type CategoriaType } from '@core/constants/categories';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Q } from '@nozbe/watermelondb';
 
 interface Props {
   visible: boolean;
@@ -62,7 +61,7 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
   const [saving, setSaving] = useState(false);
 
   // Carencia state
-  const [carenciaDetalle, setCarenciaDetalle] = useState<OperationLogModel | null>(null);
+  const [carenciaDetalle, setCarenciaDetalle] = useState<WithdrawalDetail | null>(null);
   const enCarencia = carenciaDetalle != null;
 
   useEffect(() => {
@@ -113,30 +112,7 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
       if (selectedAction === 'CAMBIO_CATEGORIA' && nuevaCategoria) {
         await animalRepo.updateCategoria(animal, nuevaCategoria);
       } else if (selectedAction === EVENTO_TIPO.CAMBIO_LOTE && loteDestinoId) {
-        const loteOrigenId = animal.loteId;
-
         await animalRepo.transferToLote(animal, loteDestinoId, notas);
-
-        // Recalculate densidad for both lotes after transfer
-        const [countOrigen, countDestino, loteOrigen, loteDest] = await Promise.all([
-          database.get<AnimalModel>('animals')
-            .query(Q.where('lote_id', loteOrigenId), Q.where('estado', 'ACTIVO'))
-            .fetchCount(),
-          database.get<AnimalModel>('animals')
-            .query(Q.where('lote_id', loteDestinoId), Q.where('estado', 'ACTIVO'))
-            .fetchCount(),
-          database.get<LoteModel>('lotes').find(loteOrigenId),
-          database.get<LoteModel>('lotes').find(loteDestinoId),
-        ]);
-
-        await database.write(async () => {
-          await loteOrigen.update((l) => {
-            l.densidadCarga = calcularDensidadCarga(countOrigen, l.hectareas ?? 0);
-          });
-          await loteDest.update((l) => {
-            l.densidadCarga = calcularDensidadCarga(countDestino, l.hectareas ?? 0);
-          });
-        });
       } else if (selectedAction === EVENTO_TIPO.TACTO) {
         const notasTacto = tactoResultado != null
           ? `tacto:${tactoResultado}${notas.trim() ? ' ' + notas.trim() : ''}`
@@ -159,7 +135,7 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
         await eventoRepo.create({
           animalId: animal.id,
           tipo: selectedAction as EventoTipoType,
-          valor: selectedAction === EVENTO_TIPO.PESAJE ? parseFloat(peso) || undefined : undefined,
+          valor: selectedAction === EVENTO_TIPO.PESAJE ? positiveWeight(peso) ?? undefined : undefined,
           notas,
         });
       }
@@ -188,11 +164,11 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
 
   const isSaveEnabled =
     selectedAction !== null &&
-    (selectedAction !== EVENTO_TIPO.PESAJE || peso.length > 0) &&
+    (selectedAction !== EVENTO_TIPO.PESAJE || positiveWeight(peso) != null) &&
     (selectedAction !== EVENTO_TIPO.CAMBIO_LOTE || loteDestinoId !== null) &&
     (selectedAction !== EVENTO_TIPO.VACUNACION || !enCarencia) &&
     (selectedAction !== 'CAMBIO_CATEGORIA' || nuevaCategoria !== null) &&
-    !saving;
+    selectedAction !== EVENTO_TIPO.VACUNACION && !saving;
 
   return (
     <BottomSheetModal
@@ -208,6 +184,7 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
         <Text style={styles.title}>Registrar Evento</Text>
         <Text style={styles.rfidText}>{animal?.idCaravana ?? rfid}</Text>
 
+        {selectedAction === EVENTO_TIPO.VACUNACION && <TratamientoFormModal visible initialRfid={rfid} onClose={()=>{setSelectedAction(null);onClose();}}/>}
         {/* Carencia banner */}
         {enCarencia && carenciaDetalle != null && (
           <View style={styles.carenciaBanner}>

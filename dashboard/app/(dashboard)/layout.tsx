@@ -7,8 +7,10 @@ import { getEstablecimiento } from '@/lib/db/client';
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [perfil, est] = await Promise.all([getSessionPerfil(), getEstablecimiento()]);
+  const perfil = await getSessionPerfil();
   if (!perfil) redirect('/login');
+  if (perfil.aprobado === false) redirect('/pending');
+  const est = await getEstablecimiento();
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row"><CommandNotifications/>

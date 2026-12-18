@@ -7,6 +7,11 @@ WITH functions AS (
  AND p.prokind='f'
 )
 SELECT
+ to_regprocedure('public.ganpro_v1_capabilities()') IS NOT NULL AS contrato_82_instalado,
+ to_regprocedure('public.ganpro_device_register(uuid,text,uuid)') IS NOT NULL AS dispositivos_66_instalados,
+ to_regprocedure('public.ganpro_weight_review(jsonb)') IS NOT NULL AS revision_pesos_81_instalada,
+ EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='eventos' AND column_name='origen_peso') AS procedencia_63_instalada,
+ to_regclass('public.activos_empresa') IS NOT NULL AS activos_79_instalados,
  to_regprocedure('public.ganpro_analysis_capabilities()') IS NOT NULL AS analisis_62_instalado,
  to_regprocedure('public.ganpro_treasury_snapshot(bigint)') IS NOT NULL AS tesoreria_61_instalada,
  to_regprocedure('public.ganpro_stock_capabilities()') IS NOT NULL AS contrato_60_instalado,

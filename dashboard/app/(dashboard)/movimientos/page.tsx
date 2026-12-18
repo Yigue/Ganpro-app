@@ -73,12 +73,13 @@ export default async function MovimientosPage({searchParams}:{searchParams:Promi
   const enEjercicio = eventos.filter((e) => e.timestamp >= ejercicio.inicio);
   const editable = canEdit(perfil?.rol);
 
+  const parties = await selectAll('terceros',{order:'nombre'});
   return (
     <>
       <PageHeader
         title="Movimientos y trazabilidad"
         description={`RENSPA ${est.renspa ?? '—'} · ventas, compras, muertes, nacimientos y traslados`}
-        actions={editable && <MovimientoForm animals={animals} lotes={lotes} potreros={potreros} categorias={config} cuentas={libro.cuentas} linea={linea}/>}
+        actions={editable && <MovimientoForm parties={parties} animals={animals} lotes={lotes} potreros={potreros} categorias={config} cuentas={perfil?.rol==='admin'?libro.cuentas:[]} linea={linea}/>}
       />
       <p className="rounded border bg-card p-3 text-sm">Registrá compras, ventas, muertes, nacimientos y traslados con «Registrar movimiento». Un parto declarado en Reproducción ya incorpora su cría: no vuelvas a cargar el nacimiento. Los traslados cambian la ubicación; las compras y ventas generan además su obligación en Finanzas.</p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

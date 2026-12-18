@@ -8,7 +8,7 @@
  *   4. TACTO: selecting "Preñada" does not change categoria
  */
 
-import React from 'react';
+import type React from 'react';
 import { render, fireEvent, waitFor, screen } from '@testing-library/react-native';
 
 // ── Database mock ──────────────────────────────────────────────────────────────
@@ -60,15 +60,14 @@ jest.mock('@data/repositories/SanidadRepository', () => ({
   })),
 }));
 
-jest.mock('@shared/hooks/useDatabase', () => ({
-  useDatabase: () => ({
-    get: jest.fn().mockReturnValue({
-      query: jest.fn().mockReturnValue({ fetch: mockFetchLotes, fetchCount: mockFetchCount }),
-      find: jest.fn().mockResolvedValue({ update: jest.fn(), hectareas: 10 }),
-    }),
-    write: mockWrite,
+const mockDatabase = {
+  get: jest.fn().mockReturnValue({
+    query: jest.fn().mockReturnValue({fetch: mockFetchLotes, fetchCount: mockFetchCount}),
+    find: jest.fn().mockResolvedValue({update: jest.fn(), hectareas: 10}),
   }),
-}));
+  write: mockWrite,
+};
+jest.mock('@shared/hooks/useDatabase', () => ({useDatabase: () => mockDatabase}));
 
 jest.mock('@shared/hooks/useHapticFeedback', () => ({
   useHapticFeedback: () => ({
@@ -84,7 +83,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
   const { View, ScrollView } = require('react-native');
   return {
     BottomSheetModal: React.forwardRef(
-      ({ children, onDismiss }: { children: React.ReactNode; onDismiss?: () => void }, ref: React.Ref<unknown>) => {
+      ({ children }: { children: React.ReactNode; onDismiss?: () => void }, ref: React.Ref<unknown>) => {
         React.useImperativeHandle(ref, () => ({
           present: jest.fn(),
           dismiss: jest.fn(),

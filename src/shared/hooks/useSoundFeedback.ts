@@ -23,13 +23,13 @@ export function useSoundFeedback(): SoundFeedback {
       });
 
       const { sound: successSound } = await Audio.Sound.createAsync(
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        require('../../../assets/sounds/scan_success.mp3'),
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        require('../../../assets/sounds/scan_success.mp3') as number,
         { shouldPlay: false, volume: 0.8 }
       );
       const { sound: errorSound } = await Audio.Sound.createAsync(
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        require('../../../assets/sounds/scan_error.mp3'),
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        require('../../../assets/sounds/scan_error.mp3') as number,
         { shouldPlay: false, volume: 0.8 }
       );
 
@@ -43,8 +43,8 @@ export function useSoundFeedback(): SoundFeedback {
 
     return () => {
       mounted = false;
-      successSoundRef.current?.unloadAsync();
-      errorSoundRef.current?.unloadAsync();
+      void successSoundRef.current?.unloadAsync().catch(console.warn);
+      void errorSoundRef.current?.unloadAsync().catch(console.warn);
     };
   }, []);
 

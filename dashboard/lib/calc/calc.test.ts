@@ -92,7 +92,8 @@ describe('reproducción', () => {
 
 describe('stock', () => {
   it('EV y carga', () => {
-    const ev = totalEV([animal({}), animal({ categoria: 'Ternero' }), animal({ categoria: 'Desconocida' })], config);
+    const ev = totalEV([animal({}), animal({ categoria: 'Ternero' }), animal({})], config);
+    expect(totalEV([animal({categoria:'Desconocida'})],config)).toBeNull();
     expect(ev).toBe(2.5);
     expect(cargaEVha(ev, 5)).toBe(0.5);
   });

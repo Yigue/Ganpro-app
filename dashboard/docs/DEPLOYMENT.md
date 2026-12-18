@@ -1,10 +1,13 @@
 # Adopción y despliegue
 
+La entrega V1 requiere las migraciones 01–82 y la nueva app Expo.
+Consultar [cierre V1](producto/14-cierre-v1.md) para la transición de dispositivos y los pendientes de aceptación.
+
 Este PR no aplica cambios a Supabase ni publica Vercel. Antes de habilitarlo:
 
 1. Respaldar y ensayar una copia de la base actual, incluyendo tablas móviles.
 2. Aplicar las migraciones del dashboard en orden. Las 01–05 ya existentes no se
-   reejecutan en una base que las tiene registradas. Las nuevas son 06–47.
+   reejecutan en una base que las tiene registradas. Las incorporadas por esta entrega son 63–82. Los paquetes 56→60, 60→62 y 62→82 están congelados por tramo y tienen precondiciones; no usarlos para completar una instalación parcial sin diagnosticarla.
 3. Si hay caravanas/RFID duplicados, la migración 08 se detiene: resolverlos con
    el responsable del campo, conservando trazabilidad; no fusiona datos sola.
    Los FK NOT VALID preservan huérfanos anteriores para conciliación explícita;
@@ -32,7 +35,7 @@ Este PR no aplica cambios a Supabase ni publica Vercel. Antes de habilitarlo:
   o peso de categoría, no se presenta un total completo. El histórico de cabezas
   usa altas/bajas registradas y categoría actual; no reconstruye categorías pasadas.
 - Registros móviles v3 anteriores siguen fuera del libro nuevo hasta conciliación.
-  La app móvil no incorpora en este PR los formularios de cuentas/asientos ni los nuevos insumos con partidas. Ver INTEGRATED_WORKFLOWS.md antes de habilitar circuitos gestionados.
+  La app actual envía comprobantes y tratamientos mediante comandos, consulta el retiro confirmado y permite seleccionar partidas sanitarias. La administración de cuentas y asientos permanece en el dashboard. Ver INTEGRATED_WORKFLOWS.md antes de habilitar circuitos gestionados.
 - Mapas necesitan WebGL e Internet; proveedores externos pueden fallar. Capas
   calles/CARTO-OSM, satélite/Esri y relieve/OpenTopoMap conservan atribuciones.
   Geometría simple sin agujeros ni cruce de antimeridiano; área esférica aproximada.
@@ -44,3 +47,20 @@ No revertir migraciones eliminando tablas con movimientos reales. Una reversión
 requiere respaldo, conciliación y un plan específico de preservación de datos.
 
 Ver [Circuitos integrados](INTEGRATED_WORKFLOWS.md) para adopción de insumos, partidas, cortes y Storage privado.
+
+## Administrador inicial y admisión
+
+En una base ya utilizada se conservan los perfiles y la aprobación de usuarios existentes.
+Revisar esa lista antes de habilitar el despliegue. Las cuentas nuevas quedan pendientes.
+En una base vacía, crear y confirmar la cuenta del responsable con Auth real y, desde el SQL Editor
+controlado por el propietario del proyecto, asignar explícitamente ese email:
+
+```sql
+UPDATE public.perfiles
+SET rol = 'admin', aprobado = true
+WHERE email = 'REEMPLAZAR_POR_EMAIL_DEL_RESPONSABLE';
+```
+
+Verificar que afectó exactamente a la persona prevista. A partir de ahí usar Configuración.
+El último administrador aprobado no se puede suspender, quitar ni degradar.
+No existe promoción automática del primer autorregistro.

@@ -1,4 +1,7 @@
+import {useServerState} from '@store/serverStateStore';
+import {useCommandQueue} from '@store/commandQueueStore';
 import {AnimalRepository} from '@data/repositories/AnimalRepository';
+import {parseDecimal} from '@shared/utils/numericInput';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   View,
@@ -15,15 +18,16 @@ import { useHapticFeedback } from '@shared/hooks/useHapticFeedback';
 import { Button } from '@shared/components/Button';
 import { colors, spacing, typography } from '@theme/index';
 import { SanidadRepository } from '@data/repositories/SanidadRepository';
-import { OperationCatalogModel } from '@data/models/OperationCatalogModel';
+import type { OperationCatalogModel } from '@data/models/OperationCatalogModel';
 import type AnimalModel from '@data/models/AnimalModel';
 
 interface Props {
+  initialRfid?: string;
   visible: boolean;
   onClose: () => void;
 }
 
-export function TratamientoFormModal({ visible, onClose }: Props) {
+export function TratamientoFormModal({ visible, onClose, initialRfid }: Props) {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => ['75%', '95%'], []);
 
@@ -32,6 +36,8 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
 
   const [rfid, setRfid] = useState('');
   const [animal, setAnimal] = useState<AnimalModel | null>(null);
+  const snapshot=useServerState();
+  const [batchId,setBatchId]=useState<string | null>(null);
   const [operations, setOperations] = useState<OperationCatalogModel[]>([]);
   const [selectedOpId, setSelectedOpId] = useState<string | null>(null);
   const [dosis, setDosis] = useState('');
@@ -42,7 +48,7 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
   useEffect(() => {
     if (visible) {
       bottomSheetRef.current?.present();
-      setRfid('');
+      setRfid(initialRfid??'');
       setAnimal(null);
       setSelectedOpId(null);
       setDosis('');
@@ -54,6 +60,7 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
           const repo = new SanidadRepository(database);
           const ops = await repo.queryOperations().fetch();
           setOperations(ops);
+          if(initialRfid){setAnimal(await new AnimalRepository(database).findByRfid(initialRfid));}
         } catch (e) {
           console.error('[TratamientoForm] load ops error:', e);
         }
@@ -61,7 +68,7 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
     } else {
       bottomSheetRef.current?.dismiss();
     }
-  }, [visible, database]);
+  }, [visible, database, initialRfid]);
 
   const lookupAnimal = useCallback(async () => {
     setAnimal(null);
@@ -79,6 +86,8 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
     }
   }, [rfid, database]);
 
+  const supply=snapshot.healthSupplies.find(row=>row.operationId===selectedOpId);
+  const batches=snapshot.batches.filter(row=>row.supplyId===supply?.id);
   const handleSave = useCallback(async () => {
     if (!animal) {
       Alert.alert('Error', 'Buscá un animal primero');
@@ -88,16 +97,16 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
       Alert.alert('Error', 'Seleccioná una operación');
       return;
     }
+    if (dosis.trim() && (parseDecimal(dosis) == null || (parseDecimal(dosis) ?? 0) <= 0)) {
+      Alert.alert('Revisá la dosis', 'Ingresá una cantidad positiva.'); return;
+    }
+    if (supply && !batchId) {Alert.alert('Seleccioná la partida','Elegí la partida del producto que aplicaste.');return;}
     setSaving(true);
     try {
-      const repo = new SanidadRepository(database);
-      await repo.createOperationLog({
-        animalId: animal.id,
-        operationId: selectedOpId,
-        loteId: animal.loteId ?? undefined,
-        fechaAplicacion: Date.now(),
-        dosis: dosis.trim(),
-        responsable: responsable.trim(),
+      await useCommandQueue.getState().enqueue('health.apply', {
+        animal_id: animal.id, alcance:'animal', operation_id:selectedOpId,
+        fecha:Date.now(), dosis:parseDecimal(dosis) ?? 1, responsable:responsable.trim(),
+        insumo_id:supply?.id??null,partida_id:batchId,notas:notas.trim(),
       });
       triggerSuccess();
       onClose();
@@ -107,7 +116,7 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
     } finally {
       setSaving(false);
     }
-  }, [animal, selectedOpId, dosis, responsable, notas, database, triggerSuccess, onClose]);
+  }, [animal, selectedOpId, dosis, responsable, notas, database, triggerSuccess, onClose, supply, batchId]);
 
   const selectedOp = operations.find((o) => o.id === selectedOpId);
 
@@ -123,6 +132,7 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
     >
       <BottomSheetScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Registrar Tratamiento</Text>
+        <Text style={{color:colors.textSecondary}}>La aplicación queda pendiente hasta confirmar producto, dosis y destinatarios en el servidor.</Text>
 
         <Text style={styles.fieldLabel}>CARAVANA ANIMAL</Text>
         <View style={styles.rfidRow}>
@@ -131,7 +141,7 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
             placeholder="Ej: ARG001234"
             placeholderTextColor={colors.textDisabled}
             value={rfid}
-            onChangeText={setRfid}
+            onChangeText={text => {setRfid(text);setAnimal(null);}}
             autoCapitalize="characters"
             returnKeyType="search"
             onSubmitEditing={lookupAnimal}
@@ -158,7 +168,7 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
                 <TouchableOpacity
                   key={op.id}
                   style={[styles.chip, selectedOpId === op.id && styles.chipActive]}
-                  onPress={() => setSelectedOpId(op.id)}
+                  onPress={() => {setSelectedOpId(op.id);setBatchId(null);}}
                 >
                   <Text style={[styles.chipText, selectedOpId === op.id && styles.chipTextActive]}>
                     {op.nombre}
@@ -180,10 +190,16 @@ export function TratamientoFormModal({ visible, onClose }: Props) {
           </View>
         )}
 
+                {supply&&<View>
+          <Text style={styles.fieldLabel}>PARTIDA · {supply.unit}</Text>
+          {batches.map(batch=><TouchableOpacity key={batch.id} onPress={()=>setBatchId(batch.id)}>
+            <Text style={{color:batch.id===batchId?colors.primary:colors.textPrimary,padding:10}}>{batch.name} · {batch.quantity} {supply.unit} · vence {batch.expiresAt?new Date(batch.expiresAt).toLocaleDateString('es-AR'):'Sin fecha declarada'}</Text>
+          </TouchableOpacity>)}
+        </View>}
         <Text style={styles.fieldLabel}>DOSIS APLICADA</Text>
         <TextInput
           style={styles.input}
-          placeholder="Ej: 5ml"
+          placeholder="Ej: 5"
           placeholderTextColor={colors.textDisabled}
           value={dosis}
           onChangeText={setDosis}

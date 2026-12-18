@@ -18,7 +18,7 @@ const [animals, eventos, lotes, servicios, protocolos, etapas, cc, revisaciones,
     selectAll('revisacion_toros', { order: 'fecha', ascending: false }),
     getMovimientosFinancieros(),
     getSessionPerfil(),
-    getManagement(),
+    getManagement(['ciclos']),
   ]);
 const ahora = Date.now();
 const animalsById = byId(animals);

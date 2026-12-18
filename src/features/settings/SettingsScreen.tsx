@@ -1,3 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {IncompleteWeights} from './IncompleteWeights';
+import {useCommandQueue} from '@store/commandQueueStore';
+import {useScanStore} from '@store/scanStore';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -5,6 +9,8 @@ import {
   StyleSheet,
   TextInput,
   Switch,
+  Share,
+  Alert,
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,10 +48,16 @@ export function SettingsScreen() {
     setTesting(false);
   }, [urlDraft]);
 
-  const handleSave = useCallback(() => {
-    setSyncApiUrl(urlDraft.trim());
-    setSavedFlash(true);
-    setTimeout(() => setSavedFlash(false), 1500);
+  const handleSave = useCallback(async () => {
+    try {
+      const url=new URL(urlDraft.trim());
+      if(url.protocol!=='https:' && !(__DEV__ && ['127.0.0.1','localhost'].includes(url.hostname))) {
+        Alert.alert('Revisá la dirección','Usá la dirección HTTPS autorizada por Administración.');return;
+      }
+      await setSyncApiUrl(urlDraft.trim().replace(/\/+$/, ''));
+      setSavedFlash(true);
+      setTimeout(() => setSavedFlash(false), 1500);
+    }catch{Alert.alert('Dirección del teléfono','No se pudo guardar la autorización. Revisá la dirección y volvé a intentar.');}
   }, [urlDraft, setSyncApiUrl]);
 
   return (
@@ -57,6 +69,14 @@ export function SettingsScreen() {
       >
         <Text style={styles.title}>Configuración</Text>
 
+        <IncompleteWeights/>
+        <Button label="Compartir capturas para revisión" onPress={() => {
+          void (async()=>{
+            const stored=await AsyncStorage.getItem('ganpro-scan-session');
+            const capture={version:1,commands:useCommandQueue.getState().commands.filter(command=>command.status!=='confirmed'),readings:useScanStore.getState().queue,storedSession:stored};
+            await Share.share({title:'Capturas de Ganpro',message:JSON.stringify(capture,null,2)});
+          })().catch(()=>Alert.alert('Copia de capturas','No se pudo preparar la copia de las capturas.'));
+        }}/>
         {/* Sincronización */}
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>SINCRONIZACIÓN</Text>

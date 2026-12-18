@@ -14,22 +14,22 @@ export function useHapticFeedback(): HapticFeedback {
 
   const triggerSuccess = useCallback(() => {
     if (!hapticEnabled) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [hapticEnabled]);
 
   const triggerError = useCallback(() => {
     if (!hapticEnabled) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
   }, [hapticEnabled]);
 
   const triggerSelection = useCallback(() => {
     if (!hapticEnabled) return;
-    Haptics.selectionAsync();
+    void Haptics.selectionAsync();
   }, [hapticEnabled]);
 
   const triggerHeavy = useCallback(() => {
     if (!hapticEnabled) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
   }, [hapticEnabled]);
 
   return { triggerSuccess, triggerError, triggerSelection, triggerHeavy };

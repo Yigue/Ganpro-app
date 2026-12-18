@@ -11,6 +11,7 @@ export function AnalysisDetails({data}:{data:FinancialAnalysis}){const {fmt,valu
               <tr>
                 <TH>Categoría</TH>
                 <TH className="text-right">Cabezas</TH>
+                <TH className="text-right">Con peso / total</TH>
                 <TH className="text-right">Peso prom.</TH>
                 <TH className="text-right">$/kg</TH>
                 <TH className="text-right">Valor</TH>
@@ -21,6 +22,7 @@ export function AnalysisDetails({data}:{data:FinancialAnalysis}){const {fmt,valu
                 <TR key={v.categoria}>
                   <TD className="font-medium">{v.categoria}</TD>
                   <TD className="text-right tabular-nums">{v.cabezas}</TD>
+                  <TD>{v.pesados} / {v.cabezas}</TD>
                   <TD className="text-right tabular-nums">{v.pesoPromedio ? `${fmtNum(v.pesoPromedio)} kg` : '—'}</TD>
                   <TD className="text-right tabular-nums">{v.precioKg ? fmtARS(v.precioKg) : <Badge tone="warning">Sin precio</Badge>}</TD>
                   <TD className="text-right tabular-nums">{fmt(v.valor)}</TD>
@@ -36,7 +38,7 @@ export function AnalysisDetails({data}:{data:FinancialAnalysis}){const {fmt,valu
             </TBody>
           </Table>
         </Section>
-        <Section title="Cuentas por cobrar" description="Ventas a plazo pendientes" flush>
+        <Section title="Cuentas por cobrar" description="Comprobantes de ingreso con saldo pendiente" flush>
           {pendientes.length === 0 ? (
             <p className="px-5 py-8 text-center text-sm text-muted-foreground">No hay cobros pendientes.</p>
           ) : (

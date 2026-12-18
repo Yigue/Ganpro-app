@@ -1,3 +1,5 @@
+> Registro anterior. El incremento actual y sus condiciones de aceptación están en [14-cierre-v1.md](14-cierre-v1.md).
+
 # Verificación del incremento de integridad
 
 Fecha: 18/11/2026. No equivale a aceptación del establecimiento productivo ni de la app instalada en un teléfono.

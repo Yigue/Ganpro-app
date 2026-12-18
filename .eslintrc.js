@@ -2,7 +2,7 @@ module.exports = {
   root: true,
   parser: '@typescript-eslint/parser',
   parserOptions: {
-    project: './tsconfig.json',
+    project: ['./tsconfig.json', './tsconfig.test.json'],
     tsconfigRootDir: __dirname,
   },
   plugins: ['@typescript-eslint'],
@@ -12,7 +12,8 @@ module.exports = {
     'plugin:@typescript-eslint/stylistic-type-checked',
   ],
   env: {
-    'react-native/react-native': false,
+    es2022: true,
+    node: true,
   },
   rules: {
     // §5.2 — Promesas flotantes: cualquier write() de WatermelonDB o llamada async
@@ -66,6 +67,9 @@ module.exports = {
       files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}'],
       rules: {
         '@typescript-eslint/no-explicit-any': 'off',
+        '@typescript-eslint/unbound-method': 'off',
+        '@typescript-eslint/require-await': 'off',
+        '@typescript-eslint/no-var-requires': 'off',
         '@typescript-eslint/no-floating-promises': 'off',
         '@typescript-eslint/no-unsafe-assignment': 'off',
         '@typescript-eslint/no-unsafe-member-access': 'off',

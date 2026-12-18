@@ -28,7 +28,7 @@ interface Props {
   onClose: () => void;
 }
 
-const VIA_OPTIONS = Object.entries(VIA_ADMINISTRACION) as [string, string][];
+const VIA_OPTIONS = Object.entries(VIA_ADMINISTRACION);
 
 export function MedicamentoFormModal({ visible, onClose }: Props) {
   const bottomSheetRef = useRef<BottomSheetModal>(null);

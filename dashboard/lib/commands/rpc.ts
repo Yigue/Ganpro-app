@@ -8,6 +8,12 @@ export async function runOperation(client: ServerClient, name: string, data: unk
   const key = commandContext.getStore()?.key;
   if (!key) throw new Error('Command context required');
   await assertOperationSchema(name,async(table,columns)=>{const {error}=await client.from(table).select(columns).limit(0);return {error};});
+  if (name.startsWith('company.') || name === 'counterparty.save' || name === 'analysis.save' || name === 'stock.weight-review') {
+    const status = await client.rpc('ganpro_v1_capabilities');
+    if (status.error?.code === 'PGRST202') throw new DomainError('SETUP_REQUIRED');
+    if (status.error) throw databaseError(status.error);
+    if (!z.object({version:z.number().min(82)}).safeParse(status.data).success) throw new DomainError('SETUP_REQUIRED');
+  }
   if(['stock.generic','stock.readings','stock.save','stock.movement','stock.lot-save','finance.settle'].includes(name)){
     const status=await client.rpc('ganpro_stock_capabilities');
     if(status.error){if(status.error.code==='PGRST202')throw new DomainError('SETUP_REQUIRED');throw databaseError(status.error);}
@@ -24,5 +30,8 @@ export async function runOperation(client: ServerClient, name: string, data: unk
   }
   const result = await client.rpc('ganpro_command', { p_name: name, p_key: key, p_data: data });
   if (result.error) throw databaseError(result.error);
+  const summary = z.object({id:z.string().max(200).optional()}).passthrough().safeParse(result.data);
+  const context = commandContext.getStore();
+  if (context && summary.success) context.recordId = summary.data.id;
   return result.data as unknown;
 }

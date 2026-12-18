@@ -1,3 +1,4 @@
+import {receiptLink} from './receipt-link';
 import { randomUUID } from 'node:crypto';
 import { commandContext } from './context';
 import { emit, logFailure, type Observer } from './events';
@@ -18,7 +19,8 @@ export async function executeCommand(options: {
     try {
       const message = await options.handle();
       await event('succeeded');
-      return { ok: true, message: message ?? 'Guardado', requestId };
+      const recordId=commandContext.getStore()?.recordId;
+      return { ok: true, message: message ?? 'Guardado', requestId, ...(recordId?{recordId,href:receiptLink(options.name,recordId)}:{}) };
     } catch (error) {
       if (isControlFlow(error)) throw error;
       const failure = publicFailure(error);

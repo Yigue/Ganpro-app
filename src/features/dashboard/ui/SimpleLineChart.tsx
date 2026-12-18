@@ -42,7 +42,7 @@ export function SimpleLineChart({ data }: GdpChartProps) {
               style={[
                 styles.dot,
                 {
-                  left: `${xPct * 88 + 4}%` as `${number}%`,
+                  left: `${xPct * 88 + 4}%`,
                   bottom: yPct * (CHART_H - 24) + 8,
                 },
               ]}

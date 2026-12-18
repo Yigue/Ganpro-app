@@ -1,10 +1,11 @@
 import React from 'react';
+import type {
+  ViewStyle} from 'react-native';
 import {
   View,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  ViewStyle,
+  StyleSheet
 } from 'react-native';
 import { colors, spacing, typography } from '@theme/index';
 

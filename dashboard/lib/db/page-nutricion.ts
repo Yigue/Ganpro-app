@@ -33,11 +33,11 @@ for (const m of movimientos) {
 const composiciones = new Map(raciones.map((r) => [r.id, composicionRacion(ingredientes.filter((i) => i.racion_id === r.id), supById)]));
 const desde = ahora - 30 * DAY_MS;
 const entregas = entregasPorPotrero(logs, composiciones, desde);
-const totalKgMS = entregas.reduce((a, e) => a + e.kgMS, 0);
+const totalKgMS = entregas.some(e => e.kgMS == null) ? null : entregas.reduce((a, e) => a + (e.kgMS ?? 0), 0);
 const totalCosto = entregas.some(e=>e.costo==null)?null:entregas.reduce((a, e) => a + (e.costo ?? 0), 0);
 const bajos = suplementosBajoMinimo(suplementos);
 const sobrecargados = cargas.filter((c) => (c.ocupacionPct ?? 0) > 100);
-const cadena = cadenaForrajera(potreros, ev, businessParts(ahora).year).map((c) => ({
+const cadena = (ev == null ? [] : cadenaForrajera(potreros, ev, businessParts(ahora).year)).map((c) => ({
     label: mesLabel(`2000-${String(c.mes + 1).padStart(2, '0')}`).split(' ')[0],
     Oferta: c.oferta / 1000,
     Demanda: c.demanda / 1000,
