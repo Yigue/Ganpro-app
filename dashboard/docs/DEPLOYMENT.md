@@ -3,7 +3,9 @@
 La entrega V1 requiere las migraciones 01–83 y la nueva app Expo.
 Consultar [cierre V1](producto/14-cierre-v1.md) para la transición de dispositivos y los pendientes de aceptación.
 
-La aplicación sobre el proyecto Ganpro-app está registrada en [actualización real de Supabase](producto/15-actualizacion-supabase.md). No se desplegó Vercel desde esa ejecución. Para otra base o una instalación nueva:
+La aplicación sobre el proyecto Ganpro-app está registrada en [actualización real de Supabase](producto/15-actualizacion-supabase.md).
+La publicación posterior está registrada en [despliegue real en Vercel](producto/16-despliegue-vercel.md).
+Para otra base o una instalación nueva:
 
 1. Respaldar y ensayar una copia de la base actual, incluyendo tablas móviles.
 2. Aplicar las migraciones del dashboard en orden. Las 01–05 ya existentes no se

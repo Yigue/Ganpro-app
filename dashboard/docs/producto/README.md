@@ -90,3 +90,5 @@ El responsable puede obtener una explicación del resultado y actuar desde el re
 Estado de la implementación actual: [Cierre V1 y verificación](14-cierre-v1.md).
 
 Ejecución sobre Supabase: [Actualización real, preservación y pendientes](15-actualizacion-supabase.md).
+
+Publicación web: [Despliegue real en Vercel y verificaciones](16-despliegue-vercel.md).

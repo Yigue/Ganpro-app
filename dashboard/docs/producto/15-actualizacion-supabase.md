@@ -66,6 +66,6 @@ También quedan avisos de evaluación de RLS y políticas permisivas múltiples 
 La protección de contraseñas filtradas está desactivada en Auth; revisar su disponibilidad/configuración:
 [protección de contraseñas](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 
-El despliegue web, las variables del proyecto Vercel, la compilación APK/IPA y la jornada
-con teléfono/lector siguen separados de esta actualización. No se verificó el deployment real
-ni se accedió a Expo/EAS desde esta ejecución.
+El despliegue web posterior y sus verificaciones están registrados en
+[despliegue real en Vercel](16-despliegue-vercel.md). La compilación APK/IPA y la jornada
+con teléfono/lector siguen pendientes; no se accedió a Expo/EAS desde esta ejecución.
