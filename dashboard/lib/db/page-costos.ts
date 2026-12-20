@@ -15,6 +15,10 @@ const NOMBRE: Record<string, string> = {
   COMPRA: 'Compra de hacienda',
   IMPUESTOS: 'Impuestos',
   MANTENIMIENTO: 'Mantenimiento',
+  COMISION:'Comisiones comerciales',
+  FLETE:'Fletes',
+  IMPUESTO_VENTA:'Impuestos de venta',
+  RESULTADO_ACTIVO:'Resultado por baja de activos',
   AMORTIZACION: 'Amortizaciones',
   OTRO: 'Otros',
 };

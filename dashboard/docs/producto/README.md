@@ -92,3 +92,5 @@ Estado de la implementación actual: [Cierre V1 y verificación](14-cierre-v1.md
 Ejecución sobre Supabase: [Actualización real, preservación y pendientes](15-actualizacion-supabase.md).
 
 Publicación web: [Despliegue real en Vercel y verificaciones](16-despliegue-vercel.md).
+
+Continuación del plan: [Cierre del backlog funcional y evidencia](17-cierre-del-backlog.md).

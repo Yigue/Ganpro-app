@@ -44,11 +44,11 @@ const vendidosTerneros = movs.filter(
 const cohort=reproductiveCohort(delaTemporada,management.ciclos,eventos,ahora);
 const vientres=cohort.solapados?null:cohort.declarados;
 const cohorts=delaTemporada.map(s=>({service:s,summary:reproductiveCohort([s],management.ciclos,eventos,ahora)}));
-const unlinkedWeanings=new Set(eventos.filter(e=>e.tipo==='DESTETE'&&e.timestamp>=inicioTemporada&&e.timestamp<=ahora&&!management.ciclos.some(c=>c.ternero_id===e.animal_id&&c.fecha_destete===e.timestamp)).map(e=>e.animal_id)).size;
+const unlinkedWeanings=new Set(eventos.filter(e=>e.tipo==='DESTETE'&&e.timestamp>=inicioTemporada&&e.timestamp<=ahora&&!management.ciclos.some(c=>(c.ternero_id===e.animal_id&&c.fecha_destete===e.timestamp)||c.crias.some(child=>child.animal_id===e.animal_id&&child.fecha_destete===e.timestamp))).map(e=>e.animal_id)).size;
 const destetados=cohort.destetados,kgDestetados=cohort.kgDestetados;
 const tercios = ['cabeza', 'cuerpo', 'cola'].map((t) => ({ name: t[0].toUpperCase() + t.slice(1), value: listaTactos.filter((x) => x.tercio === t).length }));
 const editable = canEdit(perfil?.rol);
 const anio = businessParts(ahora).year;
-return {unlinkedWeanings,cohort,cohorts,animals,eventos,lotes,servicios,protocolos,etapas,cc,revisaciones,movs,perfil,ahora,animalsById,lotesById,loteNombre,ultima,delaTemporada,inicioTemporada,listaTactos,general,vientres,toros,ccServicio,ccLotes,terneros,vendidosTerneros,destetados,kgDestetados,tercios,editable,anio};
+return {management,unlinkedWeanings,cohort,cohorts,animals,eventos,lotes,servicios,protocolos,etapas,cc,revisaciones,movs,perfil,ahora,animalsById,lotesById,loteNombre,ultima,delaTemporada,inicioTemporada,listaTactos,general,vientres,toros,ccServicio,ccLotes,terneros,vendidosTerneros,destetados,kgDestetados,tercios,editable,anio};
 }
 export type PageData=Awaited<ReturnType<typeof loadReproduccion>>;

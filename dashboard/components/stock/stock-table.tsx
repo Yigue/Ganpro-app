@@ -16,6 +16,7 @@ export function StockTable({ filas, soloPesadaAtrasada }: { filas: FilaStock[]; 
   const [q, setQ] = useState('');
   const [categoria, setCategoria] = useState('');
   const [raza, setRaza] = useState('');
+  const [lote,setLote]=useState('');
   const [potrero, setPotrero] = useState('');
   const [estado, setEstado] = useState('ACTIVO');
   const [identificacion,setIdentificacion]=useState('');
@@ -28,12 +29,13 @@ export function StockTable({ filas, soloPesadaAtrasada }: { filas: FilaStock[]; 
         (!identificacion||identificacion==='pendiente'&&f.sinCaravana||identificacion==='identificado'&&!f.sinCaravana) &&
         (!categoria || f.categoria === categoria) &&
         (!raza || f.raza === raza) &&
+        (!lote || f.lote === lote) &&
         (!potrero || f.potrero === potrero) &&
         (!estado || f.estado === estado) &&
         (!atrasadas || f.pesadaAtrasada) &&
         (!term || f.caravana.toLowerCase().includes(term) || (f.rfid ?? '').includes(term)),
     );
-  }, [filas, q, categoria, raza, potrero, estado, atrasadas,identificacion]);
+  }, [filas, q, categoria, raza, lote, potrero, estado, atrasadas,identificacion]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -54,6 +56,9 @@ export function StockTable({ filas, soloPesadaAtrasada }: { filas: FilaStock[]; 
             <option key={o}>{o}</option>
           ))}
         </Select>
+        <Select value={lote} onChange={event=>setLote(event.target.value)} aria-label="Grupo / lote">
+          <option value="">Todos los lotes</option>{opciones(filas,'lote').map(name=><option key={name}>{name}</option>)}
+        </Select>
         <Select value={potrero} onChange={(e) => setPotrero(e.target.value)} aria-label="Potrero">
           <option value="">Todos los potreros</option>
           {opciones(filas, 'potrero').map((o) => (
@@ -68,7 +73,7 @@ export function StockTable({ filas, soloPesadaAtrasada }: { filas: FilaStock[]; 
           <option>DESCARTE</option>
         </Select>
       </div>
-      <div className="flex items-center justify-between px-5 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 text-sm text-muted-foreground">
         <span>{filtradas.length} animales</span><Select className="max-w-52" aria-label="Identificación" value={identificacion} onChange={e=>setIdentificacion(e.target.value)}><option value="">Toda identificación</option><option value="pendiente">Sin caravana visual</option><option value="identificado">Con caravana visual</option></Select>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={atrasadas} onChange={(e) => setAtrasadas(e.target.checked)} />

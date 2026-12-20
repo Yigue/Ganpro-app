@@ -6,7 +6,7 @@ it('revokes explicit anonymous grants and keeps internal helpers private for sig
  const publicAccess=(await pool.query("SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND starts_with(p.proname,'ganpro_') AND has_function_privilege('anon',p.oid,'EXECUTE')")).rows[0].n;
  expect(publicAccess).toBe(0);
  await expect(asRole(ADMIN,client=>client.query("SELECT ganpro_finance_document('{}')"))).rejects.toThrow('permission denied');
- expect((await asRole(ADMIN,async client=>(await client.query('SELECT ganpro_v1_capabilities() data')).rows[0].data)).version).toBe(82);
+ expect((await asRole(ADMIN,async client=>(await client.query('SELECT ganpro_v1_capabilities() data')).rows[0].data)).version).toBe(95);
 });
 it('registers a device when pgcrypto is installed in the managed extensions schema',async()=>{
  const client=await pool.connect();

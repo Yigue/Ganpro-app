@@ -8,6 +8,7 @@ const schema=z.object({
  titulo:z.string().trim().min(1).max(200),pregunta:z.string().trim().min(1).max(3000),
  metodo:z.string().trim().min(1).max(3000),conclusion:z.string().max(5000).optional(),
  desde:z.string(),hasta:z.string(),lote_id:z.string().optional(),parent_id:z.string().optional(),
+ corte:z.enum(['CONSERVAR','ACTUALIZAR']).default('ACTUALIZAR'),
  supuestos:z.string().max(30000).default('').transform(value=>({descripcion:value})),
  fuentes:z.string().max(10000).default('').transform((text,ctx)=>{
   const rows=text.trim()?text.trim().split('\n').map(line=>{const [url,...title]=line.split('|');return {url:url.trim(),titulo:title.join('|').trim()};}):[];

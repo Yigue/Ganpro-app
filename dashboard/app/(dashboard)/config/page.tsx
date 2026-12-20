@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {Devices} from '@/components/config/devices';
 import { CategoriasForm, EstablecimientoForm, LoteForm, PotreroForm, PreciosForm, UsuariosTable } from '@/components/config/config-forms';
 import { Badge } from '@/components/ui/badge';
@@ -36,6 +37,7 @@ export default async function ConfigPage() {
   return (
     <>
       <PageHeader title="Configuración" description="Establecimiento, potreros, usuarios, catálogos y precios de referencia" />
+      {esAdmin&&<Link className="underline" href="/config/operacion">Diagnóstico, conciliaciones y últimas operaciones</Link>}
       <Section title="Establecimiento" description={esAdmin ? undefined : 'Solo el administrador puede editar'}>
         <EstablecimientoForm est={est} editable={esAdmin} />
       </Section>
@@ -143,7 +145,7 @@ export default async function ConfigPage() {
             {esAdmin ? <Devices users={perfiles} devices={devices}/> : <p className="text-sm text-muted-foreground">El administrador ve la dirección de sincronización.</p>}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <StatCard label="Último cambio" value={ultimoCambio?.server_updated_at ? fmtDate(ultimoCambio.server_updated_at) : '—'} hint="En animales" />
-              <StatCard label="Cola manga" value={manga.filter((m) => m.status === 'PENDING').length} hint="Pendientes" />
+              <StatCard label="Cola manga" value={manga.filter((m) => ['PENDING','PENDIENTE'].includes(m.status)).length} hint="Pendientes" />
               <StatCard label="Errores" value={manga.filter((m) => m.status === 'ERROR').length} tone={manga.some((m) => m.status === 'ERROR') ? 'danger' : 'default'} hint={`${syncLogs.length} logs sin sincronizar`} />
             </div>
           </div>

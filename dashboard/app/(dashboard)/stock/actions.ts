@@ -47,4 +47,4 @@ export const reviewWeight=crearAccion(z.object({
  id:z.string().min(1),expected_version:z.coerce.number().int(),
  origen:z.enum(['INDIVIDUAL','ESTIMADO','COLECTIVO']),motivo:z.string().trim().min(1).max(1000),
 }),async(data,client)=>operationMessage(await runOperation(client,'stock.weight-review',data)),
-{name:'stock.weight-review',roles:['admin'],revalidate:['/','/stock','/movimientos','/costos','/proyeccion/peso']});
+{name:'stock.weight-review',roles:['admin'],revalidate:['/','/stock','/movimientos','/costos','/proyeccion/peso','/config/operacion']});

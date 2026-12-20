@@ -1,3 +1,4 @@
+import {ParentageForm} from '@/components/reproduccion/lifecycle-forms';
 import {WeightReview} from '@/components/stock/weight-review';
 import {getTreatmentHistory} from '@/lib/db/treatments';
 import {animalLabel} from '@/lib/stock/identity';
@@ -17,14 +18,14 @@ import { treatmentsForAnimal } from '@/lib/calc/treatment-history';
 import { animalesEnCarencia } from '@/lib/calc/sanidad';
 import { edadMeses } from '@/lib/calc/stock';
 import { canEdit, getSessionPerfil } from '@/lib/db/auth';
-import { byId, getCatalogo, getCategoriasConfig, getLotes, getPotreros, selectAll, selectOne } from '@/lib/db/client';
+import { byId, getCatalogo, getCategoriasConfig, getLotes, getPotreros, getAnimals,selectAll, selectOne } from '@/lib/db/client';
 
 export default async function AnimalPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const animal = await selectOne('animals', id);
   if (!animal) notFound();
 
-  const [eventos, movimientos, logs, cc, catalogo, lotes, potreros, config, perfil] = await Promise.all([
+  const [eventos, movimientos, logs, cc, catalogo, lotes, potreros, config, perfil, parents] = await Promise.all([
     selectAll('eventos', { filter: (q) => q.eq('animal_id', id), order: 'timestamp' }),
     selectAll('animal_movements', { filter: (q) => q.eq('animal_id', id), order: 'fecha' }),
     getTreatmentHistory(id),
@@ -33,7 +34,7 @@ export default async function AnimalPage({ params }: { params: Promise<{ id: str
     getLotes(),
     getPotreros(),
     getCategoriasConfig(),
-    getSessionPerfil(),
+    getSessionPerfil(),getAnimals(),
   ]);
 
   const ahora = Date.now();
@@ -94,6 +95,7 @@ export default async function AnimalPage({ params }: { params: Promise<{ id: str
           </>
         }
       />
+      {canEdit(perfil?.rol)&&<ParentageForm animal={animal} animals={parents}/>}
       {perfil?.rol==='admin'&&<WeightReview events={eventos}/>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Peso actual" value={animal.peso_actual ? `${fmtNum(animal.peso_actual)} kg` : '—'} />

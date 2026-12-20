@@ -1,3 +1,4 @@
+import {Liquidations} from '@/components/finanzas/liquidations';
 import {OperationPanel} from '@/components/ui/operation-panel';
 import Link from 'next/link';
 import {PageHeader,Section} from '@/components/ui/section';
@@ -30,6 +31,8 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
  <Section title="Cajas y bancos">{data.cuentas.length?data.cuentas.map(a=><p key={a.id} className="flex flex-wrap justify-between gap-2 border-b py-2"><span>{a.nombre}</span><strong>{money(a.saldo)}</strong></p>):<p>Sin cuentas: abrí una caja o banco con su saldo inicial para empezar.</p>}</Section>
  {editable&&<Section title="Operaciones de caja"><OperationPanel><DocumentForm parties={parties} lotes={lotes} cuentas={cashEditable?data.cuentas:[]}/>{cashEditable&&<><CashForms data={data}/><Corrections data={data}/></>}<Link className="px-2 py-2 text-sm text-primary underline" href="/movimientos">Compra / venta de ganado</Link></OperationPanel></Section>}
  <Link href="/finanzas/empresa" className="underline">Aportes, retiros y financiamiento</Link>
+ <Liquidations data={data} editable={cashEditable}/>
+ <Link className="underline" href="/finanzas/presupuesto">Presupuestos y desvíos por actividad</Link>
  <LedgerTables data={data}/>
  <Link href="/movimientos" className="text-sm text-primary underline">Historial ganadero y comprobantes</Link>
  </>;

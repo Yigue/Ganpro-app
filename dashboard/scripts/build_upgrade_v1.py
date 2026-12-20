@@ -1,0 +1,50 @@
+def build_v1(root,files,number,section):
+    # V1 corrections require a complete 62 baseline and preserve every original identity.
+    parts=["""-- GANPRO: base 01–62 completas. Ejecutar TODO junto.
+    BEGIN;
+    SET LOCAL lock_timeout='5s';
+    SET LOCAL statement_timeout='180s';
+    SELECT pg_advisory_xact_lock(20261109,1);
+    DO $preflight$ BEGIN
+     IF to_regprocedure('public.ganpro_analysis_capabilities()') IS NULL OR
+     to_regprocedure('public.ganpro_treasury_snapshot(bigint)') IS NULL OR
+     to_regprocedure('public.ganpro_paddock_save(jsonb)') IS NULL THEN
+     RAISE EXCEPTION 'Se requieren las migraciones 01–62 completas. No se modificó nada.'; END IF;
+     IF to_regclass('public.dispositivos_campo') IS NOT NULL OR
+     EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='eventos' AND column_name='origen_peso') THEN
+     RAISE EXCEPTION 'Hay cambios 63+. Revisar el estado antes de continuar. No se modificó nada.'; END IF;
+    END $preflight$;
+    """]
+    parts[0]=parts[0].replace('\n    ','\n')
+    parts.extend(section(p) for p in files if 63<=number(p)<=82)
+    parts.append("\nNOTIFY pgrst, 'reload schema';\nCOMMIT;\n")
+    out=root.parent/'upgrade-62-to-82.sql';out.write_text(''.join(parts));print(out,out.stat().st_size)
+
+
+
+def build_completion(root,files,number,section):
+    # Complete runtime 83 baseline only; never replay on a partially upgraded installation.
+    parts=["""-- GANPRO: base 01–83 completas. Ejecutar TODO junto; respaldo y ensayo previos.
+    BEGIN;
+    SET LOCAL lock_timeout='5s';
+    SET LOCAL statement_timeout='180s';
+    SELECT pg_advisory_xact_lock(20261109,1);
+    DO $preflight$ BEGIN
+     IF to_regprocedure('public.ganpro_v1_capabilities()') IS NULL OR
+     to_regprocedure('public.ganpro_device_exchange(text,text,bigint,jsonb)') IS NULL OR
+     to_regclass('public.activos_empresa') IS NULL OR to_regclass('public.investigaciones') IS NULL
+     THEN RAISE EXCEPTION 'Se requieren las migraciones 01–83 completas.'; END IF;
+     IF EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+     WHERE n.nspname='public' AND starts_with(p.proname,'ganpro_') AND has_function_privilege('anon',p.oid,'EXECUTE'))
+     THEN RAISE EXCEPTION 'Falta el aislamiento de permisos 83. Revisar antes de continuar.'; END IF;
+     IF to_regclass('public.compensaciones_documentos') IS NOT NULL OR to_regclass('public.presupuestos_empresa') IS NOT NULL
+     OR to_regclass('public.activo_eventos') IS NOT NULL OR to_regclass('public.repro_crias') IS NOT NULL
+     OR to_regclass('public.revisiones_operativas') IS NOT NULL OR
+     EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='movimientos_financieros' AND column_name='es_capital')
+     THEN RAISE EXCEPTION 'Hay cambios 84+. No repetir el paquete; revisar la instalación parcial.'; END IF;
+    END $preflight$;
+    """]
+    parts[0]=parts[0].replace('\n    ','\n')
+    parts.extend(section(p) for p in files if 84<=number(p)<=95)
+    parts.append("\nNOTIFY pgrst, 'reload schema';\nCOMMIT;\n")
+    out=root.parent/'upgrade-83-to-95.sql';out.write_text(''.join(parts));print(out,out.stat().st_size)

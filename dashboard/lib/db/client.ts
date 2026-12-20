@@ -1,4 +1,4 @@
-import {assetExpenses} from '@/lib/calc/assets';
+import {assetExpenses,assetResults} from '@/lib/calc/assets';
 import {databaseError} from '@/lib/commands/errors';
 import 'server-only';
 import {getManagement} from '@/lib/management/data';
@@ -70,12 +70,12 @@ export const getCategoriasConfig = cache(() => selectAll('categorias_config', { 
 export const getEventos = cache(() => selectAll('eventos', { order: 'timestamp' }));
 export const getPrecios = cache(() => selectAll('precios_mercado', { order: 'fecha', ascending: false }));
 export const getMovimientosFinancieros = cache(async()=>{
- const [documents,data,logs,assets]=await Promise.all([
-  selectAll('movimientos_financieros',{order:'fecha',ascending:false,filter:q=>q.is('anulado_en',null).eq('es_inventario',false)}),
-  getManagement(['insumos','consumos']),selectAll('operation_logs'),selectAll('activos_empresa'),
+ const [documents,data,logs,assets,assetEvents]=await Promise.all([
+  selectAll('movimientos_financieros',{order:'fecha',ascending:false,filter:q=>q.is('anulado_en',null).eq('es_inventario',false).eq('es_capital',false)}),
+  getManagement(['insumos','consumos']),selectAll('operation_logs'),selectAll('activos_empresa'),selectAll('activo_eventos'),
  ]);
  const expenses=[...documents,...consumptionExpenses(data)];
- return [...expenses,...healthExpenses(logs,expenses),...assetExpenses(assets,Date.now())];
+ return [...expenses,...healthExpenses(logs,expenses),...assetExpenses(assets,Date.now(),assetEvents),...assetResults(assetEvents,Date.now())];
 });
 export const getCatalogo = cache(() => selectAll('operations_catalog', { order: 'nombre' }));
 export const getSuplementos = cache(() => selectAll('suplementos', { order: 'nombre' }));

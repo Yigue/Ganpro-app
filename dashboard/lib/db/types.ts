@@ -13,6 +13,8 @@ export * from './types-planning';
 import type {Escenario,EscenarioLinea} from './types-planning';
 
 export interface TableMap {
+ activo_eventos:import('@/lib/finance/asset-lifecycle').AssetEvent;
+ presupuestos_empresa:import('@/lib/finance/budget').Budget;
  activos_empresa: import('@/lib/calc/assets').CompanyAsset;
   investigaciones: {id:string;parent_id:string|null;titulo:string;pregunta:string;metodo:string;conclusion:string|null;fecha:number;filtros:Record<string,unknown>;supuestos:{descripcion?:string};fuentes:{url:string;titulo:string}[];snapshot:Record<string,unknown>};
   terceros: {id:string;nombre:string;documento:string|null;contacto:string|null;notas:string|null;server_updated_at:number};

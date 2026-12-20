@@ -1,7 +1,7 @@
 import type { Animal, CategoriaConfig, MovimientoFinanciero, PrecioMercado } from '@/lib/db/types';
 import { mesKey } from './fechas';
 
-export const CATEGORIAS_DIRECTAS = ['SANIDAD', 'NUTRICION', 'ALQUILER', 'MANO_OBRA', 'COMPRA'];
+export const CATEGORIAS_DIRECTAS = ['SANIDAD', 'NUTRICION', 'ALQUILER', 'MANO_OBRA', 'COMPRA', 'COMISION', 'FLETE', 'IMPUESTO_VENTA'];
 export const CATEGORIAS_ESTRUCTURA = ['IMPUESTOS', 'MANTENIMIENTO', 'AMORTIZACION', 'OTRO'];
 
 export const CATEGORIAS_GASTO = [
@@ -13,6 +13,9 @@ export const CATEGORIAS_GASTO = [
   'IMPUESTOS',
   'MANTENIMIENTO',
   'AMORTIZACION',
+  'COMISION',
+  'FLETE',
+  'IMPUESTO_VENTA',
   'INTERESES',
   'OTRO',
 ] as const;

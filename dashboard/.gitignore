@@ -10,3 +10,5 @@ next-env.d.ts
 supabase/.temp/
 playwright-report/
 test-results/
+
+__pycache__/
