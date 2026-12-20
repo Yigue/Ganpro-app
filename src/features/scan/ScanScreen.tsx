@@ -69,7 +69,7 @@ export function ScanScreen() {
   const [selectedQueueItem, setSelectedQueueItem] = useState<QueueItem | null>(null);
   const itemDetailModalRef = useRef<BottomSheetModal>(null);
   const isFocused = useIsFocused();
-  const readerEnabled = isFocused && recovery.ready && !selectedQueueItem &&
+  const readerEnabled = isFocused && recovery.ready && (!batchMode || sessionActive) && !selectedQueueItem &&
     !isRegistrationModalOpen && !isEventSheetOpen && !isBatchSheetOpen && !isBulkRegistrationOpen;
   const {inputRef, ensureFocus, onBlur, onSubmitEditing, injectMock} =
     useRFIDScanner(readerEnabled);
@@ -198,6 +198,8 @@ export function ScanScreen() {
         </Text>
       </View>
 
+      {scanError && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{color: colors.error, paddingHorizontal: spacing.md}}>{scanError}</Text>}
+
       {/* Mode toggle */}
       <View style={styles.segmentedWrapper}>
         <SegmentedControl
@@ -273,7 +275,7 @@ export function ScanScreen() {
             ensureFocus={ensureFocus}
           />
         ) : (
-          <IndividualModeView errorMessage={scanError} phase={phase} currentRfid={currentRfid} />
+          <IndividualModeView phase={phase} currentRfid={currentRfid} />
         )}
       </View>
 

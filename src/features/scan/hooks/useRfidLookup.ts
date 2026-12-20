@@ -9,8 +9,8 @@ import {recordNativeFailure} from '@shared/utils/nativeFailure';
 /** Queue captures survive navigation; a delayed individual lookup cannot reopen a form. */
 export function useRfidLookup(enabled: boolean) {
   const database = useDatabase();
-  const haptic = useHapticFeedback();
-  const sound = useSoundFeedback();
+  const {triggerSuccess, triggerError} = useHapticFeedback();
+  const {playSuccess, playError} = useSoundFeedback();
   const active = useRef(enabled);
   const sequence = useRef(0);
   if (active.current !== enabled) sequence.current++;
@@ -19,12 +19,12 @@ export function useRfidLookup(enabled: boolean) {
   useEffect(() => {
     active.current = enabled;
     return () => {
-    active.current = false;
-    sequence.current++;
-    if (timer.current) clearTimeout(timer.current);
+      active.current = false;
+      sequence.current++;
+      if (timer.current) clearTimeout(timer.current);
     };
   }, [enabled]);
-  return useCallback(async (rfid: string) => {
+  const lookup = useCallback(async (rfid: string) => {
     const state = useScanStore.getState();
     const batch = state.batchMode && state.sessionActive;
     const request = ++sequence.current;
@@ -33,6 +33,7 @@ export function useRfidLookup(enabled: boolean) {
       const previous = state.queue.find(item => item.rfid === rfid);
       if (previous && (previous.animalId !== undefined || previous.status === 'processed' || previous.status === 'loading')) return;
       state.enqueueLoading(rfid);
+      if (previous) state.hydrateQueueItem(rfid, {status: 'loading', error: undefined});
     } else {
       state.setRfid(rfid);
       state.setScanError(null);
@@ -53,14 +54,23 @@ export function useRfidLookup(enabled: boolean) {
         }, 50);
       }
       if (!active.current) return;
-      if (animal) { haptic.triggerSuccess(); void sound.playSuccess(); }
-      else { haptic.triggerError(); void sound.playError(); }
+      if (animal) { triggerSuccess(); void playSuccess(); }
+      else { triggerError(); void playError(); }
     } catch (error) {
       const reference = recordNativeFailure(error, 'rfid.lookup');
       const message = `No se pudo consultar el inventario. Conservá la lectura y reintentá. Referencia: ${reference}`;
       if (batch) state.hydrateQueueItem(rfid, {status: 'pending', error: message});
       else if (current()) { state.setScanError(message); state.setPhase('error'); }
-      if (active.current) haptic.triggerError();
+      if (active.current) triggerError();
     }
-  }, [database, haptic, sound]);
+  }, [database, triggerSuccess, triggerError, playSuccess, playError]);
+  useEffect(() => {
+    const state = useScanStore.getState();
+    if (!enabled || !state.batchMode || !state.sessionActive) return;
+    // An interrupted lookup is persisted as pending, never assumed to be an unknown animal.
+    for (const item of state.queue) {
+      if (item.status === 'pending' && !item.animalId && !item.error) void lookup(item.rfid);
+    }
+  }, [enabled, lookup]);
+  return lookup;
 }

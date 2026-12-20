@@ -33,8 +33,11 @@ describe('HID capture', () => {
   it('ignores invalid and disabled input', async () => {
     const {result, rerender} = renderHook(({enabled}: {enabled: boolean}) => useRFIDScanner(enabled), {initialProps: {enabled: true}});
     await submit(result.current, 'A1');
+    expect(mockSetScanError).toHaveBeenCalledWith(expect.stringContaining('lectura no tiene'));
+    mockSetScanError.mockClear();
     rerender({enabled: false}); await submit(result.current, 'AR123456');
     expect(mockFetch).not.toHaveBeenCalled();
+    expect(mockSetScanError).not.toHaveBeenCalled();
   });
   it('preserves leading zeros and opens the matching animal', async () => {
     mockFetch.mockResolvedValue([{id: 'animal'}]);
@@ -99,4 +102,13 @@ describe('HID capture', () => {
     await act(async () => {resolve([{id: 'animal'}]);});
     expect(mockHydrate).toHaveBeenCalledWith('AR123456', expect.objectContaining({status: 'pending', animalId: 'animal'}));
   });
+  it('rechecks an interrupted persisted lookup without classifying it as a new animal', async () => {
+    Object.assign(mockState, {batchMode: true, sessionActive: true, queue: [{rfid: '000012345678901', status: 'pending'}]});
+    mockFetch.mockResolvedValue([{id: 'existing-animal'}]);
+    renderHook(() => useRFIDScanner());
+    await act(async () => {await Promise.resolve();});
+    expect(mockHydrate).toHaveBeenCalledWith('000012345678901', expect.objectContaining({status: 'pending', animalId: 'existing-animal'}));
+    expect(mockHydrate).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({status: 'pending_registration'}));
+  });
+
 });

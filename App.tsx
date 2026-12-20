@@ -1,4 +1,8 @@
 import React from 'react';
+import {colors} from '@theme/index';
+import {Text, View} from 'react-native';
+import {DatabaseReadyGate} from '@data/database/DatabaseReadyGate';
+import {ObservableErrorBoundary} from '@shared/components/ObservableErrorBoundary';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
@@ -25,7 +29,7 @@ const queryClient = new QueryClient({
 function AppInner() {
   const hydrated = useSettingsStore(s => s._hydrated);
   useSyncronization();
-  if (!hydrated) return null;
+  if (!hydrated) return <View style={{flex: 1, justifyContent: 'center', padding: 24, backgroundColor: colors.background}}><Text style={{color: colors.textPrimary}}>Recuperando la configuración…</Text></View>;
   return <RootNavigator />;
 }
 
@@ -36,9 +40,13 @@ export default function App() {
         <StatusBar style="light" />
         <QueryClientProvider client={queryClient}>
           <DatabaseProvider>
-            <BottomSheetModalProvider>
-              <AppInner />
-            </BottomSheetModalProvider>
+            <ObservableErrorBoundary fallbackTitle="No se pudo iniciar Ganpro">
+              <DatabaseReadyGate>
+                <BottomSheetModalProvider>
+                  <AppInner />
+                </BottomSheetModalProvider>
+              </DatabaseReadyGate>
+            </ObservableErrorBoundary>
           </DatabaseProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

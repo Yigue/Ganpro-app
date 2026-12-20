@@ -12,7 +12,13 @@ export function useRFIDScanner(enabled = true) {
   const processRfid = useCallback((raw: string) => {
     if (!enabled || !useScanRecovery.getState().ready) return;
     const rfid = normalizeRfid(raw);
-    if (!isValidRfid(rfid)) return;
+    if (!isValidRfid(rfid)) {
+      const state = useScanStore.getState();
+      state.setScanError('La lectura no tiene un identificador válido. Reintentá y revisá que el lector envíe la caravana completa y Enter.');
+      state.setPhase('error');
+      return;
+    }
+    useScanStore.getState().setScanError(null);
     const now = Date.now();
     const window = useScanStore.getState().hardwareMode === 'continuous' ? 3000 : 300;
     const previous = seen.current.get(rfid);

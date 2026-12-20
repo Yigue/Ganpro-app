@@ -44,7 +44,7 @@ export class ObservableErrorBoundary extends React.Component<Props, State> {
         <View style={styles.container}>
           <Text style={styles.icon}>⚠️</Text>
           <Text style={styles.title}>{fallbackTitle ?? 'Error al cargar datos'}</Text>
-          <Text style={styles.message}>No pudimos cargar la información. Reintentá cuando tengas conexión.</Text>
+          <Text style={styles.message}>No pudimos cargar la información. Reintentá. Si continúa, compartí la referencia con soporte sin borrar los datos de la app.</Text>
           {this.state.reference&&<Text style={styles.message}>Referencia {this.state.reference}</Text>}
           <Button
             label="REINTENTAR"

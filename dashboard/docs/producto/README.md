@@ -1,9 +1,11 @@
 # Ganpro: plan funcional y de negocio
 
-Estado: propuesta para construir y validar; no representa funcionalidades ya implementadas.
+Estado actual: contrato 96 publicado; aceptación con datos respaldados y equipo físico pendiente.
+Ver [publicación y adopción](18-publicacion-y-adopcion.md), [dependencias](20-dependencias-y-compilacion.md) y [tablet/lector HID](21-tablet-y-lector-hid.md) para la evidencia vigente.
+Las secciones de diagnóstico y necesidades siguientes conservan la referencia original del plan.
 Alcance confirmado por el propietario: **cría, recría y venta de hacienda propia**; **gestión interna de caja, deudas, costos y rentabilidad**.
 Referencia analizada: Ganpro-app, commit `822839b`, rama `fix/caravanas-historicas`, PR #4 abierto al revisar. La base de ese PR sigue en `70fc547`.
-Fecha de referencia: 17/11/2026, Argentina. Vercel y Supabase productivos no fueron inspeccionados; no se conocen el esquema efectivamente aplicado ni la calidad de sus registros.
+Fecha de referencia: 17/11/2026, Argentina. En ese diagnóstico original no se habían inspeccionado Vercel y Supabase; la inspección y publicación posteriores están documentadas en 15–18.
 
 ## Objetivo del producto
 
@@ -29,7 +31,7 @@ La capitalización/hacienda de terceros, agricultura, engorde especializado, mul
 Se registrarán impuestos como costos y comprobantes como respaldo; eso no certifica obligaciones fiscales ni emite facturas legales.
 No se rediseña el esquema actual de golpe: conservar IDs, historial, roles y compatibilidad mientras se incorporan capacidades mediante migraciones aditivas.
 
-## Qué existe y qué falta cerrar
+## Diagnóstico original: qué existía y qué faltaba cerrar
 
 “Existe” significa identificado en código del PR; no equivale a validado en producción.
 
@@ -62,6 +64,8 @@ Los conectores avanzados se incorporan cuando exista el dato/proveedor y aporten
 No se fijan fechas ni costos de desarrollo sin refinar el backlog, revisar dispositivos y medir datos reales.
 
 ## Avance de implementación
+
+El cierre técnico y las condiciones operativas actuales se detallan en [17](17-cierre-del-backlog.md) y [18](18-publicacion-y-adopcion.md). Las limitaciones de 14 corresponden a aquella entrega, no al último contrato publicado.
 
 Consultar [correcciones del análisis del 24/11](13-correcciones-analisis.md), [ejecución por etapa](11-ejecucion.md) y [verificación](12-verificacion.md) para distinguir cambios entregados de propuestas pendientes.
 

@@ -1,7 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {shareRecoveryCapture} from '@shared/sync/recoveryCapture';
 import {IncompleteWeights} from './IncompleteWeights';
-import {useCommandQueue} from '@store/commandQueueStore';
-import {useScanStore} from '@store/scanStore';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -9,7 +7,6 @@ import {
   StyleSheet,
   TextInput,
   Switch,
-  Share,
   Alert,
   ScrollView,
 } from 'react-native';
@@ -70,13 +67,7 @@ export function SettingsScreen() {
         <Text style={styles.title}>Configuración</Text>
 
         <IncompleteWeights/>
-        <Button label="Compartir capturas para revisión" onPress={() => {
-          void (async()=>{
-            const stored=await AsyncStorage.getItem('ganpro-scan-session');
-            const capture={version:1,commands:useCommandQueue.getState().commands.filter(command=>command.status!=='confirmed'),readings:useScanStore.getState().queue,storedSession:stored};
-            await Share.share({title:'Capturas de Ganpro',message:JSON.stringify(capture,null,2)});
-          })().catch(()=>Alert.alert('Copia de capturas','No se pudo preparar la copia de las capturas.'));
-        }}/>
+        <Button label="Compartir capturas para revisión" onPress={() => {void shareRecoveryCapture();}}/>
         {/* Sincronización */}
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>SINCRONIZACIÓN</Text>

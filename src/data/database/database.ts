@@ -1,3 +1,4 @@
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
 import { Database } from '@nozbe/watermelondb';
 import SQLiteAdapter from '@nozbe/watermelondb/adapters/sqlite';
 import { schema } from '../schema/schema';
@@ -30,7 +31,7 @@ const adapter = new SQLiteAdapter({
   // Match the Expo plugin's async bridge; the legacy JSI host hook was removed in RN 0.81.
   jsi: false,
   onSetUpError: (error) => {
-    console.error('[WatermelonDB] Setup error:', error);
+    recordNativeFailure(error, 'database.adapter-setup');
   },
 });
 

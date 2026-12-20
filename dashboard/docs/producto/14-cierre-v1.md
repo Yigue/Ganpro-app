@@ -1,5 +1,10 @@
 > Actualizaciones posteriores: [Supabase real y corrección 83](15-actualizacion-supabase.md) y [cierre funcional 95–96](17-cierre-del-backlog.md). Los resultados y limitaciones siguientes describen el incremento original.
 
+> Registro histórico de la entrega 82. Para las funciones posteriores, despliegue real,
+> pruebas actuales y condiciones aún pendientes consultar [17](17-cierre-del-backlog.md),
+> [18](18-publicacion-y-adopcion.md) y [21](21-tablet-y-lector-hid.md).
+
+
 # Implementación y verificación de Ganpro V1
 
 Esta entrega implementa las correcciones del [informe inicial](AUDITORIA_BASE.md) sobre

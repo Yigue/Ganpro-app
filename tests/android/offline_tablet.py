@@ -1,6 +1,6 @@
 """Run against the release APK on a fresh API33 tablet emulator, using its real SQLite adapter."""
 import sys
-from device import adb, evidence, launch, report, restart, scan, tap, type_text, wait
+from device import adb, evidence, launch, report, restart, scan, tap, type_text, wait, reveal, hide_keyboard
 
 cases = []
 try:
@@ -51,14 +51,38 @@ try:
     restart()
     wait('Procesar lote de 2 animales')
     tap('Inventario', contains=True)
-    wait('Vaca', contains=True)
+    wait('2 animales activos')
+    tap('Sin caravana ·', contains=True)
+    wait('RFID: 000012345678901')
+    wait('alta inicial', contains=True)
+    tap('Cerrar ficha')
     cases.append('registered inventory is observed after cold restart')
     evidence('persisted-inventory')
+    tap('Escanear', contains=True)
+    tap('Individual')
+    scan('000012345678901')
+    tap('Pesaje')
+    tap('Ej: 320')
+    type_text('250.5')
+    hide_keyboard()
+    reveal('REGISTRAR EVENTO')
+    tap('REGISTRAR EVENTO')
+    wait('Animal identificado')
+    restart()
+    tap('Inventario', contains=True)
+    wait('2 animales activos')
+    tap('Sin caravana ·', contains=True)
+    wait('pesaje 250.5', contains=True)
+    wait('Peso de ficha (puede ser estimado): 250.5 kg')
+    cases.append('individual weighing and animal weight persist together in native SQLite after restart')
+    evidence('persisted-weighing')
     report(cases)
     print(f'PASS: {len(cases)} offline Android tablet scenarios')
 except Exception:
     report(cases)
     try:
+        from device import ARTIFACTS
+        (ARTIFACTS / 'app-errors.txt').write_text(adb('logcat', '-d', '-v', 'brief', 'AndroidRuntime:E', 'ReactNativeJS:E', 'libc:F', '*:S'))
         evidence('failure')
     except Exception:
         pass

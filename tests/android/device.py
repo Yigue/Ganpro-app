@@ -1,5 +1,6 @@
 """Black-box Android UI helpers. Only synthetic pilot data; no production URL or credentials."""
 import json
+import os
 import re
 import subprocess
 import time
@@ -23,8 +24,9 @@ def snapshot():
 
 def matching(root, label, contains=False):
     for node in root.iter('node'):
-        values = [node.get('text', ''), node.get('content-desc', '')]
-        if any(label in value if contains else label == value for value in values):
+        values = [node.get('text', '').casefold(), node.get('content-desc', '').casefold()]
+        expected = label.casefold()
+        if any(expected in value if contains else expected == value for value in values):
             return node
     return None
 
@@ -85,6 +87,26 @@ def evidence(name):
 
 def report(cases):
     (ARTIFACTS / 'result.json').write_text(json.dumps({
-        'package': PACKAGE, 'source': 'synthetic offline Android UI', 'cases': cases,
+        'package': PACKAGE, 'apk_source_sha': os.environ.get('APK_SOURCE_SHA'),
+        'harness_source_sha': os.environ.get('HARNESS_SOURCE_SHA'), 'source': 'synthetic offline Android UI', 'cases': cases,
         'physical_reader_verified': False, 'production_sync_verified': False,
     }, indent=2))
+
+
+def reveal(label, contains=False):
+    for _ in range(5):
+        root = snapshot()
+        node = matching(root, label, contains)
+        if node is not None:
+            return
+        bounds = list(map(int, re.findall(r'\d+', root.find('node').get('bounds'))))
+        left, top, right, bottom = bounds
+        adb('shell', 'input', 'swipe', str((left + right) // 2), str(int(bottom * .82)),
+            str((left + right) // 2), str(int(bottom * .38)), '450')
+    raise AssertionError(f'Could not reveal: {label}')
+
+
+def hide_keyboard():
+    state = adb('shell', 'dumpsys', 'input_method')
+    if 'mInputShown=true' in state or 'isInputViewShown=true' in state:
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
