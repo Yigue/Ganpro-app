@@ -4,7 +4,8 @@ import type AnimalModel from '../models/AnimalModel';
 import type EventoModel from '../models/EventoModel';
 import type LoteModel from '../models/LoteModel';
 import {normalizeRfid,isValidRfid} from '@shared/utils/rfidUtils';
-export interface RegistrationDefaults{sexo:string;categoria:string;raza?:string;estado:string;loteId:string}
+export interface RegistrationDefaults{sexo:string;categoria:string;raza?:string;estado:string;loteId:string|null}
+export class RegistrationValidationError extends Error {}
 const femaleCategories=new Set(['Ternera','Vaca','Vaquillona']);
 const maleCategories=new Set(['Ternero','Novillo','Toro','Novillito','Torito']);
 /** An interrupted session can register the same RFID again without creating another animal. */
@@ -14,7 +15,7 @@ export async function registerAnimals(database:Database,readings:string[],defaul
   ||(!maleCategories.has(defaults.categoria)&&!femaleCategories.has(defaults.categoria))
   ||!['M','H'].includes(defaults.sexo)||defaults.estado!=='ACTIVO'
   ||(defaults.sexo==='M')!==maleCategories.has(defaults.categoria)){
-  throw new Error('Revisá las lecturas y la categoría del alta.');
+  throw new RegistrationValidationError('Revisá las lecturas y la categoría del alta.');
  }
  return database.write(async()=>{
   if(defaults.loteId)await database.get<LoteModel>('lotes').find(defaults.loteId);
@@ -22,7 +23,7 @@ export async function registerAnimals(database:Database,readings:string[],defaul
   const byRfid=new Map<string,AnimalModel>();
   for(const animal of existing){
    if(byRfid.has(animal.rfid!)||animal.estado!=='ACTIVO'||animal.sexo!==defaults.sexo||animal.categoria!==defaults.categoria){
-    throw new Error('Una lectura identifica un animal que requiere revisión.');
+    throw new RegistrationValidationError('Una lectura identifica un animal que requiere revisión.');
    }
    byRfid.set(animal.rfid!,animal);
   }
@@ -30,7 +31,7 @@ export async function registerAnimals(database:Database,readings:string[],defaul
   const created=rfids.filter(rfid=>!byRfid.has(rfid)).map(rfid=>database.get<AnimalModel>('animals').prepareCreate(animal=>{
    animal.idCaravana='SIN-CARAVANA-'+animal.id;
    animal.rfid=rfid;animal.sexo=defaults.sexo;animal.categoria=defaults.categoria;
-   animal.raza=defaults.raza??'';animal.estado='ACTIVO';animal.loteId=defaults.loteId||null;
+   animal.raza=defaults.raza??'';animal.estado='ACTIVO';animal.loteId=defaults.loteId === '' ? null : defaults.loteId;
   }));
   const events=created.map(animal=>database.get<EventoModel>('eventos').prepareCreate(event=>{
    event.animalId=animal.id;event.tipo='ALTA_INICIAL';event.valor=null;

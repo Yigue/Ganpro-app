@@ -8,6 +8,7 @@ import {
   Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {useIsFocused} from '@react-navigation/native';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useScanRecovery,useScanStore } from '@store/scanStore';
 import { useSyncStore } from '@store/syncStore';
@@ -41,6 +42,7 @@ export function ScanScreen() {
   const recovery=useScanRecovery();
   const currentRfid = useScanStore(s => s.currentRfid);
   const phase = useScanStore(s => s.phase);
+  const scanError = useScanStore(s => s.scanError);
   const isRegistrationModalOpen = useScanStore(s => s.isRegistrationModalOpen);
   const isEventSheetOpen = useScanStore(s => s.isEventSheetOpen);
   const closeRegistrationModal = useScanStore(s => s.closeRegistrationModal);
@@ -64,11 +66,13 @@ export function ScanScreen() {
   const isOnline = useSyncStore(s => s.isOnline);
   const syncStatus = useSyncStore(s => s.status);
 
-  const { inputRef, ensureFocus, onSubmitEditing, onChangeText, injectMock } =
-    useRFIDScanner();
-
   const [selectedQueueItem, setSelectedQueueItem] = useState<QueueItem | null>(null);
   const itemDetailModalRef = useRef<BottomSheetModal>(null);
+  const isFocused = useIsFocused();
+  const readerEnabled = isFocused && recovery.ready && !selectedQueueItem &&
+    !isRegistrationModalOpen && !isEventSheetOpen && !isBatchSheetOpen && !isBulkRegistrationOpen;
+  const {inputRef, ensureFocus, onBlur, onSubmitEditing, injectMock} =
+    useRFIDScanner(readerEnabled);
 
   // Drive the ItemDetailModal via ref instead of visible prop
   useEffect(() => {
@@ -157,20 +161,19 @@ export function ScanScreen() {
        *
        * CRITICAL: Do NOT move or conditionally render this input. It MUST stay
        * unconditionally in ScanScreen at the root level to ensure HID events
-       * are captured at all times.
+       * are captured only while this screen owns focus and no form is open.
        */}
       <TextInput
         ref={inputRef}
         style={styles.hiddenInput}
-        autoFocus={true}
+        editable={Boolean(readerEnabled)}
         showSoftInputOnFocus={false}
         autoCorrect={false}
         autoCapitalize="none"
         keyboardType="default"
         returnKeyType="done"
         onSubmitEditing={onSubmitEditing}
-        onChangeText={onChangeText}
-        onBlur={ensureFocus}
+        onBlur={onBlur}
         blurOnSubmit={false}
         testID="rfid-input"
         accessible={false}
@@ -270,7 +273,7 @@ export function ScanScreen() {
             ensureFocus={ensureFocus}
           />
         ) : (
-          <IndividualModeView phase={phase} currentRfid={currentRfid} />
+          <IndividualModeView errorMessage={scanError} phase={phase} currentRfid={currentRfid} />
         )}
       </View>
 

@@ -7,7 +7,7 @@ import LoteModel from '../../models/LoteModel';
 import {registerAnimals} from '../registration';
 
 let database:Database;
-const defaults={sexo:'H',categoria:'Ternera',estado:'ACTIVO',loteId:''};
+const defaults={sexo:'H',categoria:'Ternera',estado:'ACTIVO',loteId:null};
 beforeEach(()=>{
  database=new Database({adapter:new LokiJSAdapter({schema,useWebWorker:false,useIncrementalIndexedDB:false,extraLokiOptions:{autosave:false}}),modelClasses:[AnimalModel,EventoModel,LoteModel]});
 });

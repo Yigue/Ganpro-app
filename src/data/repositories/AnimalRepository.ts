@@ -31,7 +31,7 @@ export class AnimalRepository {
     categoria: string;
     raza?: string;
     estado: string;
-    loteId: string;
+    loteId: string | null;
   }): Promise<AnimalModel> {
     const animals=await registerAnimals(this.database,[params.rfid],params);
     return animals[0];

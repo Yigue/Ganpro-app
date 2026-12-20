@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['fix/caravanas-historicas']
-    paths: ['app.config.ts', 'package*.json', 'patches/**', 'src/**', '.github/workflows/android-preview.yml']
+    paths: ['app.config.ts', 'package*.json', 'patches/**', 'src/**', 'scripts/**', 'tests/android/**', '.github/workflows/android-preview.yml']
 permissions:
   contents: read
 concurrency:
@@ -41,18 +41,42 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Verify generated host and pilot identity
         run: node scripts/check-android-prebuild.cjs
-      - name: Build ARM64 APK with embedded JavaScript
+      - name: Build ARM64 and x86_64 APK with embedded JavaScript
         working-directory: android
-        run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" -Dorg.gradle.workers.max=2
+        run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" -Dorg.gradle.workers.max=2
       - name: Preserve APK and its checksum
         run: |
           mkdir -p pilot-artifact
-          cp android/app/build/outputs/apk/release/app-release.apk pilot-artifact/Ganpro-Prueba-arm64.apk
+          cp android/app/build/outputs/apk/release/app-release.apk pilot-artifact/Ganpro-Prueba.apk
           cd pilot-artifact
-          sha256sum Ganpro-Prueba-arm64.apk > SHA256SUMS
+          sha256sum Ganpro-Prueba.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: ganpro-android-pilot-${{ github.sha }}
           path: pilot-artifact/
           retention-days: 14
           if-no-files-found: error
+      - name: Enable hardware acceleration on the disposable runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise real SQLite and HID input on an offline tablet
+        uses: ReactiveCircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_c
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 2048
+          script: python3 tests/android/offline_tablet.py pilot-artifact/Ganpro-Prueba.apk
+      - name: Preserve tablet evidence (synthetic data only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ganpro-tablet-evidence-${{ github.sha }}
+          path: android-evidence/
+          retention-days: 14
+          if-no-files-found: warn

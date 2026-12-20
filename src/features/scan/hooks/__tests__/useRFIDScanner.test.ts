@@ -1,209 +1,102 @@
-/**
- * Unit tests for useRFIDScanner.
- *
- * Covers the six critical branches of the scan pipeline:
- *   1. Invalid RFID is ignored
- *   2. Valid RFID with DB hit → phase='found'
- *   3. Valid RFID with DB miss → phase='not_found'
- *   4. Duplicate scan within debounce window is dropped
- *   5. DB error → phase='error'
- *   6. Scan after debounce expires is processed normally
- *
- * Pattern: Arrange-Act-Assert.
- */
-
-import { renderHook, act } from '@testing-library/react-native';
-
-// --------------------------------------------------------------
-// Mocks — must be declared before the module-under-test is imported
-// --------------------------------------------------------------
+import {renderHook, act} from '@testing-library/react-native';
 const mockFetch = jest.fn();
-const mockQuery = jest.fn(() => ({ fetch: mockFetch }));
-const mockGet = jest.fn(() => ({ query: mockQuery }));
-const mockDatabase = { get: mockGet };
-
-jest.mock('@shared/hooks/useDatabase', () => ({
-  useDatabase: () => mockDatabase,
+const mockSetRfid = jest.fn(), mockSetPhase = jest.fn(), mockSetScanError = jest.fn();
+const mockOpenRegistrationModal = jest.fn(), mockOpenEventSheet = jest.fn();
+const mockHydrate = jest.fn(), mockEnqueue = jest.fn();
+const mockState = {
+  setRfid: mockSetRfid, setPhase: mockSetPhase, setScanError: mockSetScanError,
+  openRegistrationModal: mockOpenRegistrationModal, openEventSheet: mockOpenEventSheet,
+  hydrateQueueItem: mockHydrate, enqueueLoading: mockEnqueue,
+  hardwareMode: 'single', batchMode: false, sessionActive: false,
+  queue: [] as {rfid: string; status: string; animalId?: string}[],
+};
+jest.mock('@shared/hooks/useDatabase', () => ({useDatabase: () => ({
+  get: () => ({query: () => ({fetch: mockFetch})}),
+})}));
+jest.mock('@store/scanStore', () => ({
+  useScanRecovery: {getState: () => ({ready: true})}, useScanStore: {getState: () => mockState},
 }));
-
-const mockSetRfid = jest.fn();
-const mockSetPhase = jest.fn();
-const mockOpenRegistrationModal = jest.fn();
-const mockOpenEventSheet = jest.fn();
-
-jest.mock('@store/scanStore', () => {
-  const state = () => ({
-    setRfid: mockSetRfid, setPhase: mockSetPhase,
-    openRegistrationModal: mockOpenRegistrationModal, openEventSheet: mockOpenEventSheet,
-    hardwareMode: 'single', batchMode: false, sessionActive: false,
-  });
-  return {useScanRecovery:{getState:()=>({ready:true})},useScanStore: Object.assign((selector: (data: ReturnType<typeof state>) => unknown) => selector(state()), {getState: state})};
+jest.mock('../useHidFocus', () => ({useHidFocus: () => ({inputRef: {current: null}, ensureFocus: jest.fn()})}));
+jest.mock('@shared/hooks/useHapticFeedback', () => ({useHapticFeedback: () => ({triggerSuccess: jest.fn(), triggerError: jest.fn()})}));
+jest.mock('@shared/hooks/useSoundFeedback', () => ({useSoundFeedback: () => ({playSuccess: jest.fn(), playError: jest.fn()})}));
+jest.mock('@shared/utils/nativeFailure', () => ({recordNativeFailure: jest.fn(() => 'safe-reference')}));
+import {useRFIDScanner} from '../useRFIDScanner';
+const submit = (scan: ReturnType<typeof useRFIDScanner>, text: string) => act(async () => {
+  scan.onSubmitEditing({nativeEvent: {text}});
 });
-
-const mockTriggerSuccess = jest.fn();
-const mockTriggerError = jest.fn();
-
-jest.mock('@shared/hooks/useHapticFeedback', () => ({
-  useHapticFeedback: () => ({
-    triggerSuccess: mockTriggerSuccess,
-    triggerError: mockTriggerError,
-    triggerSelection: jest.fn(),
-    triggerHeavy: jest.fn(),
-  }),
-}));
-
-const mockPlaySuccess = jest.fn();
-const mockPlayError = jest.fn();
-
-jest.mock('@shared/hooks/useSoundFeedback', () => ({
-  useSoundFeedback: () => ({ playSuccess: mockPlaySuccess, playError: mockPlayError }),
-}));
-
-// Import the hook AFTER mocks are set up
-import { useRFIDScanner } from '../useRFIDScanner';
-
-// --------------------------------------------------------------
-// Helpers
-// --------------------------------------------------------------
-function resetAllMocks() {
-  mockFetch.mockReset();
-  mockQuery.mockClear();
-  mockGet.mockClear();
-  mockSetRfid.mockClear();
-  mockSetPhase.mockClear();
-  mockOpenRegistrationModal.mockClear();
-  mockOpenEventSheet.mockClear();
-  mockTriggerSuccess.mockClear();
-  mockTriggerError.mockClear();
-  mockPlaySuccess.mockClear();
-  mockPlayError.mockClear();
-}
-
-async function flushPromises() {
-  await act(async () => {
-    await Promise.resolve();
-    await Promise.resolve();
-  });
-}
-
-describe('useRFIDScanner', () => {
+describe('HID capture', () => {
   beforeEach(() => {
-    resetAllMocks();
-    jest.useFakeTimers();
+    jest.clearAllMocks(); jest.useFakeTimers(); mockFetch.mockReset();
+    Object.assign(mockState, {hardwareMode: 'single', batchMode: false, sessionActive: false, queue: []});
   });
-
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
-  it('ignores RFIDs shorter than the minimum length (invalid)', async () => {
-    // Arrange
-    const { result } = renderHook(() => useRFIDScanner());
-
-    // Act
-    await act(async () => {
-      result.current.onSubmitEditing({ nativeEvent: { text: 'A1' } });
-    });
-    await flushPromises();
-
-    // Assert
-    expect(mockSetPhase).not.toHaveBeenCalledWith('scanning');
-    expect(mockSetPhase).not.toHaveBeenCalledWith('found');
-    expect(mockSetPhase).not.toHaveBeenCalledWith('not_found');
+  afterEach(() => jest.useRealTimers());
+  it('ignores invalid and disabled input', async () => {
+    const {result, rerender} = renderHook(({enabled}: {enabled: boolean}) => useRFIDScanner(enabled), {initialProps: {enabled: true}});
+    await submit(result.current, 'A1');
+    rerender({enabled: false}); await submit(result.current, 'AR123456');
     expect(mockFetch).not.toHaveBeenCalled();
   });
-
-  it('sets phase=found and triggers success feedback when animal exists', async () => {
-    // Arrange
-    mockFetch.mockResolvedValueOnce([{ id: 'anim-1' }]);
-    const { result } = renderHook(() => useRFIDScanner());
-
-    // Act
-    await act(async () => {
-      result.current.onSubmitEditing({ nativeEvent: { text: 'AR123456' } });
-    });
-    await flushPromises();
-
-    // Assert
-    expect(mockSetRfid).toHaveBeenCalledWith('AR123456');
-    expect(mockSetPhase).toHaveBeenCalledWith('scanning');
+  it('preserves leading zeros and opens the matching animal', async () => {
+    mockFetch.mockResolvedValue([{id: 'animal'}]);
+    const {result} = renderHook(() => useRFIDScanner());
+    await submit(result.current, '000012345678901\r\n');
+    act(() => jest.advanceTimersByTime(50));
+    expect(mockSetRfid).toHaveBeenCalledWith('000012345678901');
     expect(mockSetPhase).toHaveBeenCalledWith('found');
-    expect(mockTriggerSuccess).toHaveBeenCalledTimes(1);
-    expect(mockPlaySuccess).toHaveBeenCalledTimes(1);
+    expect(mockOpenEventSheet).toHaveBeenCalledTimes(1);
   });
-
-  it('sets phase=not_found and opens registration when animal missing', async () => {
-    // Arrange
+  it('offers registration only after a successful lookup with no match', async () => {
     mockFetch.mockResolvedValue([]);
-    const { result } = renderHook(() => useRFIDScanner());
-
-    // Act
-    await act(async () => {
-      result.current.onSubmitEditing({ nativeEvent: { text: 'AR999999' } });
-    });
-    await flushPromises();
-
-    // Assert
-    expect(mockSetPhase).toHaveBeenCalledWith('not_found');
-    expect(mockTriggerError).toHaveBeenCalledTimes(1);
-    expect(mockPlayError).toHaveBeenCalledTimes(1);
+    const {result} = renderHook(() => useRFIDScanner());
+    await submit(result.current, 'AR999999'); act(() => jest.advanceTimersByTime(50));
+    expect(mockOpenRegistrationModal).toHaveBeenCalledTimes(1);
   });
-
-  it('debounces duplicate scans within the 300ms window', async () => {
-    // Arrange
-    mockFetch.mockResolvedValue([{ id: 'anim-1' }]);
-    const { result } = renderHook(() => useRFIDScanner());
-
-    // Act — two rapid-fire scans of the same tag
-    await act(async () => {
-      result.current.onSubmitEditing({ nativeEvent: { text: 'AR123456' } });
-    });
-    await act(async () => {
-      result.current.onSubmitEditing({ nativeEvent: { text: 'AR123456' } });
-    });
-    await flushPromises();
-
-    // Assert — only the first scan reached the DB
-    expect(mockFetch).toHaveBeenCalledTimes(1);
-  });
-
-  it('sets phase=error when the DB query throws', async () => {
-    // Arrange
-    mockFetch.mockRejectedValueOnce(new Error('SQLite broke'));
-    const { result } = renderHook(() => useRFIDScanner());
-
-    // Act
-    await act(async () => {
-      result.current.onSubmitEditing({ nativeEvent: { text: 'AR123456' } });
-    });
-    await flushPromises();
-
-    // Assert
-    expect(mockSetPhase).toHaveBeenCalledWith('error');
-    expect(mockTriggerError).toHaveBeenCalled();
-  });
-
-  it('processes a second scan normally after the debounce window expires', async () => {
-    // Arrange
-    mockFetch.mockResolvedValue([{ id: 'anim-1' }]);
-    const { result } = renderHook(() => useRFIDScanner());
-
-    // Act — scan, advance past debounce, scan again
-    await act(async () => {
-      result.current.onSubmitEditing({ nativeEvent: { text: 'AR123456' } });
-    });
-    await flushPromises();
-
-    act(() => {
-      jest.advanceTimersByTime(500);
-    });
-
-    await act(async () => {
-      result.current.onSubmitEditing({ nativeEvent: { text: 'AR987654' } });
-    });
-    await flushPromises();
-
-    // Assert — both scans reached the DB
+  it('filters repeated tags but accepts a different tag immediately', async () => {
+    mockFetch.mockResolvedValue([{id: 'animal'}]);
+    const {result} = renderHook(() => useRFIDScanner());
+    await submit(result.current, 'AR123456'); await submit(result.current, 'AR123456');
+    await submit(result.current, 'AR654321');
     expect(mockFetch).toHaveBeenCalledTimes(2);
+    act(() => jest.advanceTimersByTime(301)); await submit(result.current, 'AR123456');
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+  });
+  it('uses a three-second per-tag window for a continuous reader', async () => {
+    mockState.hardwareMode = 'continuous'; mockFetch.mockResolvedValue([{id: 'animal'}]);
+    const {result} = renderHook(() => useRFIDScanner());
+    await submit(result.current, 'AR123456');
+    act(() => jest.advanceTimersByTime(500)); await submit(result.current, 'AR123456');
+    await submit(result.current, 'AR654321'); expect(mockFetch).toHaveBeenCalledTimes(2);
+    act(() => jest.advanceTimersByTime(2501)); await submit(result.current, 'AR123456');
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+  });
+  it('does not open a late modal after leaving the scanner', async () => {
+    let resolve!: (rows: {id: string}[]) => void;
+    mockFetch.mockReturnValue(new Promise(r => {resolve = r;}));
+    const {result, rerender} = renderHook(({enabled}: {enabled: boolean}) => useRFIDScanner(enabled), {initialProps: {enabled: true}});
+    await submit(result.current, 'AR123456'); rerender({enabled: false});
+    await act(async () => {resolve([{id: 'animal'}]);}); act(() => jest.advanceTimersByTime(100));
+    expect(mockOpenEventSheet).not.toHaveBeenCalled(); expect(mockSetPhase).not.toHaveBeenCalledWith('found');
+  });
+  it('never confuses a database failure with an unregistered animal', async () => {
+    mockFetch.mockRejectedValue(new Error('SELECT secret FROM database'));
+    const {result} = renderHook(() => useRFIDScanner());
+    await submit(result.current, 'AR123456'); act(() => jest.advanceTimersByTime(100));
+    expect(mockSetPhase).toHaveBeenCalledWith('error'); expect(mockOpenRegistrationModal).not.toHaveBeenCalled();
+    expect(mockSetScanError).toHaveBeenLastCalledWith(expect.stringContaining('safe-reference'));
+    expect(JSON.stringify(mockSetScanError.mock.calls)).not.toContain('SELECT');
+  });
+  it('does not change an already processed queue entry when it is read again', async () => {
+    Object.assign(mockState, {batchMode: true, sessionActive: true, queue: [{rfid: 'AR123456', status: 'processed', animalId: 'animal'}]});
+    const {result} = renderHook(() => useRFIDScanner()); await submit(result.current, 'AR123456');
+    expect(mockFetch).not.toHaveBeenCalled(); expect(mockHydrate).not.toHaveBeenCalled();
+  });
+  it('finishes hydrating a captured queue entry after navigation', async () => {
+    Object.assign(mockState, {batchMode: true, sessionActive: true});
+    let resolve!: (rows: {id: string}[]) => void;
+    mockFetch.mockReturnValue(new Promise(r => {resolve = r;}));
+    const {result, rerender} = renderHook(({enabled}: {enabled: boolean}) => useRFIDScanner(enabled), {initialProps: {enabled: true}});
+    await submit(result.current, 'AR123456'); rerender({enabled: false});
+    await act(async () => {resolve([{id: 'animal'}]);});
+    expect(mockHydrate).toHaveBeenCalledWith('AR123456', expect.objectContaining({status: 'pending', animalId: 'animal'}));
   });
 });

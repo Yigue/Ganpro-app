@@ -14,7 +14,10 @@ import { useHapticFeedback } from '@shared/hooks/useHapticFeedback';
 import { colors, spacing, typography } from '@theme/index';
 import { CATEGORIAS_MACHO, CATEGORIAS_HEMBRA, type CategoriaType } from '@core/constants/categories';
 import { ESTADO } from '@core/constants/categories';
-import type LoteModel from '@data/models/LoteModel';
+import {useRegistrationLots} from './hooks/useRegistrationLots';
+import {RegistrationLotPicker} from './components/RegistrationLotPicker';
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
+import {RegistrationValidationError} from '@data/repositories/registration';
 import { useScanStore, type QueueItem } from '@store/scanStore';
 
 interface Props {
@@ -69,7 +72,7 @@ export function BulkRegistrationSheet({ visible, unknownItems, onClose }: Props)
   const [step, setStep] = useState<RegistrationStep>('select-rfids');
   const [selectedRfids, setSelectedRfids] = useState<Set<string>>(new Set());
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<CategoriaType | null>(null);
-  const [lotes, setLotes] = useState<LoteModel[]>([]);
+  const {lots, error: lotsError} = useRegistrationLots(visible);
   const [loteId, setLoteId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -81,13 +84,7 @@ export function BulkRegistrationSheet({ visible, unknownItems, onClose }: Props)
       setCategoriaSeleccionada(null);
       setLoteId(null);
 
-      void (async () => {
-        try {
-          setLotes(await database.get<LoteModel>('lotes').query().fetch());
-        } catch (e) {
-          console.error('[BulkReg] load lotes error:', e);
-        }
-      })();
+
     } else {
       bottomSheetRef.current?.dismiss();
     }
@@ -108,7 +105,7 @@ export function BulkRegistrationSheet({ visible, unknownItems, onClose }: Props)
 
   const handleSelectAll = useCallback(() => {
     triggerSelection();
-    setSelectedRfids(new Set(unknownItems.map(i => i.rfid)));
+    setSelectedRfids(previous => previous.size === unknownItems.length ? new Set() : new Set(unknownItems.map(i => i.rfid)));
   }, [unknownItems, triggerSelection]);
 
   const handleContinue = useCallback(() => {
@@ -117,7 +114,7 @@ export function BulkRegistrationSheet({ visible, unknownItems, onClose }: Props)
   }, [selectedRfids]);
 
   const handleRegister = useCallback(async () => {
-    if (!categoriaSeleccionada || !loteId || selectedRfids.size === 0) return;
+    if (!categoriaSeleccionada || selectedRfids.size === 0) return;
 
     setSaving(true);
     try {
@@ -143,8 +140,9 @@ export function BulkRegistrationSheet({ visible, unknownItems, onClose }: Props)
       closeBulkRegistration();
       onClose();
     } catch (error) {
-      console.error('[BulkReg] Register error:', error);
-      Alert.alert('Error', 'No se pudo registrar los animales. Intente nuevamente.');
+      const message = error instanceof RegistrationValidationError ? error.message :
+        `No se pudieron guardar los animales. Conservá las lecturas y reintentá. Referencia: ${recordNativeFailure(error, 'registration.bulk')}`;
+      Alert.alert('Revisá el alta', message);
     } finally {
       setSaving(false);
     }
@@ -160,7 +158,7 @@ export function BulkRegistrationSheet({ visible, unknownItems, onClose }: Props)
   ]);
 
   const isRegisterEnabled =
-    categoriaSeleccionada !== null && loteId !== null && selectedRfids.size > 0 && !saving;
+    categoriaSeleccionada !== null && selectedRfids.size > 0 && !saving;
 
   return (
     <BottomSheetModal
@@ -267,26 +265,7 @@ export function BulkRegistrationSheet({ visible, unknownItems, onClose }: Props)
                 ))}
               </View>
 
-              {/* Lote */}
-              <Text style={styles.sectionLabel}>LOTE / POTRERO</Text>
-              {lotes.length === 0 ? (
-                <Text style={styles.noLotesText}>No hay lotes. Creá uno primero.</Text>
-              ) : (
-                <View style={styles.grid}>
-                  {lotes.map(lote => (
-                    <TouchableOpacity
-                      key={lote.id}
-                      style={[styles.chipOption, loteId === lote.id && styles.chipSelected]}
-                      onPress={() => { triggerSelection(); setLoteId(lote.id); }}
-                      activeOpacity={0.8}
-                    >
-                      <Text style={[styles.chipText, loteId === lote.id && styles.chipTextSelected]}>
-                        {lote.nombre}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
+              <RegistrationLotPicker lots={lots} error={lotsError} selected={loteId} onSelect={setLoteId}/>
 
               <TouchableOpacity
                 style={[styles.registerBtn, !isRegisterEnabled && styles.btnDisabled]}

@@ -26,11 +26,12 @@ const PHASE_COLORS: Record<ScanPhase, string> = {
 };
 
 interface IndividualModeViewProps {
+  errorMessage?: string | null;
   phase: ScanPhase;
   currentRfid: string | null;
 }
 
-export function IndividualModeView({ phase, currentRfid }: IndividualModeViewProps) {
+export function IndividualModeView({ phase, currentRfid, errorMessage }: IndividualModeViewProps) {
   if (phase === 'idle') {
     return (
       <View style={styles.idleContainer}>
@@ -54,6 +55,8 @@ export function IndividualModeView({ phase, currentRfid }: IndividualModeViewPro
           {PHASE_MESSAGES[phase]}
         </Text>
       </View>
+
+      {phase === 'error' && <Text style={{color: colors.error}}>{errorMessage ?? 'No se pudo consultar el inventario. Reintentá la lectura.'}</Text>}
 
       {phase === 'found' && currentRfid && (
         <AnimalCard rfid={currentRfid} />

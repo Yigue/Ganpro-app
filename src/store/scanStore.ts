@@ -32,6 +32,8 @@ export interface QueueItem {
 
 interface ScanState {
   currentRfid: string | null;
+  scanError: string | null;
+  setScanError: (message: string | null) => void;
   phase: ScanPhase;
   lastScanTime: number | null;
   isRegistrationModalOpen: boolean;
@@ -77,6 +79,8 @@ interface ScanState {
 export const useScanRecovery=create<{ready:boolean;failed:boolean}>(()=>({ready:false,failed:false}));
 export const useScanStore = create<ScanState>()(persist((set) => ({
   currentRfid: null,
+  scanError: null,
+  setScanError: scanError => set({scanError}),
   phase: 'idle',
   lastScanTime: null,
   isRegistrationModalOpen: false,
@@ -100,6 +104,7 @@ export const useScanStore = create<ScanState>()(persist((set) => ({
   reset: () =>
     set({
       currentRfid: null,
+      scanError: null,
       phase: 'idle',
       isRegistrationModalOpen: false,
       isEventSheetOpen: false,
