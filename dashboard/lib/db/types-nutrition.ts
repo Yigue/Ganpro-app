@@ -12,6 +12,7 @@ export interface Suplemento extends Base {
 }
 
 export interface Racion extends Base {
+  formula_version?: number;
   nombre: string;
   descripcion: string | null;
   activa: boolean;

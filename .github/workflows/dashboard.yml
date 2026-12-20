@@ -58,6 +58,7 @@ jobs:
       - run: npm run test:db:upgrade:v1
       - run: npm run test:db:upgrade:completion
       - run: npm run test:db:upgrade:physical
+      - run: npm run test:db:upgrade:nutrition
       - name: Start REST after database roles and schema exist
         env:
           REST_CONTAINER: ${{ job.services.postgrest.id }}

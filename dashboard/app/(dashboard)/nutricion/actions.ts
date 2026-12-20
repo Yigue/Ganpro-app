@@ -1,4 +1,5 @@
 'use server';
+import {recipeSelection} from '@/lib/commands/recipe-selection';
 import {applyBatch} from '@/lib/commands/batch';
 import {InputError} from '@/lib/commands/errors';
 
@@ -60,12 +61,12 @@ export const registrarEntrega = crearAccion(
   z.object({
     potrero_id: z.string().min(1),
     lote_id:z.string().min(1),
-    racion_id: z.string().min(1),
+    formula: recipeSelection,
     cantidad_kg: z.coerce.number().positive(),
     fecha: z.string().min(1),
     descontar_stock: z.string().optional(),
     notas: z.string().trim().optional(),
   }),
-  async(d,supabase)=>operationMessage(await runOperation(supabase,'nutrition.deliver',{...d,fecha:fechaOperacionMs(d.fecha)})),
+  async(d,supabase)=>{const {formula,...fields}=d;return operationMessage(await runOperation(supabase,'nutrition.deliver',{...fields,racion_id:formula.id,formula_version:formula.version,fecha:fechaOperacionMs(d.fecha)}));},
   { name: 'nutricion.registrarEntrega', revalidate: RUTAS },
 );

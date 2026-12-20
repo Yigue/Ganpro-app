@@ -1,4 +1,5 @@
 'use client';
+import {RecipeSelect} from './recipe-select';
 import {businessToday} from '@/lib/calc/business-date';
 
 
@@ -31,16 +32,10 @@ export function EntregaForm({ potreros, raciones, lotes }: { potreros: Potrero[]
         </Field>
         <Field label="Lote ganadero"><Select name="lote_id" required>{lotes.map(l=><option key={l.id} value={l.id}>{l.nombre}</option>)}</Select></Field>
         <Field label="Ración">
-          <Select name="racion_id" required>
-            {raciones.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.nombre}
-              </option>
-            ))}
-          </Select>
+          <RecipeSelect raciones={raciones}/>
         </Field>
         <Field label="Cantidad (kg tal cual)">
-          <Input name="cantidad_kg" type="number" min="0" step="1" required />
+          <Input name="cantidad_kg" type="number" min="0.0001" step="0.0001" required />
         </Field>
         <Field label="Fecha">
           <Input name="fecha" type="date" defaultValue={businessToday()} required />

@@ -40,3 +40,8 @@ it('refuses partial capabilities before submitting a write',async()=>{
 it('also checks real payment method support before posting cash',async()=>{
  const probe=vi.fn(async()=>({error:{code:'42703'}}));await expect(assertOperationSchema('finance.settle',probe)).rejects.toMatchObject({code:'SETUP_REQUIRED'});expect(probe).toHaveBeenCalledWith('asientos_caja','metodo_pago');
 });
+it('requires the recipe revision column before confirming a delivery',async()=>{
+ const probe=vi.fn(async()=>({error:{code:'42703'}}));
+ await expect(assertOperationSchema('nutrition.deliver',probe)).rejects.toMatchObject({code:'SETUP_REQUIRED'});
+ expect(probe).toHaveBeenCalledWith('raciones','formula_version');
+});

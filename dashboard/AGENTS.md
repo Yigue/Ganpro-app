@@ -1,7 +1,8 @@
 # Trabajo en Ganpro Dashboard
 
 Objetivo: `Yigue/Ganpro-app`, base `v1`, carpeta `dashboard`. No trasladar modelos
-ni migraciones de otros proyectos. Conservar el contrato WatermelonDB v3 y los
+ni migraciones de otros proyectos. Conservar el contrato de intercambio WatermelonDB v3
+(incluida la actualización local v4 que archiva las variantes históricas de raciones) y los
 roles `admin`, `campo`, `asesor` del establecimiento compartido.
 
 Leer `../openspec/rules/coding-standards.md` y `docs/COMMANDS_AND_ERRORS.md`.

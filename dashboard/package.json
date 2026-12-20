@@ -19,7 +19,8 @@
     "test:db:upgrade:v1": "node tests/db/upgrade-82.mjs",
     "test:db:upgrade:completion": "node tests/db/upgrade-95.mjs",
     "test:db:benchmark": "node tests/db/benchmark.mjs",
-    "test:db:upgrade:physical": "node tests/db/upgrade-96.mjs"
+    "test:db:upgrade:physical": "node tests/db/upgrade-96.mjs",
+    "test:db:upgrade:nutrition": "node tests/db/upgrade-97.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

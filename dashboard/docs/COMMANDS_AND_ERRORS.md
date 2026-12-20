@@ -148,3 +148,18 @@ quedan NULL y el indicador informa su cobertura. Nunca inferir esos valores desd
 respaldo y no permiten cerrar diferencias todavía presentes. El panel operativo muestra referencias
 y estado seguro; nunca recibos completos, tokens de dispositivos ni mensajes del proveedor.
 Ver [cierre del backlog](producto/17-cierre-del-backlog.md) para reglas y pruebas numéricas.
+
+## Captura móvil y nutrición
+
+Las validaciones locales conocidas usan `NativeValidationError`; nunca envolver
+una excepción de SQLite/API en esa clase. `nativeUserMessage` conserva el texto
+de validación y convierte lo técnico en mensaje operativo con referencia.
+`recordNativeFailure` no registra SQL, URL, payload ni nombres de excepción arbitrarios.
+Las consultas tardías no reabren formularios ni conservan la ficha de otro animal.
+El foco HID pertenece sólo a Escanear activo, sin formularios; no cerrar globalmente
+el teclado. Los reinicios deben conservar identidades de captura y estados pendientes.
+
+Una entrega `nutrition.deliver` expresa kg totales tal cual y lleva lote, potrero,
+fórmula, `formula_version` y fecha efectiva. No reintentar con una clave nueva por
+perder la respuesta: conservar la original para recuperar su recibo. Una fórmula
+cambiada requiere revisión, no reemplazar automáticamente su versión en el envío.
