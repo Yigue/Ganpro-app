@@ -22,3 +22,5 @@ yarn-error.log*
 
 /android-evidence/
 __pycache__/
+
+/pilot-artifact/

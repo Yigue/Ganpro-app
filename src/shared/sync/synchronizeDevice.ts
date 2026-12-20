@@ -1,3 +1,4 @@
+const RECIPE_FULL_PULL_KEY = 'ganpro-recipes-v4-pull';
 import type {Database} from '@nozbe/watermelondb';
 import {synchronize} from '@nozbe/watermelondb/sync';
 import {useCommandQueue} from '@store/commandQueueStore';
@@ -13,7 +14,8 @@ export async function synchronizeDevice(database:Database,baseUrl:string,isCurre
   database,migrationsEnabledAtVersion:1,
   pullChanges:async({lastPulledAt,schemaVersion,migration})=>{
    assertCurrent();
-   const params=new URLSearchParams({last_pulled_at:String(lastPulledAt??0),schema_version:String(schemaVersion),migration:migration?JSON.stringify(migration):'null'});
+   const repair = await database.adapter.getLocal(RECIPE_FULL_PULL_KEY) === 'pending';
+   const params=new URLSearchParams({last_pulled_at:String(repair ? 0 : lastPulledAt??0),schema_version:String(schemaVersion),migration:migration?JSON.stringify(migration):'null'});
    const response=await fetch(`${baseUrl}/sync/pull?${params.toString()}`,{signal:AbortSignal.timeout(30000)});
    if(!response.ok)throw new Error(`Pull failed: ${response.status}`);
    const {changes,timestamp,ganpro}=syncResponseSchema.parse(await response.json());
@@ -31,6 +33,7 @@ export async function synchronizeDevice(database:Database,baseUrl:string,isCurre
  });
  await exchange();
  assertCurrent();
+ await database.adapter.setLocal(RECIPE_FULL_PULL_KEY, 'done');
  if(useCommandQueue.getState().commands.some(command=>command.status==='pending')){
   await sendPendingCommands(baseUrl);
   assertCurrent();

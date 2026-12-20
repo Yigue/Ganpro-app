@@ -1,3 +1,4 @@
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import {useSyncStore} from '@store/syncStore';
 import {useCommandQueue} from '@store/commandQueueStore';
 import {PendingCommands} from '@shared/components/PendingCommands';
@@ -83,8 +84,8 @@ function GastoFormModal({ visible, onClose }: { visible: boolean; onClose: () =>
       });
       triggerSuccess();
       onClose();
-    } catch {
-      Alert.alert('Error', 'No se pudo guardar el movimiento.');
+    } catch (error) {
+      Alert.alert('Error', nativeUserMessage(error, 'FinancieroScreen.save', 'No se pudo guardar el movimiento.'));
     } finally {
       setSaving(false);
     }
@@ -234,8 +235,8 @@ function PrecioMercadoModal({ visible, onClose }: { visible: boolean; onClose: (
       });
       triggerSuccess();
       onClose();
-    } catch {
-      Alert.alert('Error', 'No se pudo guardar los precios.');
+    } catch (error) {
+      Alert.alert('Error', nativeUserMessage(error, 'FinancieroScreen.save', 'No se pudo guardar los precios.'));
     } finally {
       setSaving(false);
     }

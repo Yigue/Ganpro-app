@@ -1,4 +1,5 @@
-import { schemaMigrations, addColumns, createTable } from '@nozbe/watermelondb/Schema/migrations';
+import {recipeArchiveSql} from './recipeArchiveSql';
+import { schemaMigrations, addColumns, createTable, unsafeExecuteSql } from '@nozbe/watermelondb/Schema/migrations';
 
 /**
  * Migrations run from the user's current schema version to the latest.
@@ -288,5 +289,6 @@ export const migrations = schemaMigrations({
         }),
       ],
     },
+    {toVersion: 4, steps: [unsafeExecuteSql(recipeArchiveSql)]},
   ],
 });

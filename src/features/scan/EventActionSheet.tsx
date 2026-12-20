@@ -1,3 +1,5 @@
+import {useEventAnimalData} from './hooks/useEventAnimalData';
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import {TratamientoFormModal} from '@features/sanidad/TratamientoFormModal';
 import {positiveWeight} from '@shared/utils/numericInput';
 import React, { useCallback, useEffect, useRef, useMemo, useState } from 'react';
@@ -15,12 +17,8 @@ import { useHapticFeedback } from '@shared/hooks/useHapticFeedback';
 import { Button } from '@shared/components/Button';
 import { colors, spacing, typography } from '@theme/index';
 import { EVENTO_TIPO, type EventoTipoType } from '@core/constants/eventTypes';
-import type AnimalModel from '@data/models/AnimalModel';
-import type LoteModel from '@data/models/LoteModel';
 import { AnimalRepository } from '@data/repositories/AnimalRepository';
 import { EventoRepository } from '@data/repositories/EventoRepository';
-import type {WithdrawalDetail} from '@data/repositories/SanidadRepository';
-import { SanidadRepository } from '@data/repositories/SanidadRepository';
 import { CATEGORIAS_MACHO, CATEGORIAS_HEMBRA, type CategoriaType } from '@core/constants/categories';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -49,11 +47,10 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
   const database = useDatabase();
   const { triggerSelection, triggerSuccess } = useHapticFeedback();
 
-  const [animal, setAnimal] = useState<AnimalModel | null>(null);
+  const {animal, lotes, withdrawal: carenciaDetalle, loading, error: loadError} = useEventAnimalData(visible, rfid);
   const [selectedAction, setSelectedAction] = useState<LocalAction | null>(null);
   const [peso, setPeso] = useState('');
   const [notas, setNotas] = useState('');
-  const [lotes, setLotes] = useState<LoteModel[]>([]);
   const [loteDestinoId, setLoteDestinoId] = useState<string | null>(null);
   const [nuevaCategoria, setNuevaCategoria] = useState<CategoriaType | null>(null);
   const [tactoResultado, setTactoResultado] = useState<TactoResultado>(null);
@@ -61,7 +58,6 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
   const [saving, setSaving] = useState(false);
 
   // Carencia state
-  const [carenciaDetalle, setCarenciaDetalle] = useState<WithdrawalDetail | null>(null);
   const enCarencia = carenciaDetalle != null;
 
   useEffect(() => {
@@ -74,29 +70,8 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
       setNuevaCategoria(null);
       setTactoResultado(null);
       setDteNumero('');
-      setCarenciaDetalle(null);
 
-      void (async () => {
-        try {
-          const animalRepo = new AnimalRepository(database);
-          const sanidadRepo = new SanidadRepository(database);
 
-          const [foundAnimal, loadedLotes] = await Promise.all([
-            animalRepo.findByRfid(rfid),
-            database.get<LoteModel>('lotes').query().fetch(),
-          ]);
-
-          setAnimal(foundAnimal);
-          setLotes(loadedLotes);
-
-          if (foundAnimal) {
-            const carencia = await sanidadRepo.getCarenciaActivaDetalle(foundAnimal.id);
-            setCarenciaDetalle(carencia);
-          }
-        } catch (e) {
-          console.error('[EventActionSheet] load error:', e);
-        }
-      })();
     } else {
       bottomSheetRef.current?.dismiss();
     }
@@ -143,8 +118,7 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
       triggerSuccess();
       onClose();
     } catch (error) {
-      console.error('[EventActionSheet] Save error:', error);
-      Alert.alert('Error', 'No se pudo guardar el evento. Intente nuevamente.');
+      Alert.alert('Revisá el evento', nativeUserMessage(error, 'event.save', 'No se pudo guardar el evento.'));
     } finally {
       setSaving(false);
     }
@@ -162,7 +136,7 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
     onClose,
   ]);
 
-  const isSaveEnabled =
+  const isSaveEnabled = !loading && !loadError &&
     selectedAction !== null &&
     (selectedAction !== EVENTO_TIPO.PESAJE || positiveWeight(peso) != null) &&
     (selectedAction !== EVENTO_TIPO.CAMBIO_LOTE || loteDestinoId !== null) &&
@@ -203,6 +177,8 @@ export function EventActionSheet({ visible, rfid, onClose }: Props) {
           </View>
         )}
 
+        {loading && <Text style={{color: colors.textSecondary}}>Consultando la ficha y el retiro…</Text>}
+        {loadError && <Text accessibilityRole="alert" style={{color: colors.error}}>{loadError}</Text>}
         {/* Action buttons */}
         <View style={styles.actionsGrid}>
           {/* Cambio de Categoría — fuera del loop de ACTIONS */}

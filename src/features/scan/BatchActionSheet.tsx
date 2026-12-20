@@ -1,3 +1,5 @@
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import {BatchTreatment} from '@features/sanidad/BatchTreatment';
 import {applyManga} from '@data/repositories/MangaRepository';
 import {BatchWeights} from './components/BatchWeights';
@@ -62,7 +64,7 @@ export function BatchActionSheet({ visible, onClose }: Props) {
       void (async () => {
         try {
           setLotes(await database.get<LoteModel>('lotes').query().fetch());
-        } catch (e) { console.error('[BatchActionSheet] load lotes error:', e); }
+        } catch (e) { recordNativeFailure(e, 'BatchActionSheet.load'); }
       })();
     } else {
       bottomSheetRef.current?.dismiss();
@@ -92,8 +94,7 @@ export function BatchActionSheet({ visible, onClose }: Props) {
 
       onClose();
     } catch (error) {
-      console.error('[BatchActionSheet] Apply error:', error);
-      Alert.alert('Error', 'No se pudo aplicar la acción. Intente nuevamente.');
+      Alert.alert('Revisá la operación', nativeUserMessage(error, 'BatchActionSheet.save', 'No se pudo aplicar la acción. Intente nuevamente.'));
     } finally {
       setApplying(false);
     }

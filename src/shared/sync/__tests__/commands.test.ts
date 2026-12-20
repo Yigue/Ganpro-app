@@ -36,3 +36,14 @@ it('retains a command when a successful HTTP response lacks a valid receipt',asy
  expect(useCommandQueue.getState().commands[0].status).toBe('pending');
  request.mockRestore();
 });
+
+it('retains one nutrition delivery key and its total kg across a lost confirmation', async () => {
+ const key = await useCommandQueue.getState().enqueue('nutrition.deliver', {lote_id:'lot',potrero_id:'paddock',racion_id:'recipe',cantidad_kg:1.5,fecha:1000,notas:''});
+ const request = jest.spyOn(global,'fetch').mockRejectedValueOnce(new Error('lost')).mockResolvedValueOnce({ok:true,json:async()=>({id:'delivery'})} as Response);
+ await expect(sendPendingCommands('https://device.invalid')).rejects.toThrow('lost');
+ await sendPendingCommands('https://device.invalid');
+ expect(useCommandQueue.getState().commands[0]).toMatchObject({key,name:'nutrition.deliver',status:'confirmed',data:{cantidad_kg:1.5}});
+ expect(JSON.parse(String(request.mock.calls[0][1]?.body)).key).toBe(key);
+ expect(JSON.parse(String(request.mock.calls[1][1]?.body)).key).toBe(key);
+ request.mockRestore();
+});

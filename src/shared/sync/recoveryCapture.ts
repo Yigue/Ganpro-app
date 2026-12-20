@@ -7,7 +7,9 @@ import {recordNativeFailure} from '@shared/utils/nativeFailure';
 export async function shareRecoveryCapture(): Promise<void> {
   try {
     const storedSession = await AsyncStorage.getItem('ganpro-scan-session');
+    const legacyRations = await AsyncStorage.getItem('ganpro-recovery-raciones-v3');
     const capture = {
+      legacyRations,
       version: 1,
       commands: useCommandQueue.getState().commands.filter(command => command.status !== 'confirmed'),
       readings: useScanStore.getState().queue,

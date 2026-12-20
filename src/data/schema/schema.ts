@@ -4,7 +4,7 @@ import { appSchema, tableSchema } from '@nozbe/watermelondb';
  * Schema version must be incremented whenever tables or columns change.
  * Never mutate an existing schema — always add migrations.
  */
-export const DATABASE_SCHEMA_VERSION = 3;
+export const DATABASE_SCHEMA_VERSION = 4;
 
 export const schema = appSchema({
   version: DATABASE_SCHEMA_VERSION,
@@ -186,6 +186,7 @@ export const schema = appSchema({
     tableSchema({
       name: 'raciones',
       columns: [
+        {name: 'formula_version', type: 'number', isOptional: true},
         { name: 'nombre', type: 'string' },
         { name: 'descripcion', type: 'string', isOptional: true },
         { name: 'activa', type: 'boolean' },

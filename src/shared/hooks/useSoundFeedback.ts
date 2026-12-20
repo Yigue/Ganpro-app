@@ -1,3 +1,4 @@
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
 import { useCallback, useEffect, useRef } from 'react';
 import { Audio } from 'expo-av';
 import { useSettingsStore } from '@store/settingsStore';
@@ -39,12 +40,12 @@ export function useSoundFeedback(): SoundFeedback {
       }
     }
 
-    loadSounds().catch(console.error);
+    loadSounds().catch((error: unknown) => {recordNativeFailure(error, 'feedback.sound-load');});
 
     return () => {
       mounted = false;
-      void successSoundRef.current?.unloadAsync().catch(console.warn);
-      void errorSoundRef.current?.unloadAsync().catch(console.warn);
+      void successSoundRef.current?.unloadAsync().catch((error: unknown) => {recordNativeFailure(error, 'feedback.sound-unload');});
+      void errorSoundRef.current?.unloadAsync().catch((error: unknown) => {recordNativeFailure(error, 'feedback.sound-unload');});
     };
   }, []);
 
@@ -53,7 +54,7 @@ export function useSoundFeedback(): SoundFeedback {
     try {
       await successSoundRef.current.replayAsync();
     } catch (error) {
-      console.warn('[Sound] playSuccess error:', error);
+      recordNativeFailure(error, 'feedback.sound-play');
     }
   }, [soundEnabled]);
 
@@ -62,7 +63,7 @@ export function useSoundFeedback(): SoundFeedback {
     try {
       await errorSoundRef.current.replayAsync();
     } catch (error) {
-      console.warn('[Sound] playError error:', error);
+      recordNativeFailure(error, 'feedback.sound-play');
     }
   }, [soundEnabled]);
 

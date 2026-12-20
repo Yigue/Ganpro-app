@@ -24,3 +24,10 @@ Cambios de dependencias nativas requieren `expo install --check`, tipos/lint/Jes
 probar prebuild; un bundle no acredita compilación Kotlin, SQLite ni lector real.
 CI rechaza alertas altas/críticas en el árbol de producción (`npm audit --omit=dev`).
 Registrar y evaluar también las alertas moderadas; no desactivar el control para publicar.
+
+Los errores de validación móvil usan `NativeValidationError` con texto propio de
+negocio. No envolver SQL/API en esa clase. Usar `nativeUserMessage` para mostrar
+fallos operativos con referencia y `recordNativeFailure` para logs sin payload.
+El lector sólo toma foco en la pantalla activa y fuera de formularios.
+Cambios de SQLite deben ensayar instalación nueva y ambas variantes históricas
+v3 de raciones; conservar archivo completo y estados pendientes para revisión.

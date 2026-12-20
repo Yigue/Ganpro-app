@@ -1,3 +1,5 @@
+import {LegacyNutritionNotice} from './LegacyNutritionNotice';
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import {shareRecoveryCapture} from '@shared/sync/recoveryCapture';
 import {IncompleteWeights} from './IncompleteWeights';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -54,7 +56,8 @@ export function SettingsScreen() {
       await setSyncApiUrl(urlDraft.trim().replace(/\/+$/, ''));
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 1500);
-    }catch{Alert.alert('Dirección del teléfono','No se pudo guardar la autorización. Revisá la dirección y volvé a intentar.');}
+    }catch (error) {
+      Alert.alert('Dirección del teléfono', nativeUserMessage(error, 'SettingsScreen.save', 'No se pudo guardar la autorización. Revisá la dirección y volvé a intentar.'));}
   }, [urlDraft, setSyncApiUrl]);
 
   return (
@@ -67,6 +70,7 @@ export function SettingsScreen() {
         <Text style={styles.title}>Configuración</Text>
 
         <IncompleteWeights/>
+        <LegacyNutritionNotice/>
         <Button label="Compartir capturas para revisión" onPress={() => {void shareRecoveryCapture();}}/>
         {/* Sincronización */}
         <View style={styles.section}>

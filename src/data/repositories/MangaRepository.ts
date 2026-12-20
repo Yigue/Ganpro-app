@@ -1,3 +1,4 @@
+import {NativeValidationError} from '@shared/utils/nativeValidation';
 import type {Database} from '@nozbe/watermelondb';
 import {Q} from '@nozbe/watermelondb';
 import type AnimalModel from '../models/AnimalModel';
@@ -23,17 +24,17 @@ export async function applyManga(database: Database, change: MangaChange): Promi
   await database.write(async () => {
     const animals = await Promise.all([...new Set(change.ids)].map(id => database.get<AnimalModel>('animals').find(id)));
     if (!animals.length || animals.some(animal => animal.estado !== 'ACTIVO')) {
-      throw new Error('Revisá los animales de la selección.');
+      throw new NativeValidationError('Revisá los animales de la selección.');
     }
     if (change.action === 'CAMBIO_LOTE') {
-      if (!change.lotId) throw new Error('Elegí un lote.');
+      if (!change.lotId) throw new NativeValidationError('Elegí un lote.');
       await database.get<LoteModel>('lotes').find(change.lotId);
     }
     if (change.action === 'PESAJE' && animals.some(animal => positiveWeight(change.weights[animal.id] ?? '') == null)) {
-      throw new Error('Completá el peso individual de cada animal.');
+      throw new NativeValidationError('Completá el peso individual de cada animal.');
     }
     if (change.action === 'CAMBIO_CATEGORIA' && (!change.category || (!maleCategories.has(change.category)&&!femaleCategories.has(change.category)) || animals.some(animal => (animal.sexo === 'M') !== maleCategories.has(change.category!)))) {
-      throw new Error('La categoría debe corresponder al sexo de todos los animales.');
+      throw new NativeValidationError('La categoría debe corresponder al sexo de todos los animales.');
     }
     const timestamp = Date.now();
     const eventIds = animals.map(animal => change.captureIds?.[animal.id] ? change.captureIds[animal.id] : change.capturedAt?.[animal.id] != null
@@ -47,10 +48,10 @@ export async function applyManga(database: Database, change: MangaChange): Promi
           return event.notas===expectedNotes && (change.action!=='PESAJE'||event.valor===positiveWeight(change.weights[event.animalId]??''))
            && (change.action!=='CAMBIO_LOTE'||event.loteDestinoId===change.lotId);
         });
-        if(!compatible)throw new Error('La captura ya tiene otros datos. Revisá el historial antes de crear una nueva lectura.');
+        if(!compatible)throw new NativeValidationError('La captura ya tiene otros datos. Revisá el historial antes de crear una nueva lectura.');
         return;
       }
-      if (found.length) throw new Error('La sesión requiere revisión antes de volver a confirmar.');
+      if (found.length) throw new NativeValidationError('La sesión requiere revisión antes de volver a confirmar.');
     }
     const records = animals.flatMap((animal,index) => {
       const event = database.get<EventoModel>('eventos').prepareCreate(record => {

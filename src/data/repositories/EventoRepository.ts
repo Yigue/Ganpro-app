@@ -1,3 +1,4 @@
+import {NativeValidationError} from '@shared/utils/nativeValidation';
 import type { Database} from '@nozbe/watermelondb';
 import { Q } from '@nozbe/watermelondb';
 import type AnimalModel from '../models/AnimalModel';
@@ -15,11 +16,11 @@ export class EventoRepository {
     timestamp?: number;
   }): Promise<EventoModel> {
     if (params.tipo === 'PESAJE' && (params.valor == null || !Number.isFinite(params.valor) || params.valor <= 0 || params.valor > 9999)) {
-      throw new Error('Ingresá un peso válido entre 0 y 9999 kg.');
+      throw new NativeValidationError('Ingresá un peso válido entre 0 y 9999 kg.');
     }
     return this.database.write(async () => {
       const animal = await this.database.get<AnimalModel>('animals').find(params.animalId);
-      if (animal.estado !== 'ACTIVO') throw new Error('El animal requiere revisión.');
+      if (animal.estado !== 'ACTIVO') throw new NativeValidationError('El animal requiere revisión.');
       const update = params.tipo === 'PESAJE' ? animal.prepareUpdate(record => {record.pesoActual = params.valor!;}) : null;
       const event = this.database.get<EventoModel>('eventos').prepareCreate(record => {
         record.animalId = params.animalId;
@@ -38,7 +39,7 @@ export class EventoRepository {
     await this.database.write(async () => {
       const record=await this.database.get<EventoModel>('eventos').find(id);
       if(record.syncStatus!=='created'||record.tipo!=='PESAJE'||(record.valor!=null&&record.valor>0&&Number.isFinite(record.valor))) {
-        throw new Error('La captura requiere otra revisión.');
+        throw new NativeValidationError('La captura requiere otra revisión.');
       }
       await record.update(event=>{
         event.tipo='PESAJE_INCOMPLETO';

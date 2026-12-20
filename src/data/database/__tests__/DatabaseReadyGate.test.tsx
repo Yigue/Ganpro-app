@@ -1,3 +1,4 @@
+jest.mock('../restoreRecipeCache', () => ({restoreRecipeCache: jest.fn(async () => undefined)}));
 import React from 'react';
 import {Text} from 'react-native';
 import {act, fireEvent, render} from '@testing-library/react-native';

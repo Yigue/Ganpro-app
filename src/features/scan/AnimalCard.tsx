@@ -1,3 +1,4 @@
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
 import {displayAnimalIdentity} from '@shared/utils/animalIdentity';
 import {AnimalRepository} from '@data/repositories/AnimalRepository';
 import React, { useEffect, useState } from 'react';
@@ -46,7 +47,7 @@ export function AnimalCard({ rfid }: Props) {
           if (!cancelled) setEnCarencia(carencia);
         }
       } catch (error) {
-        console.error('[AnimalCard] Load error:', error);
+        recordNativeFailure(error, 'AnimalCard.load');
       } finally {
         if (!cancelled) setLoading(false);
       }

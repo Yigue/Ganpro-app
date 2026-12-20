@@ -5,11 +5,12 @@ from device import adb, evidence, launch, report, restart, scan, tap, type_text,
 cases = []
 try:
     adb('install', '-r', sys.argv[1])
+    adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable')
     adb('shell', 'svc', 'wifi', 'disable')
     adb('shell', 'svc', 'data', 'disable')
     launch()
     wait('Individual')
-    wait('Sin conexión')
+    wait('Guardado local · Servidor sin configurar')
     cases.append('release startup without network or configured server')
 
     # The mounted Scan tab must not steal the keyboard from Settings, including on resume.
@@ -76,6 +77,8 @@ try:
     wait('Peso de ficha (puede ser estimado): 250.5 kg')
     cases.append('individual weighing and animal weight persist together in native SQLite after restart')
     evidence('persisted-weighing')
+    from upgrade_tablet import upgrade_cases
+    cases.extend(upgrade_cases('pilot-artifact/sqlite-schema.json'))
     report(cases)
     print(f'PASS: {len(cases)} offline Android tablet scenarios')
 except Exception:

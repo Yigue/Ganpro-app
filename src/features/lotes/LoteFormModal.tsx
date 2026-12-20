@@ -1,3 +1,4 @@
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
 
@@ -69,8 +70,7 @@ export function LoteFormModal({ visible, lote, onClose }: Props) {
       triggerSuccess();
       onClose();
     } catch (error) {
-      console.error('[LoteForm] Save error:', error);
-      Alert.alert('Error', 'No se pudo guardar el lote.');
+      Alert.alert('Revisá la operación', nativeUserMessage(error, 'LoteFormModal.save', 'No se pudo guardar el lote.'));
     } finally {
       setSaving(false);
     }

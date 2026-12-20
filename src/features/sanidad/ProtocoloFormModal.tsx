@@ -1,3 +1,5 @@
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   View,
@@ -65,7 +67,7 @@ export function ProtocoloFormModal({ visible, onClose }: Props) {
           const loaded = await database.get<LoteModel>('lotes').query().fetch();
           setLotes(loaded);
         } catch (e) {
-          console.error('[ProtocoloForm] load lotes error:', e);
+          recordNativeFailure(e, 'ProtocoloFormModal.load');
         }
       })();
     } else {
@@ -136,8 +138,7 @@ export function ProtocoloFormModal({ visible, onClose }: Props) {
       triggerSuccess();
       onClose();
     } catch (error) {
-      console.error('[ProtocoloForm] Save error:', error);
-      Alert.alert('Error', 'No se pudo guardar el protocolo.');
+      Alert.alert('Revisá la operación', nativeUserMessage(error, 'ProtocoloFormModal.save', 'No se pudo guardar el protocolo.'));
     } finally {
       setSaving(false);
     }

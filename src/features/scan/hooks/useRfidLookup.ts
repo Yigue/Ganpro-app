@@ -4,7 +4,7 @@ import {useScanStore} from '@store/scanStore';
 import {useDatabase} from '@shared/hooks/useDatabase';
 import {useHapticFeedback} from '@shared/hooks/useHapticFeedback';
 import {useSoundFeedback} from '@shared/hooks/useSoundFeedback';
-import {recordNativeFailure} from '@shared/utils/nativeFailure';
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 
 /** Queue captures survive navigation; a delayed individual lookup cannot reopen a form. */
 export function useRfidLookup(enabled: boolean) {
@@ -57,8 +57,7 @@ export function useRfidLookup(enabled: boolean) {
       if (animal) { triggerSuccess(); void playSuccess(); }
       else { triggerError(); void playError(); }
     } catch (error) {
-      const reference = recordNativeFailure(error, 'rfid.lookup');
-      const message = `No se pudo consultar el inventario. Conservá la lectura y reintentá. Referencia: ${reference}`;
+      const message = nativeUserMessage(error, 'rfid.lookup', 'No se pudo consultar el inventario.');
       if (batch) state.hydrateQueueItem(rfid, {status: 'pending', error: message});
       else if (current()) { state.setScanError(message); state.setPhase('error'); }
       if (active.current) triggerError();

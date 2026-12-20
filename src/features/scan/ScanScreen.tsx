@@ -8,6 +8,7 @@ import {
   Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {useSettingsStore} from '@store/settingsStore';
 import {useIsFocused} from '@react-navigation/native';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useScanRecovery,useScanStore } from '@store/scanStore';
@@ -64,6 +65,7 @@ export function ScanScreen() {
   const openBulkRegistration = useScanStore(s => s.openBulkRegistration);
   const closeBulkRegistration = useScanStore(s => s.closeBulkRegistration);
   const isOnline = useSyncStore(s => s.isOnline);
+  const hasServer = useSettingsStore(s => Boolean(s.syncApiUrl));
   const syncStatus = useSyncStore(s => s.status);
 
   const [selectedQueueItem, setSelectedQueueItem] = useState<QueueItem | null>(null);
@@ -192,7 +194,7 @@ export function ScanScreen() {
       <View style={styles.statusBar}>
         <View style={[styles.dot, { backgroundColor: isOnline ? colors.success : colors.error }]} />
         <Text style={styles.statusText}>
-          {isOnline ? 'En línea' : 'Sin conexión'}
+          {!hasServer ? 'Guardado local · Servidor sin configurar' : isOnline ? 'Red disponible' : 'Sin conexión'}
           {syncStatus === 'syncing' ? ' · Sincronizando...' : ''}
           {syncStatus === 'success' ? ' · Sincronizado ✓' : ''}
         </Text>

@@ -1,3 +1,4 @@
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import React,{useEffect,useState} from 'react';
 import {View,Text,TextInput,TouchableOpacity,Alert} from 'react-native';
 import {useDatabase} from '@shared/hooks/useDatabase';
@@ -34,7 +35,8 @@ export function BatchTreatment({ids,onCaptured}:{ids:string[];onCaptured:()=>voi
     insumo_id:supply?.id??null,partida_id:batchId||null,
    });
    onCaptured();
-  }catch{Alert.alert('Aplicación pendiente','No se pudo conservar la captura. Revisá la autorización y volvé a intentar.');}
+  }catch (error) {
+      Alert.alert('Aplicación pendiente', nativeUserMessage(error, 'BatchTreatment.save', 'No se pudo conservar la captura. Revisá la autorización y volvé a intentar.'));}
   finally{setSaving(false);}
  };
  return <View style={{gap:12}}>

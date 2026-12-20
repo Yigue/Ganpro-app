@@ -1,3 +1,5 @@
+import {parseDecimal} from '@shared/utils/numericInput';
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   View,
@@ -66,6 +68,10 @@ export function MedicamentoFormModal({ visible, onClose }: Props) {
       Alert.alert('Error', 'El nombre del medicamento es obligatorio');
       return;
     }
+    const days = diasCarencia.trim() ? parseDecimal(diasCarencia) : 0;
+    const cost = costoUnitario.trim() ? parseDecimal(costoUnitario) : undefined;
+    if (days == null || !Number.isSafeInteger(days) || days < 0) {Alert.alert('Revisá el retiro', 'Ingresá días enteros, desde cero.'); return;}
+    if (cost === null || (cost != null && cost < 0)) {Alert.alert('Revisá el costo', 'Ingresá un costo desde cero. Podés usar coma decimal.'); return;}
     setSaving(true);
     try {
       const repo = new SanidadRepository(database);
@@ -73,15 +79,14 @@ export function MedicamentoFormModal({ visible, onClose }: Props) {
       await repo.createOperation({
         nombre: nombre.trim(),
         tipo: 'SANIDAD',
-        diasCarencia: parseInt(diasCarencia, 10) || 0,
-        costoUnitario: costoUnitario ? parseFloat(costoUnitario) : undefined,
+        diasCarencia: days,
+        costoUnitario: cost,
         notas: `via:${viaAdmin} dosis:${dosisDefault || '?'}${unidadDosis} pa:${principioActivo.trim()}`,
       });
       triggerSuccess();
       onClose();
     } catch (error) {
-      console.error('[MedicamentoForm] Save error:', error);
-      Alert.alert('Error', 'No se pudo guardar el medicamento.');
+      Alert.alert('Revisá la operación', nativeUserMessage(error, 'MedicamentoFormModal.save', 'No se pudo guardar el medicamento.'));
     } finally {
       setSaving(false);
     }

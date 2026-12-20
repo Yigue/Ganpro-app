@@ -1,3 +1,4 @@
+import {NativeValidationError} from '@shared/utils/nativeValidation';
 import {create} from 'zustand';
 import {persist,createJSONStorage} from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -6,7 +7,7 @@ import {useServerState} from './serverStateStore';
 
 export interface PendingCommand {
   key:string;
-  name:'finance.document'|'health.apply'|'health.apply-many';
+  name:'finance.document'|'health.apply'|'health.apply-many'|'nutrition.deliver';
   deviceId:string;
   data:Record<string,string|number|boolean|null|string[]>;
   status:'pending'|'confirmed'|'review';
@@ -23,9 +24,9 @@ export const useCommandQueue=create<CommandQueue>()(persist((set)=>({
   commands:[],
   enqueue:async(name,data)=>{
     if(!useCommandQueue.persist.hasHydrated())await useCommandQueue.persist.rehydrate();
-    if(!useCommandQueue.persist.hasHydrated())throw new Error('No se pudo recuperar la cola pendiente. Conservá los datos y revisá Ajustes.');
+    if(!useCommandQueue.persist.hasHydrated())throw new NativeValidationError('No se pudo recuperar la cola pendiente. Conservá los datos y revisá Ajustes.');
     const deviceId=useServerState.getState().deviceId;
-    if(!deviceId)throw new Error('Conectá el teléfono autorizado antes de preparar operaciones.');
+    if(!deviceId)throw new NativeValidationError('Conectá el teléfono autorizado antes de preparar operaciones.');
     const key=randomUUID();
     const write = enqueueTail.catch(() => undefined).then(async () => {
       const commands: PendingCommand[] = [...useCommandQueue.getState().commands, {key,name,deviceId,data,status:'pending',message:null,receipt:null}];

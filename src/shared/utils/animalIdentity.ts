@@ -1,5 +1,6 @@
+import {NativeValidationError} from './nativeValidation';
 export interface IdentifiedAnimal { estado: string }
-export class AmbiguousAnimalIdentity extends Error {
+export class AmbiguousAnimalIdentity extends NativeValidationError {
   constructor() { super('La caravana identifica varios registros. Revisá el stock antes de operar.'); }
 }
 /** Historical reuse must never select a sold record ahead of the current animal. */

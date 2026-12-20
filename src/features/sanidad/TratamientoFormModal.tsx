@@ -1,3 +1,5 @@
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import {useServerState} from '@store/serverStateStore';
 import {useCommandQueue} from '@store/commandQueueStore';
 import {AnimalRepository} from '@data/repositories/AnimalRepository';
@@ -62,7 +64,7 @@ export function TratamientoFormModal({ visible, onClose, initialRfid }: Props) {
           setOperations(ops);
           if(initialRfid){setAnimal(await new AnimalRepository(database).findByRfid(initialRfid));}
         } catch (e) {
-          console.error('[TratamientoForm] load ops error:', e);
+          recordNativeFailure(e, 'TratamientoFormModal.load');
         }
       })();
     } else {
@@ -82,7 +84,7 @@ export function TratamientoFormModal({ visible, onClose, initialRfid }: Props) {
         setAnimal(null);
       }
     } catch (e) {
-      console.error('[TratamientoForm] lookup error:', e);
+      recordNativeFailure(e, 'TratamientoFormModal.load');
     }
   }, [rfid, database]);
 
@@ -111,8 +113,7 @@ export function TratamientoFormModal({ visible, onClose, initialRfid }: Props) {
       triggerSuccess();
       onClose();
     } catch (error) {
-      console.error('[TratamientoForm] Save error:', error);
-      Alert.alert('Error', 'No se pudo registrar el tratamiento.');
+      Alert.alert('Revisá la operación', nativeUserMessage(error, 'TratamientoFormModal.save', 'No se pudo registrar el tratamiento.'));
     } finally {
       setSaving(false);
     }

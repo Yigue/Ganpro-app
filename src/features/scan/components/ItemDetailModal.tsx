@@ -1,3 +1,4 @@
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import {AnimalRepository} from '@data/repositories/AnimalRepository';
 import {TratamientoFormModal} from '@features/sanidad/TratamientoFormModal';
 import {positiveWeight} from '@shared/utils/numericInput';
@@ -155,8 +156,7 @@ function PendingContent({
       triggerSuccess();
       onProcessed(item.rfid);
     } catch (error) {
-      console.error('[ItemDetailModal] Save error:', error);
-      Alert.alert('Error', 'No se pudo guardar el evento. Intente nuevamente.');
+      Alert.alert('Revisá la operación', nativeUserMessage(error, 'ItemDetailModal.save', 'No se pudo guardar el evento. Intente nuevamente.'));
     } finally {
       setSaving(false);
     }

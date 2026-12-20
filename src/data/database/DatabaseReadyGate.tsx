@@ -1,3 +1,4 @@
+import {restoreRecipeCache} from './restoreRecipeCache';
 import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, Text, View} from 'react-native';
 import {useDatabase} from '@shared/hooks/useDatabase';
@@ -23,7 +24,7 @@ export function DatabaseReadyGate({children}: Props) {
     setReadiness({status: 'loading'});
     const timer = setTimeout(() => fail(new Error('LocalDatabaseTimeout')), 20000);
     // Promise.resolve also captures a synchronous query/bridge exception.
-    void Promise.resolve().then(() => database.get('animals').query().fetchCount()).then(() => {
+    void Promise.resolve().then(() => restoreRecipeCache(database)).then(() => database.get('animals').query().fetchCount()).then(() => {
       if (current) setReadiness({status: 'ready'});
       clearTimeout(timer);
     }).catch(error => { clearTimeout(timer); fail(error); });

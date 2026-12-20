@@ -13,7 +13,7 @@ it('exports preserved readings and unresolved commands without SQLite or setting
   const share = jest.spyOn(Share, 'share').mockResolvedValue({action: Share.dismissedAction});
   await shareRecoveryCapture();
   const payload: unknown = JSON.parse(String(share.mock.calls[0][0].message));
-  expect(payload).toEqual({version: 1, commands: [{id: 'pending', status: 'pending'}, {id: 'review', status: 'review'}],
+  expect(payload).toEqual({legacyRations: '{"original":"session"}', version: 1, commands: [{id: 'pending', status: 'pending'}, {id: 'review', status: 'review'}],
     readings: [{rfid: '000012345678901', captureId: 'stable-capture'}], storedSession: '{"original":"session"}'});
   expect(remove).not.toHaveBeenCalled();
 });

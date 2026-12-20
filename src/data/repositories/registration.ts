@@ -1,3 +1,4 @@
+import {NativeValidationError} from '@shared/utils/nativeValidation';
 import type {Database} from '@nozbe/watermelondb';
 import {Q} from '@nozbe/watermelondb';
 import type AnimalModel from '../models/AnimalModel';
@@ -5,7 +6,7 @@ import type EventoModel from '../models/EventoModel';
 import type LoteModel from '../models/LoteModel';
 import {normalizeRfid,isValidRfid} from '@shared/utils/rfidUtils';
 export interface RegistrationDefaults{sexo:string;categoria:string;raza?:string;estado:string;loteId:string|null}
-export class RegistrationValidationError extends Error {}
+export class RegistrationValidationError extends NativeValidationError {}
 const femaleCategories=new Set(['Ternera','Vaca','Vaquillona']);
 const maleCategories=new Set(['Ternero','Novillo','Toro','Novillito','Torito']);
 /** An interrupted session can register the same RFID again without creating another animal. */
