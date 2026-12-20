@@ -53,6 +53,9 @@ describe('HID focus ownership', () => {
     expect(result.current.isReady).toBe(true);
     rerender({active: false});
     expect(result.current.isReady).toBe(false);
+    act(() => {result.current.onFocus();});
+    rerender({active: true});
+    expect(result.current.isReady).toBe(false);
   });
 
 });

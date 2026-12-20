@@ -12,6 +12,7 @@ export function useRFIDScanner(enabled = true) {
   const processRfid = useCallback((raw: string) => {
     if (!enabled || !useScanRecovery.getState().ready) return;
     const rfid = normalizeRfid(raw);
+    if (!rfid) return; // CR/LF readers can submit an empty second terminator.
     if (!isValidRfid(rfid)) {
       const state = useScanStore.getState();
       state.setScanError('La lectura no tiene un identificador válido. Reintentá y revisá que el lector envíe la caravana completa y Enter.');

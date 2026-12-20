@@ -111,4 +111,15 @@ describe('HID capture', () => {
     expect(mockHydrate).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({status: 'pending_registration'}));
   });
 
+  it('ignores a second empty CR/LF terminator without erasing the accepted reading state', async () => {
+    mockFetch.mockResolvedValue([{id: 'animal'}]);
+    const {result} = renderHook(() => useRFIDScanner());
+    await submit(result.current, '000012345678901');
+    const messages = mockSetScanError.mock.calls.length;
+    await submit(result.current, '\r\n'); await submit(result.current, '');
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockSetScanError.mock.calls).toHaveLength(messages);
+    expect(mockSetPhase).not.toHaveBeenCalledWith('error');
+  });
+
 });

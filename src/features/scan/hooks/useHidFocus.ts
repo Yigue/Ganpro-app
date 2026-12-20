@@ -36,5 +36,5 @@ export function useHidFocus(enabled: boolean) {
     });
     return () => { active.current = false; cancel(); listener.remove(); };
   }, [enabled, automatic, ensureFocus, cancel]);
-  return {inputRef, ensureFocus, onBlur, onFocus: () => setFocused(true), isReady: enabled && focused};
+  return {inputRef, ensureFocus, onBlur, onFocus: () => {if (active.current) setFocused(true); }, isReady: enabled && focused};
 }
