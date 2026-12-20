@@ -71,3 +71,18 @@ END $preflight$;
     parts.extend(section(path) for path in selected)
     parts.append("\nNOTIFY pgrst, 'reload schema';\nCOMMIT;\n")
     out=root.parent/'upgrade-95-to-96.sql';out.write_text(''.join(parts));print(out,out.stat().st_size)
+
+
+def build_nutrition(root, files, section):
+    selected = [path for path in files if path.name.endswith('_nutrition_formula_revision_guard.sql')]
+    if len(selected) != 1:
+        raise ValueError('Exactly one nutrition revision migration required')
+    body = """-- GANPRO: base 01–96 completas. Respaldo y ensayo previos; sin seed ni reset.
+BEGIN;
+SET LOCAL lock_timeout='5s';
+SET LOCAL statement_timeout='180s';
+SELECT pg_advisory_xact_lock(20261109,1);
+""" + section(selected[0]) + "\nNOTIFY pgrst, 'reload schema';\nCOMMIT;\n"
+    out = root.parent / 'upgrade-96-to-97.sql'
+    out.write_text(body)
+    print(out, out.stat().st_size)

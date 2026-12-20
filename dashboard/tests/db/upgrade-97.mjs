@@ -16,7 +16,7 @@ try{
  const specs=(await pool.query("SELECT table_name,jsonb_agg(column_name ORDER BY ordinal_position) columns FROM information_schema.columns WHERE table_schema='public' AND table_name IN(SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename<>'sync_clock') GROUP BY table_name ORDER BY table_name")).rows;
  const quote=value=>'"'+value.replaceAll('"','""')+'"';
  const snapshot=async()=>{const rows={};for(const spec of specs)rows[spec.table_name]=(await pool.query(`SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY to_jsonb(x)::text),'[]') data FROM(SELECT ${spec.columns.map(quote).join(',')} FROM public.${quote(spec.table_name)}) x`)).rows[0].data;return JSON.stringify(rows);};
- const original=await snapshot(),sql=await readFile(new URL(latest,root),'utf8');
+ const original=await snapshot(),sql=await readFile(new URL('../upgrade-96-to-97.sql',root),'utf8');
  try{await pool.query(sql.replace(/COMMIT;\s*$/,'SELECT 1/0;COMMIT;'));throw Error('Expected late failure');}
  catch(error){await pool.query('ROLLBACK');if(!String(error.message).includes('division by zero'))throw error;}
  if(await snapshot()!==original)throw Error('Late failure changed original data');
