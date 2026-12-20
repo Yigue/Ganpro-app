@@ -1,0 +1,49 @@
+name: Android pilot APK
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/caravanas-historicas']
+    paths: ['app.config.ts', 'package*.json', 'patches/**', 'src/**', '.github/workflows/android-preview.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      GANPRO_ANDROID_PREVIEW: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --runInBand
+      - name: Generate isolated native pilot
+        run: npx expo prebuild --platform android --no-install
+      - name: Build ARM64 APK with embedded JavaScript
+        working-directory: android
+        run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" -Dorg.gradle.workers.max=2
+      - name: Preserve APK and its checksum
+        run: |
+          mkdir -p pilot-artifact
+          cp android/app/build/outputs/apk/release/app-release.apk pilot-artifact/Ganpro-Prueba-arm64.apk
+          cd pilot-artifact
+          sha256sum Ganpro-Prueba-arm64.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ganpro-android-pilot-${{ github.sha }}
+          path: pilot-artifact/
+          retention-days: 14
+          if-no-files-found: error
