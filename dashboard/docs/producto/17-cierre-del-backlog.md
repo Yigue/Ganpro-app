@@ -3,6 +3,7 @@
 Registro de implementación posterior al despliegue descrito en [16](16-despliegue-vercel.md).
 El plan completo no se declara cerrado mientras existan condiciones de aceptación pendientes.
 La información histórica sin respaldo permanece identificada; no se completa por inferencia.
+La publicación y los pasos para aceptación están en [contrato 96](18-publicacion-y-adopcion.md).
 
 ## Cambios de esta entrega
 
@@ -43,7 +44,7 @@ Los saldos iniciales, pagos anteriores y la fecha de adopción requieren respald
 
 ## Verificación local
 
-- 103 casos unitarios web, 101 PostgreSQL/RPC/RLS y 30 Jest móvil aprobados.
+- 103 casos unitarios web, 101 PostgreSQL/RPC/RLS y 31 Jest móvil aprobados.
 - 25 recorridos de navegador aprobados en conjunto, con build de producción y PostgreSQL real
   aislado; Auth/Storage de prueba y clima controlado. Incluyen 360/390 px con texto ampliado.
 - Ensayo protegido 83→95: conserva tablas originales y prueba enlace histórico de cría y
@@ -54,6 +55,8 @@ Los saldos iniciales, pagos anteriores y la fecha de adopción requieren respald
   Libro, tesorería, manejo y panel administrativo respondieron sin escrituras de negocio.
 - Compilación Next, tipos y lint web/móvil aprobados. Evidencia de publicación
   se completa en el registro de despliegue de esta entrega.
+- APK Android ARM64 compilada en CI y verificada por checksum; instalación y uso real del
+  teléfono siguen pendientes. Ver [piloto y aceptación](19-piloto-android.md).
 - El motor WebGL se monta después de hidratar React; el recorrido de dibujo conserva dos
   recargas, cambio de capas y el control que rechaza errores del navegador.
 - Benchmark: 10.000 animales y 10.000 comprobantes, cinco consultas por versión. Mediana SQL
@@ -68,8 +71,9 @@ como cobros operativos, aunque integran el flujo real de caja.
 
 - Recorrido autenticado con el usuario productivo, email y archivos reales; no se envían mensajes
   ni se generan sesiones de otra persona para simular esa aceptación.
-- Compilación nativa con acceso seguro a Expo/EAS y prueba de SQLite, teléfono y lector.
-  La configuración preview usa la instalación normal, sin ignorar conflictos de dependencias.
+- Aceptación nativa: SQLite, teléfono y lector. La APK Android se compila en GitHub sin
+  acceso a EAS; iOS y la firma de distribución definitiva requieren acceso del propietario.
+  Ver [piloto Android](19-piloto-android.md) y su evidencia de compilación.
 - Confirmación de saldos, pesos, orígenes y destinatarios históricos; calendario de adopción.
 - Fuentes oficiales, mercado, bancos y satélite requieren proveedor, autorización, protocolo
   o calibración. Las importaciones manuales existentes no se presentan como conexiones oficiales.

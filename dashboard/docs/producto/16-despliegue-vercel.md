@@ -1,6 +1,6 @@
 # Despliegue real en Vercel
 
-> Registro histórico del 18/12. El incremento posterior se describe en [cierre del backlog](17-cierre-del-backlog.md).
+> Registro histórico del 18/12. La versión posterior está en [publicación del contrato 96](18-publicacion-y-adopcion.md).
 
 Publicado el 18/12/2026 en [Ganpro](https://ganpro-app.vercel.app), después de la
 [actualización de Supabase](15-actualizacion-supabase.md). La aceptación operativa

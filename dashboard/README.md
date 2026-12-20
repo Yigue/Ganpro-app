@@ -21,9 +21,13 @@ App GanPro (WatermelonDB, offline)  ──sync──►  Dashboard Next.js (Verc
 | `/costos` | Directos y estructura, costo por lote, por kg y por ternero, simulador de cría |
 | `/finanzas` | Cuentas ARS, caja, obligaciones, pagos parciales, vencimientos, reversión, cierre y CSV |
 | `/finanzas/analisis` | Análisis económico ARS/USD y proyección conservados; margen parcial e inventario pendiente |
+| `/finanzas/empresa` | Financiación, capital, compra/revaluación/venta de activos y amortización |
+| `/finanzas/presupuesto` | Partidas mensuales versionadas y real frente a plan con desvíos |
+| `/analisis` | Preguntas, fuentes, conclusiones y cortes exportables con versiones |
 | `/gestion` | Insumos, reproducción individual, pastoreo, cortes físicos, bancos, comprobantes y plan frente a real |
 | `/mapa` | Dibujar/editar potreros, hectáreas y perímetro, tipos, ocupación, ficha y capas calles/satélite/relieve |
 | `/config` | Establecimiento, potreros, lotes, usuarios y roles, coeficientes EV, precios, estado del sync |
+| `/config/operacion` | Administración: contrato instalado, dispositivos, recibos seguros y revisión de diferencias |
 | `/proyeccion` | Escenarios: negocio de invernada/recría, precios históricos, ganancia de peso, plan de compras y ventas, crecimiento del rodeo de cría |
 
 ## Estructura
@@ -51,7 +55,7 @@ supabase/seed.sql                   datos de demostración
 4. Desplegá y creá tu usuario en `/login`. Las cuentas nuevas quedan pendientes de aprobación, sin acceso al establecimiento. Un admin existente autoriza desde Configuración. Para una base vacía, el operador del proyecto debe establecer el primer admin siguiendo [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 5. **App GanPro**: el administrador autoriza cada teléfono y su operador en Configuración → Dispositivos; copia la URL generada en Ajustes del teléfono. La app guarda la credencial en SecureStore. Requiere una nueva compilación nativa.
 
-En local: `cp .env.example .env.local`, completá los valores y `npm install && npm run dev`.
+En local: `cp .env.example .env.local`, completá los valores y `npm ci && npm run dev`.
 
 ## Sincronización
 
@@ -78,17 +82,23 @@ Las fórmulas están en `lib/calc/proyeccion.ts` y sus tests verifican las regla
 | Rol | Puede |
 | --- | --- |
 | `admin` | Todo, incluido establecimiento, coeficientes EV y roles de usuarios |
-| `campo` | Cargar y editar datos de todos los módulos |
+| `campo` | Registrar hechos físicos/sanitarios y preparar operaciones; sin confirmar caja, administrar activos o revertir períodos |
 | `asesor` | Solo lectura |
 
-Las políticas RLS de `20261101000004_rls.sql` aplican estos permisos en la base, no solo en la interfaz.
+RLS y los comandos SQL comprueban perfil aprobado y capacidades en el servidor; no basta ocultar un botón.
 
 ## Pendiente respecto del plan
 
-- Emitir DTE en SIGSA (no tiene API): el dashboard guarda número y estado.
+- Integración oficial para emitir DTE/SIGSA: requiere acceso autorizado; registrar un número no lo emite.
 - Importar el PDF del acta SIGSA: por ahora se cargan las cabezas por categoría a mano.
-- Genealogía en la ficha del animal: la base no tiene madre/padre todavía.
-- La diferencia de inventario del margen bruto se completa al cerrar el ejercicio.
+- Conciliar hechos, pesos y saldos anteriores con respaldo del establecimiento.
+- Aprobar los inventarios de apertura/cierre antes de presentar rentabilidad completa.
+- Jornada real con SQLite, celular y lector. La [APK Android de piloto](docs/producto/19-piloto-android.md)
+  está compilada; iOS y las firmas de distribución definitiva requieren acceso del propietario.
+
+Genealogía, preñez comprada, partos múltiples, liquidaciones y correcciones físicas ya tienen
+su circuito de gestión. Ver [cierre funcional](docs/producto/17-cierre-del-backlog.md) para
+alcance, verificación y condiciones de aceptación.
 
 ## Guías de esta implementación
 

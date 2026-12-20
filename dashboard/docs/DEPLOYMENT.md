@@ -7,6 +7,8 @@ Consultar [cierre V1](producto/14-cierre-v1.md) para la transición de dispositi
 La aplicación sobre el proyecto Ganpro-app está registrada en [actualización real de Supabase](producto/15-actualizacion-supabase.md).
 La publicación posterior está registrada en [despliegue real en Vercel](producto/16-despliegue-vercel.md).
 El cierre funcional posterior y sus límites están en [cierre del backlog](producto/17-cierre-del-backlog.md).
+Versión actual: [contrato 96 y adopción](producto/18-publicacion-y-adopcion.md).
+App de prueba: [APK Android, identidad separada y aceptación](producto/19-piloto-android.md).
 Para otra base o una instalación nueva:
 
 1. Respaldar y ensayar una copia de la base actual, incluyendo tablas móviles.

@@ -94,3 +94,9 @@ Ejecución sobre Supabase: [Actualización real, preservación y pendientes](15-
 Publicación web: [Despliegue real en Vercel y verificaciones](16-despliegue-vercel.md).
 
 Continuación del plan: [Cierre del backlog funcional y evidencia](17-cierre-del-backlog.md).
+
+Versión actual y próximos pasos: [Publicación y adopción del contrato 96](18-publicacion-y-adopcion.md).
+
+Prueba de campo: [Piloto Android y preservación de la app anterior](19-piloto-android.md).
+
+Mantenimiento: [Dependencias, auditoría y compilación reproducible](20-dependencias-y-compilacion.md).
