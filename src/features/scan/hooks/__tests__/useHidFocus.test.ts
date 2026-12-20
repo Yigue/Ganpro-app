@@ -39,4 +39,20 @@ describe('HID focus ownership', () => {
     AppState.currentState = 'active'; act(() => {result.current.ensureFocus();}); unmount();
     act(() => jest.advanceTimersByTime(100)); expect(input.focus).not.toHaveBeenCalled();
   });
+  it('reactivates native focus after a disabled screen becomes the active session', () => {
+    const {input, rerender} = scanner(false);
+    rerender({active: true});
+    act(() => jest.advanceTimersByTime(100));
+    expect(input.focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports readiness only after Android confirms native focus and pauses it for forms', () => {
+    const {result, rerender} = scanner();
+    expect(result.current.isReady).toBe(false);
+    act(() => {result.current.onFocus();});
+    expect(result.current.isReady).toBe(true);
+    rerender({active: false});
+    expect(result.current.isReady).toBe(false);
+  });
+
 });

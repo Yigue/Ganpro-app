@@ -73,7 +73,7 @@ export function ScanScreen() {
   const isFocused = useIsFocused();
   const readerEnabled = isFocused && recovery.ready && (!batchMode || sessionActive) && !selectedQueueItem &&
     !isRegistrationModalOpen && !isEventSheetOpen && !isBatchSheetOpen && !isBulkRegistrationOpen;
-  const {inputRef, ensureFocus, onBlur, onSubmitEditing, injectMock} =
+  const {inputRef, ensureFocus, onBlur, onFocus, isReady, onSubmitEditing, injectMock} =
     useRFIDScanner(readerEnabled);
 
   // Drive the ItemDetailModal via ref instead of visible prop
@@ -176,6 +176,7 @@ export function ScanScreen() {
         returnKeyType="done"
         onSubmitEditing={onSubmitEditing}
         onBlur={onBlur}
+        onFocus={onFocus}
         blurOnSubmit={false}
         testID="rfid-input"
         accessible={false}
@@ -202,6 +203,9 @@ export function ScanScreen() {
 
       {scanError && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{color: colors.error, paddingHorizontal: spacing.md}}>{scanError}</Text>}
 
+      <Text accessibilityLiveRegion="polite" style={{color: isReady ? colors.success : colors.textSecondary, paddingHorizontal: spacing.md}}>
+        {readerEnabled ? isReady ? 'Lector listo' : 'Activando lector · tocá para activar si el foco automático está deshabilitado' : 'Lector en pausa'}
+      </Text>
       {/* Mode toggle */}
       <View style={styles.segmentedWrapper}>
         <SegmentedControl
@@ -281,8 +285,8 @@ export function ScanScreen() {
         )}
       </View>
 
-      {/* Bottom refocus button — individual mode only */}
-      {!batchMode && (
+      {/* Explicit activation is also available for a session with automatic focus disabled. */}
+      {(!batchMode || sessionActive) && (
         <TouchableOpacity
           style={styles.refocusButton}
           onPress={handleManualRefocus}
@@ -291,7 +295,7 @@ export function ScanScreen() {
           accessibilityRole="button"
         >
           <Text style={styles.refocusButtonText}>
-            {phase === 'idle' ? 'TAP PARA ESCANEAR' : 'NUEVO ESCANEO'}
+            {batchMode ? 'ACTIVAR LECTOR' : phase === 'idle' ? 'TAP PARA ESCANEAR' : 'NUEVO ESCANEO'}
           </Text>
         </TouchableOpacity>
       )}
