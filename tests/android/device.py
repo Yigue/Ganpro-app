@@ -46,6 +46,9 @@ def wait(label, contains=False, seconds=40):
 
 
 def tap(label, contains=False):
+    # Android can keep the tab bar behind the IME; dismiss it like the system Back gesture.
+    if label in ['Escanear', 'Inventario', 'Ajustes', 'Potreros', 'Sanidad', 'Dashboard', 'Finanzas']:
+        hide_keyboard()
     root, node = wait(label, contains)
     parents = {child: parent for parent in root.iter() for child in parent}
     target = node
@@ -57,7 +60,11 @@ def tap(label, contains=False):
     if len(numbers) != 4:
         raise AssertionError(f'No tappable bounds: {label}')
     left, top, right, bottom = numbers
-    adb('shell', 'input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
+    coordinates = [(left + right) // 2, (top + bottom) // 2]
+    trace = ARTIFACTS / 'actions.jsonl'
+    with trace.open('a') as output:
+        output.write(json.dumps({'label': label, 'coordinates': coordinates}) + '\n')
+    adb('shell', 'input', 'tap', *map(str, coordinates))
     time.sleep(0.4)
 
 
