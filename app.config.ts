@@ -33,6 +33,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
   },
   plugins: [
+    'expo-font',
     'expo-secure-store',
     [
       'expo-build-properties',
@@ -42,7 +43,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           compileSdkVersion: 36,
           targetSdkVersion: 36,
           minSdkVersion: 26,
-          ndkVersion: '26.1.10909125',
         },
       },
     ],

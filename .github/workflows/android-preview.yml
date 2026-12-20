@@ -6,6 +6,9 @@ on:
     paths: ['app.config.ts', 'package*.json', 'patches/**', 'src/**', '.github/workflows/android-preview.yml']
 permissions:
   contents: read
+concurrency:
+  group: android-pilot-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -27,6 +30,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: npm ci
+      - run: npx expo install --check
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test -- --runInBand
