@@ -8,7 +8,7 @@ export const reviewSchema=z.object({
  estado:z.enum(['ABIERTA','EN_REVISION','CONCILIADA']),notas:z.string(),version:z.number(),
 });
 const schema=z.object({
- version:z.literal(95),fecha:z.number(),tipo:reviewKind,totales:z.record(z.number()),
+ version:z.number().int().min(95),fecha:z.number(),tipo:reviewKind,totales:z.record(z.number()),
  filas:z.array(z.object({id:z.string(),tipo:reviewKind,animal_id:z.string().nullable(),identificacion:z.string().nullable(),fecha:z.number(),detalle:z.string(),expected_version:z.number()})),
  recibos:z.array(z.object({id:z.string().uuid(),command:z.string(),actor_id:z.string().uuid(),created_at:z.string()})),
  dispositivos:z.array(z.object({id:z.string().uuid(),nombre:z.string(),usuario_id:z.string().uuid(),revocado_en:z.number().nullable(),ultimo_intercambio:z.number().nullable(),ultima_accion:z.string().nullable()})),

@@ -1,14 +1,18 @@
 'use client';
 import {useEffect,useState} from 'react';
+import dynamic from 'next/dynamic';
 import {guardarMapa} from '@/app/(dashboard)/mapa/actions';
 import {useAccion,ActionMessage} from '@/components/ui/form-dialog';
 import {Button} from '@/components/ui/button';
-import {MapCanvas} from './map-canvas';
 import {MapFields} from './map-fields';
 import {PaddockClimate} from './paddock-climate';
 import {PaddockInfo} from './paddock-info';
 import {closePolygon,previewHectares,type Point} from '@/lib/maps/geometry';
 import type {MapPaddock,BaseLayer} from '@/lib/maps/types';
+// The WebGL engine owns its DOM; mount it after hydration to isolate imperative changes.
+const MapCanvas=dynamic(()=>import('./map-canvas').then(module=>module.MapCanvas),{
+ ssr:false,loading:()=> <div role="status" className="h-[480px] w-full rounded-lg sm:h-[600px]">Cargando mapa…</div>,
+});
 export function MapWorkspace({paddocks,editable,initialSelected=null}:{paddocks:MapPaddock[];editable:boolean;initialSelected?:string|null}){
  const [selected,setSelected]=useState<string|null>(initialSelected),[points,setPoints]=useState<Point[]>([]),[drawing,setDrawing]=useState(false),[editing,setEditing]=useState(false),[layer,setLayer]=useState<BaseLayer>('satelite');
  const [state,action,pending]=useAccion(guardarMapa);const p=paddocks.find(p=>p.id===selected)??null;

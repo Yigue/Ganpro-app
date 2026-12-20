@@ -1,5 +1,7 @@
 # Despliegue real en Vercel
 
+> Registro histórico del 18/12. El incremento posterior se describe en [cierre del backlog](17-cierre-del-backlog.md).
+
 Publicado el 18/12/2026 en [Ganpro](https://ganpro-app.vercel.app), después de la
 [actualización de Supabase](15-actualizacion-supabase.md). La aceptación operativa
 de V1 permanece abierta: publicar no sustituye la conciliación ni la jornada en campo.

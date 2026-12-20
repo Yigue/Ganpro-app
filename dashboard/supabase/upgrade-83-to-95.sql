@@ -173,7 +173,7 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.ganpro_retention_use(jsonb) FROM PUBLIC,anon,authenticated,service_role;
 
--- 20261219000086_analysis_versions.sql / SHA256 34321b59e4922b7633e466335f3fd1ff79604d134a6b73215494ee2ff73e4b7b
+-- 20261219000086_analysis_versions.sql / SHA256 d96511592ae5db97cbcce8fa7056d9600b5573c8821fc2256f8df90aec8e692e
 CREATE OR REPLACE FUNCTION public.ganpro_analysis_save(d jsonb) RETURNS jsonb
 LANGUAGE plpgsql SET search_path=pg_catalog,public,extensions AS $$
 DECLARE from_ts bigint:=(d->>'desde')::bigint; to_ts bigint:=(d->>'hasta')::bigint; ident text;
@@ -203,7 +203,7 @@ DECLARE from_ts bigint:=(d->>'desde')::bigint; to_ts bigint:=(d->>'hasta')::bigi
  INTO snap;
  IF d->>'corte'='CONSERVAR' THEN snap=parent.snapshot;
  ELSE
-  snap=snap||jsonb_build_object('version',2,'contrato',95,'alcance','Stock y lotes actuales; documentos del período; antecedentes de peso de hasta 90 días anteriores.',
+  snap=snap||jsonb_build_object('version',2,'contrato',(public.ganpro_v1_capabilities()->'version'),'alcance','Stock y lotes actuales; documentos del período; antecedentes de peso de hasta 90 días anteriores.',
   'pesos',(SELECT coalesce(jsonb_agg(to_jsonb(e)),'[]') FROM public.eventos e JOIN public.animals a ON a.id=e.animal_id
    WHERE e.tipo IN('PESAJE','PESO_ESTIMADO','PESO_ORIGEN_PENDIENTE','PESAJE_INCOMPLETO','PESAJE_DESCARTADO')
    AND e.timestamp BETWEEN greatest(1,from_ts-7776000000) AND least(to_ts,(snap->>'corte')::bigint)
@@ -286,7 +286,7 @@ END $$;
 REVOKE ALL ON FUNCTION public.ganpro_finance_documents(bigint),public.ganpro_ledger_snapshot(text),public.ganpro_treasury_snapshot_v62(bigint) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.ganpro_ledger_snapshot(text) TO authenticated;
 
--- 20261219000087_versioned_budgets.sql / SHA256 935ab474d5893dbb4999acd62347b547457257c9ef0f8285a671c90adcaf8ec1
+-- 20261219000087_versioned_budgets.sql / SHA256 f57b11e4f98a402a2d53bb828db1d5e8ad4bc8a29ffb7bae5b89d81c061b7b42
 CREATE TABLE public.presupuestos_empresa(
  id text PRIMARY KEY DEFAULT gen_random_uuid()::text,parent_id text UNIQUE REFERENCES public.presupuestos_empresa(id),
  titulo text NOT NULL,lote_id text REFERENCES public.lotes(id),notas text NOT NULL,lineas jsonb NOT NULL,
@@ -317,7 +317,7 @@ BEGIN
   OR nullif(trim(item->>'categoria'),'') IS NULL OR length(item->>'categoria')>100
   THEN RAISE EXCEPTION 'GANPRO_INVALID_INPUT'; END IF;
   amount=round(public.ganpro_money(item->>'cantidad')*public.ganpro_money(item->>'precio'),2);
-  IF amount<=0 OR amount>999999999999.99 OR (item->>'unidad'='IMPORTE' AND (item->>'cantidad')::numeric<>1)
+  IF amount<=0 OR amount>999999999999.99 OR (item->>'unidad'='CABEZA' AND mod((item->>'cantidad')::numeric,1)<>0) OR (item->>'unidad'='IMPORTE' AND (item->>'cantidad')::numeric<>1)
   OR EXISTS(SELECT 1 FROM jsonb_array_elements(lines) prior WHERE prior->>'mes'=item->>'mes'
    AND prior->>'tipo'=item->>'tipo' AND prior->>'categoria'=upper(trim(item->>'categoria')))
   THEN RAISE EXCEPTION 'GANPRO_INVALID_INPUT'; END IF;

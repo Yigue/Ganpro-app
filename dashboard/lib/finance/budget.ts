@@ -6,7 +6,7 @@ export const budgetLineSchema=z.object({
  mes:z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),tipo:z.enum(['INGRESO','GASTO']),
  categoria:z.string().trim().min(1).max(100).transform(value=>value.toUpperCase()),
  unidad:z.enum(['KG','CABEZA','IMPORTE']),cantidad:decimal,precio:decimal,
-}).refine(line=>line.unidad!=='IMPORTE'||Number(line.cantidad)===1,{path:['cantidad'],message:'Para un importe directo, la cantidad debe ser 1.'});
+}).refine(line=>line.unidad!=='CABEZA'||Number.isInteger(Number(line.cantidad)),{path:['cantidad'],message:'La cantidad de cabezas debe ser entera.'}).refine(line=>line.unidad!=='IMPORTE'||Number(line.cantidad)===1,{path:['cantidad'],message:'Para un importe directo, la cantidad debe ser 1.'});
 export const budgetInput=z.object({
  titulo:z.string().trim().min(1).max(200),parent_id:z.string().optional(),lote_id:z.string().optional(),
  notas:z.string().trim().min(1).max(3000),lineas:z.array(budgetLineSchema).min(1).max(120),
@@ -27,7 +27,7 @@ export function compareBudget(budget:Budget,records:MovimientoFinanciero[]){
   const rows=scope.filter(row=>mesKey(row.fecha)===line.mes&&row.tipo===line.tipo&&row.categoria===line.categoria);
   rows.forEach(row=>matched.add(row.id));
   const actual=rows.reduce((sum,row)=>sum+Math.round(row.monto*100),0)/100;
-  const physical=rows.map(row=>line.unidad==='KG'?Number(row.kg_facturados??row.kg):line.unidad==='CABEZA'?row.cabezas:null);
+  const physical=rows.map(row=>line.unidad==='KG'?(row.kg_facturados==null?null:Number(row.kg_facturados)):line.unidad==='CABEZA'?row.cabezas:null);
   const covered=rows.length>0&&line.unidad!=='IMPORTE'&&physical.every(value=>value!=null&&Number.isFinite(value)&&value>0);
   const quantity=covered?physical.reduce<number>((sum,value)=>sum+value!,0):null;
   const planned=Number(line.monto),volume=quantity==null?null:Math.round((quantity-Number(line.cantidad))*Number(line.precio)*100)/100;

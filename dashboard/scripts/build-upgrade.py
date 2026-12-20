@@ -143,6 +143,7 @@ END $preflight$;
 parts.extend(section(p) for p in files if 61<=number(p)<=62)
 parts.append("\nNOTIFY pgrst, 'reload schema';\nCOMMIT;\n")
 out=root.parent/'upgrade-60-to-62.sql';out.write_text(''.join(parts));print(out,out.stat().st_size)
-from build_upgrade_v1 import build_v1,build_completion
+from build_upgrade_v1 import build_v1,build_completion,build_physical
 build_v1(root,files,number,section)
 build_completion(root,files,number,section)
+build_physical(root,files,section)

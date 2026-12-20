@@ -8,6 +8,12 @@ export async function runOperation(client: ServerClient, name: string, data: unk
   const key = commandContext.getStore()?.key;
   if (!key) throw new Error('Command context required');
   await assertOperationSchema(name,async(table,columns)=>{const {error}=await client.from(table).select(columns).limit(0);return {error};});
+  if (['stock.movement-reverse','repro.birth-reverse'].includes(name)) {
+    const status=await client.rpc('ganpro_v1_capabilities');
+    if(status.error?.code==='PGRST202')throw new DomainError('SETUP_REQUIRED');
+    if(status.error)throw databaseError(status.error);
+    if(!z.object({version:z.number().min(96),physical_corrections:z.literal(true)}).safeParse(status.data).success)throw new DomainError('SETUP_REQUIRED');
+  }
   if (['company.asset-cancel','stock.opening-review','stock.weight-discard','health.recipients-review','finance.retention-use','operations.review','repro.acquired','repro.birth','repro.parentage','company.asset-purchase','company.asset-revalue','company.asset-dispose','company.asset-reverse','budget.save','finance.offset','finance.liquidate','finance.offset-reverse'].includes(name)) {
     const status=await client.rpc('ganpro_v1_capabilities');
     if(status.error?.code==='PGRST202')throw new DomainError('SETUP_REQUIRED');

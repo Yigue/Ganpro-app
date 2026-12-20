@@ -1,15 +1,20 @@
 # Adopción y despliegue
 
-La entrega V1 requiere las migraciones 01–83 y la nueva app Expo.
+La entrega actual requiere las migraciones 01–95 y las cuatro migraciones de correcciones físicas
+del 20/12/2026 (contrato 96), además de la nueva app Expo.
 Consultar [cierre V1](producto/14-cierre-v1.md) para la transición de dispositivos y los pendientes de aceptación.
 
 La aplicación sobre el proyecto Ganpro-app está registrada en [actualización real de Supabase](producto/15-actualizacion-supabase.md).
 La publicación posterior está registrada en [despliegue real en Vercel](producto/16-despliegue-vercel.md).
+El cierre funcional posterior y sus límites están en [cierre del backlog](producto/17-cierre-del-backlog.md).
 Para otra base o una instalación nueva:
 
 1. Respaldar y ensayar una copia de la base actual, incluyendo tablas móviles.
 2. Aplicar las migraciones del dashboard en orden. Las 01–05 ya existentes no se
-   reejecutan en una base que las tiene registradas. Las incorporadas por esta entrega son 63–83. Los paquetes 56→60, 60→62 y 62→82 están congelados por tramo y tienen precondiciones; después de 82 aplicar 83 para los permisos de Supabase y pgcrypto; no usarlos para completar una instalación parcial sin diagnosticarla.
+   reejecutan en una base que las tiene registradas. La transición V1 incorporó 63–83. Los paquetes 56→60, 60→62 y 62→82 están congelados por tramo y tienen precondiciones; después de 82 aplicar 83 para los permisos de Supabase y pgcrypto; no usarlos para completar una instalación parcial sin diagnosticarla.
+   Para una base 83 completa, aplicar `upgrade-83-to-95.sql` y después `upgrade-95-to-96.sql`.
+   Ambos paquetes se detienen ante instalación parcial o repetición. Los nombres de las cuatro
+   migraciones físicas provienen del CLI; su timestamp no es el número del contrato de capacidades.
 3. Si hay caravanas/RFID duplicados, la migración 08 se detiene: resolverlos con
    el responsable del campo, conservando trazabilidad; no fusiona datos sola.
    Los FK NOT VALID preservan huérfanos anteriores para conciliación explícita;
@@ -44,6 +49,9 @@ Para otra base o una instalación nueva:
 - No incluye integración oficial SIGSA/DTE ni elimina las herramientas existentes.
 - Los módulos avanzados de reproducción/nutrición/proyección se conservan; no se
   presentan como una auditoría exhaustiva del ERP ni como cierre contable.
+
+Activos, liquidaciones, presupuestos y correcciones son gestión interna. La publicación conserva
+el esquema móvil v3 y no acredita por sí sola una compilación SQLite/lector ni saldos conciliados.
 
 No revertir migraciones eliminando tablas con movimientos reales. Una reversión
 requiere respaldo, conciliación y un plan específico de preservación de datos.

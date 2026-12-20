@@ -12,7 +12,7 @@ it('splits a 320 ARS variance into 200 volume and 120 price using billed kilogra
  expect(result.unplanned).toHaveLength(0);
 });
 it('keeps missing physical data unknown and exposes expenses without a planned bucket',()=>{
- const result=compareBudget(budget,[record({kg:null,kg_facturados:null}),record({id:'health',tipo:'GASTO',categoria:'SANIDAD',monto:50})]);
+ const result=compareBudget(budget,[record({kg:125,kg_facturados:null}),record({id:'health',tipo:'GASTO',categoria:'SANIDAD',monto:50})]);
  expect(result.lines[0]).toMatchObject({quantity:null,volume:null,price:null,variance:320});
  expect(result.unplanned.map(row=>row.id)).toEqual(['health']);
 });

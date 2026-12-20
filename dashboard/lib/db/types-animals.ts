@@ -54,6 +54,7 @@ export interface AnimalMovement extends Base {
 }
 
 export interface Evento extends Base {
+  correccion_de?:string|null;
   origen_peso?: string;
   animal_id: string;
   tipo: string;

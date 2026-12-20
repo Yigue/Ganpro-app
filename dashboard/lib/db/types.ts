@@ -13,6 +13,7 @@ export * from './types-planning';
 import type {Escenario,EscenarioLinea} from './types-planning';
 
 export interface TableMap {
+ stock_correcciones:import('@/lib/stock/corrections').PhysicalCorrection;
  activo_eventos:import('@/lib/finance/asset-lifecycle').AssetEvent;
  presupuestos_empresa:import('@/lib/finance/budget').Budget;
  activos_empresa: import('@/lib/calc/assets').CompanyAsset;

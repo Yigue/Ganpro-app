@@ -50,6 +50,7 @@ test('registers acquired pregnancy and twins without mandatory tags or invented 
  await login(page);await page.goto('/reproduccion');await page.getByRole('button',{name:'Parto simple / múltiple',exact:true}).click();
  const dialog=page.getByRole('dialog');await dialog.getByLabel('Madre / ciclo preñado',{exact:true}).selectOption(String(cycle.id));
  await dialog.getByRole('button',{name:'Agregar otra cría',exact:true}).click();
+ await dialog.getByLabel('Sexo de la cría',{exact:true}).nth(0).selectOption('H');await dialog.getByLabel('Sexo de la cría',{exact:true}).nth(1).selectOption('M');
  await dialog.getByRole('button',{name:'Guardar',exact:true}).click();await expect(dialog).toHaveCount(0);
  expect((await pool.query('SELECT count(*)::int n FROM repro_crias WHERE ciclo_id=$1',[cycle.id])).rows[0].n).toBe(2);
  expect((await pool.query('SELECT count(*)::int n FROM animals WHERE madre_id=$1 AND peso_actual IS NULL',[mother])).rows[0].n).toBe(2);
@@ -69,4 +70,25 @@ test('diagnoses discrepancies with an accountable review and keeps new pages ins
    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
  }
+});
+test('corrects a mistaken birth from its actual animal history without deleting that history',async({page})=>{
+ const tag=('ERROR-'+randomUUID().slice(0,8)).toUpperCase(),date=Date.now()-2000;
+ await command('stock.movement',{tipo:'NACIMIENTO',caravanas:[tag],sexo:'H',categoria:'Ternera',kg:30,fecha:date});
+ const animal=(await pool.query('SELECT id FROM animals WHERE id_caravana=$1',[tag])).rows[0];
+ await login(page);await page.goto('/stock/'+animal.id);await page.getByRole('button',{name:'Corregir hecho de stock',exact:true}).click();
+ const dialog=page.getByRole('dialog');await dialog.getByLabel('Motivo y respaldo de la corrección',{exact:true}).fill('Carga duplicada respaldada en planilla');
+ await dialog.getByRole('button',{name:'Guardar',exact:true}).click();await expect(dialog).toHaveCount(0);
+ expect((await pool.query('SELECT estado FROM animals WHERE id=$1',[animal.id])).rows[0].estado).toBe('DESCARTE');
+ expect((await pool.query("SELECT count(*)::int n FROM eventos WHERE animal_id=$1 AND tipo='NACIMIENTO'",[animal.id])).rows[0].n).toBe(1);
+});
+test('corrects the complete twin birth from integrated management while preserving both identities',async({page})=>{
+ const tag=('MADRE-REV-'+randomUUID().slice(0,8)).toUpperCase(),date=Date.now()-3000;
+ await entry([tag],{sexo:'H',categoria:'Vaca',fecha:date});const mother=(await pool.query('SELECT id FROM animals WHERE id_caravana=$1',[tag])).rows[0].id;
+ const cycle=await command('repro.acquired',{madre_id:mother,fecha:date+1,notas:'Compra respaldada'});
+ await command('repro.birth',{id:cycle.id,fecha:date+2,crias:[{sexo:'H'},{sexo:'M'}]});
+ await login(page);await page.goto('/gestion?vista=reproduccion');await page.locator('#ciclo-'+cycle.id).getByRole('button',{name:'Corregir parto completo',exact:true}).click();
+ const dialog=page.getByRole('dialog');await dialog.getByLabel('Motivo y respaldo de la corrección',{exact:true}).fill('Parto atribuido a otra madre');
+ await dialog.getByRole('button',{name:'Guardar',exact:true}).click();await expect(dialog).toHaveCount(0);
+ expect((await pool.query('SELECT estado FROM repro_ciclos WHERE id=$1',[cycle.id])).rows[0].estado).toBe('PRENADA');
+ expect((await pool.query('SELECT count(*)::int n FROM repro_crias WHERE ciclo_id=$1 AND anulado_en IS NOT NULL',[cycle.id])).rows[0].n).toBe(2);
 });

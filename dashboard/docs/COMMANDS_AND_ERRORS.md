@@ -128,3 +128,23 @@ public y extensions, ya que pgcrypto reside en extensions en Supabase.
 Sync y el intercambio de credenciales sólo se conceden a service_role. Los triggers y helpers se ejecutan
 bajo el propietario del comando. Antes de publicar, ejecutar las pruebas con los permisos predeterminados
 de la plataforma y comprobar también una instalación de pgcrypto fuera de public.
+
+## Cierre funcional, contratos 95–96
+
+`finance.liquidate/offset/offset-reverse/retention-use` separan bruto, deducción, crédito recuperable
+y efectivo. Una compensación no crea caja; una aplicación de retención no descuenta dos veces la venta.
+`company.asset-purchase/revalue/dispose/reverse/cancel` conservan obligación, capital y amortización;
+sólo la ganancia/pérdida de venta integra el resultado. No convertir el capital en gasto operativo.
+`budget.save` y `analysis.save` crean versiones: una revisión conserva o reemplaza explícitamente
+su corte y rechaza una segunda rama concurrente. Kg presupuestados de venta son kg facturados.
+
+`repro.acquired/birth/parentage` distinguen preñez comprada, parto y parentesco desconocido.
+`stock.movement-reverse` y `repro.birth-reverse` requieren contrato 96, rol admin, versiones,
+motivo, períodos abiertos y ausencia de hechos posteriores incompatibles. Conservan originales
+y referencias; una corrección de inventario no es producción ni ganancia. Valores sin respaldo
+quedan NULL y el indicador informa su cobertura. Nunca inferir esos valores desde el precio actual.
+
+`operations.review`, `stock.opening-review/weight-discard` y `health.recipients-review` requieren
+respaldo y no permiten cerrar diferencias todavía presentes. El panel operativo muestra referencias
+y estado seguro; nunca recibos completos, tokens de dispositivos ni mensajes del proveedor.
+Ver [cierre del backlog](producto/17-cierre-del-backlog.md) para reglas y pruebas numéricas.

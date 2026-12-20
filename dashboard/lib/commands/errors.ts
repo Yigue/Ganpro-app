@@ -27,6 +27,8 @@ const messages: Record<string, string> = {
   BANK_MISMATCH: 'La cuenta o el importe no coincide con el asiento seleccionado.',
   STORAGE_UNAVAILABLE: 'No pudimos acceder al almacenamiento de comprobantes. Reintentá más tarde.',
   LAST_ADMIN: 'Debe quedar al menos un administrador. Asigná otro antes de cambiar este rol.',
+  POSTERIOR_FACTS: 'Hay hechos posteriores vinculados. Revisalos antes de corregir; para cambiar de ubicación ahora, registrá un traslado nuevo.',
+  REPRO_CORRECTION: 'Esta cría pertenece a un parto. Corregí el parto completo desde Reproducción para conservar el ciclo.',
   ASSET_CORRECTION: 'El comprobante está vinculado a un activo. Corregí el hecho desde Capital y financiamiento.',
   SELECT_CALF: 'Elegí la cría que vas a destetar; este ciclo tiene más de una.',
   PENDING_RECONCILIATION: 'El dato de origen sigue pendiente. Corregilo con su respaldo antes de cerrar la revisión.',

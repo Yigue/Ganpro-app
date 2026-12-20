@@ -36,7 +36,7 @@ export function Liquidations({data,editable}:{data:LedgerSnapshot;editable:boole
     {amount}{date}{reason}<p>Registrá primero el impuesto devengado. Esta aplicación cancela parte de esa obligación con el certificado; no crea un pago ni vuelve a descontar la venta.</p>
    </FormDialog>
   </div>}
-  {data.compensaciones.map(row=><div key={row.id} className="mt-3 rounded border p-3 text-sm">
+  {data.compensaciones.map(row=><div id={"compensacion-"+row.id} key={row.id} className="mt-3 rounded border p-3 text-sm">
    <p className="font-medium">{row.concepto} · {money(row.monto)} · {row.tipo==='RETENCION'?'Crédito retenido':row.tipo==='APLICACION_RETENCION'?'Crédito aplicado a impuestos':'Compensación de gasto'}</p>
    {row.tipo==='RETENCION'&&!row.anulado_en&&<p>Disponible para impuestos: {money(String(credits.find(credit=>credit.id===row.id)?.saldo??0))}</p>}
    <p>{fmtDate(row.fecha)} · respaldo {row.comprobante} · {row.motivo}{row.anulado_en?` · Revertida ${fmtDate(row.anulado_en)}`:''}</p>

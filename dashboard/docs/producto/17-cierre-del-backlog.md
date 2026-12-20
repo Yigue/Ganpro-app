@@ -16,6 +16,7 @@ La información histórica sin respaldo permanece identificada; no se completa p
 | Operación | Panel administrativo con capacidades, referencias confirmadas, teléfonos y cola paginada de diferencias históricas. | No expone tokens, payloads de recibos, SQL ni errores del proveedor. Las capturas offline sólo se conocen en el dispositivo. |
 | Conciliación | Responsable y revisión versionada; origen de peso, descarte documentado de registro inválido, existencia inicial respaldada y destinatarios sanitarios. | No permite cerrar una diferencia que sigue presente. Respeta períodos cerrados y conserva valores/fechas/costos originales. |
 | Stock | Filtro por grupo/lote y selección histórica explícita para revisar sanidad de animales vendidos o muertos. | Lote actual del filtro y pertenencia histórica no se presentan como equivalentes. |
+| Correcciones físicas | Reversión administrativa de muerte, nacimiento, traslado y parto completo; estados, identidades y hechos originales conservados. | Bloquea hechos posteriores y períodos cerrados. Entre cortes descuenta ajustes respaldados; sin kilos/valor confirmados deja producción/margen pendientes. |
 
 Las categorías comerciales COMISION, FLETE e IMPUESTO_VENTA forman parte de los costos
 directos. Una retención recuperable es un crédito, no un gasto; su aplicación a un impuesto
@@ -40,14 +41,21 @@ para completar indicadores. Un origen desconocido no se convierte en nacimiento/
 Una apertura de stock confirmada no genera caja ni una obligación financiera.
 Los saldos iniciales, pagos anteriores y la fecha de adopción requieren respaldo del responsable.
 
-## Verificación en curso
+## Verificación local
 
-- 101 casos unitarios web y 93 PostgreSQL/RPC/RLS aprobados en la base local aislada.
+- 103 casos unitarios web, 101 PostgreSQL/RPC/RLS y 30 Jest móvil aprobados.
+- 25 recorridos de navegador aprobados en conjunto, con build de producción y PostgreSQL real
+  aislado; Auth/Storage de prueba y clima controlado. Incluyen 360/390 px con texto ampliado.
 - Ensayo protegido 83→95: conserva tablas originales y prueba enlace histórico de cría y
   destinatario individual explícito; rechaza base incompleta y repetición.
-- Cinco recorridos nuevos de navegador aprobados individualmente. La ejecución conjunta
-  detectó una prueba antigua que suponía tres terneras en todo el campo; se está aislando por lote.
-- Compilación Next, tipos y lint aprobados en los incrementos verificados; repetir con el cierre.
+- Ensayo protegido 95→96: conserva todas las filas/columnas anteriores y rechaza repetición.
+- Restauración de 52 tablas reales en PostgreSQL 17 y actualización atómica 83→96 aprobadas.
+  Guarda interna compara cada columna original; permite sólo avance del reloj y auditoría añadida.
+  Libro, tesorería, manejo y panel administrativo respondieron sin escrituras de negocio.
+- Compilación Next, tipos y lint web/móvil aprobados. Evidencia de publicación
+  se completa en el registro de despliegue de esta entrega.
+- El motor WebGL se monta después de hidratar React; el recorrido de dibujo conserva dos
+  recargas, cambio de capas y el control que rechaza errores del navegador.
 - Benchmark: 10.000 animales y 10.000 comprobantes, cinco consultas por versión. Mediana SQL
   del libro de 5.864 ms antes y 189 ms después; máximos 6.600/221 ms, mismos 10.000 documentos.
   Incluye serialización/RPC local; no mide Next, navegador, WAN ni latencia productiva.
@@ -58,7 +66,6 @@ como cobros operativos, aunque integran el flujo real de caja.
 
 ## Condiciones que siguen abiertas
 
-- Completar y verificar correcciones físicas de nacimiento/muerte/traslado y su efecto entre cortes.
 - Recorrido autenticado con el usuario productivo, email y archivos reales; no se envían mensajes
   ni se generan sesiones de otra persona para simular esa aceptación.
 - Compilación nativa con acceso seguro a Expo/EAS y prueba de SQLite, teléfono y lector.
@@ -71,3 +78,26 @@ Esta entrega conserva establecimiento compartido, roles admin/campo/asesor y pro
 Las nuevas funciones pasan por comando, clave estable, recibo y auditoría; no hay efectos de
 inventario o caja desde observadores. La aceptación de campo sigue siendo un paso distinto
 de instalar SQL y publicar una página.
+
+## Operación de las correcciones físicas
+
+Desde la ficha, Administración selecciona el hecho original y explica su respaldo. Un parto
+de Reproducción se corrige completo desde Gestión; no se anula una sola cría de un parto múltiple.
+El servidor comprueba la versión del hecho y de cada animal, hechos posteriores y ambos períodos.
+Una cría cargada por error queda DESCARTE; no se registra una muerte ficticia ni se reutiliza su ID.
+Revertir un traslado conserva incluso un origen sin lote/potrero y no cambia cabezas consolidadas.
+
+Los kilos y la valuación de la corrección son opcionales y deben estar respaldados. Restaurar
+300 kg y ARS 600 entre dos cortes, con ese mismo ajuste documentado, produce 0 kg de crecimiento
+y 0 de ganancia. La corrección no genera comprobantes ni caja y conserva su fecha de registro.
+La mortandad excluye la muerte corregida sólo desde el corte que contiene esa corrección.
+
+La base real conserva 361 aperturas, 686 pesos, 80 aplicaciones sanitarias y 309 comprobantes
+pendientes de revisión; no son necesariamente registros inválidos. El panel permite asignarlos
+y documentar su resolución. Los destinatarios no se reconstruyen con la composición actual del lote.
+
+La revisión de seguridad de Supabase identifica RPC SECURITY DEFINER accesibles a usuarios
+autenticados: son las entradas previstas, con rol/aprobación, search_path fijo y pruebas de permisos;
+los helpers siguen privados. Recibos y relojes tienen RLS sin políticas de lectura intencionalmente.
+Permanece la recomendación de [protección de contraseñas comprometidas](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)
+en Auth; no se cambió el plan ni la facturación para habilitar una prestación de la plataforma.

@@ -1,3 +1,4 @@
+import {stockExposure} from './stock-exposure';
 import type { Animal, CategoriaConfig, Evento } from '@/lib/db/types';
 import { mesesEntre } from './fechas';
 
@@ -88,7 +89,7 @@ export function historicoCabezas(
     const fila: {mes:string;[categoria:string]:number|string} = {mes:key};
     for(const a of animals){
       const history=histories.get(a.id)??[];
-      const entries=history.filter(e=>['COMPRA','NACIMIENTO'].includes(e.tipo));
+      const entries=history.filter(e=>['COMPRA','NACIMIENTO','ALTA_INICIAL'].includes(e.tipo));
       const alta=entries.length?Math.min(...entries.map(e=>e.timestamp)):a.created_at;
       let present=alta<=fin;
       for(const e of history.filter(e=>e.timestamp<=fin)){
@@ -103,11 +104,9 @@ export function historicoCabezas(
 }
 
 export function mortandad(animals: Animal[], eventos: Evento[], desde: number, hasta: number, ahora: number): number | null {
-  const muertes = eventos.filter((e) => e.tipo === 'MUERTE' && e.timestamp >= desde && e.timestamp <= hasta).length;
-  const bajas = fechasBaja(animals, eventos);
-  const vivosEn = (t: number) =>
-    animals.filter((a) => a.created_at <= t && (bajas.get(a.id) == null || bajas.get(a.id)! > t)).length;
-  const promedio = (vivosEn(desde) + vivosEn(Math.min(hasta, ahora))) / 2;
+  const corrected=new Set(eventos.filter(event=>event.correccion_de&&event.timestamp<=hasta).map(event=>event.correccion_de));
+  const muertes = eventos.filter((e) => e.tipo === 'MUERTE' && e.timestamp >= desde && e.timestamp <= hasta&&!corrected.has(e.id)).length;
+  const promedio=stockExposure(animals,eventos,[],desde,Math.min(hasta,ahora)).averageHeads;
   if (!promedio) return null;
   return (muertes / promedio) * 100;
 }

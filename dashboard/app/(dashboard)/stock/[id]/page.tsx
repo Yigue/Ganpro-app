@@ -1,3 +1,4 @@
+import {PhysicalCorrections} from '@/components/stock/physical-correction';
 import {ParentageForm} from '@/components/reproduccion/lifecycle-forms';
 import {WeightReview} from '@/components/stock/weight-review';
 import {getTreatmentHistory} from '@/lib/db/treatments';
@@ -25,7 +26,7 @@ export default async function AnimalPage({ params }: { params: Promise<{ id: str
   const animal = await selectOne('animals', id);
   if (!animal) notFound();
 
-  const [eventos, movimientos, logs, cc, catalogo, lotes, potreros, config, perfil, parents] = await Promise.all([
+  const [eventos, movimientos, logs, cc, catalogo, lotes, potreros, config, perfil, parents, corrections] = await Promise.all([
     selectAll('eventos', { filter: (q) => q.eq('animal_id', id), order: 'timestamp' }),
     selectAll('animal_movements', { filter: (q) => q.eq('animal_id', id), order: 'fecha' }),
     getTreatmentHistory(id),
@@ -34,7 +35,7 @@ export default async function AnimalPage({ params }: { params: Promise<{ id: str
     getLotes(),
     getPotreros(),
     getCategoriasConfig(),
-    getSessionPerfil(),getAnimals(),
+    getSessionPerfil(),getAnimals(),selectAll('stock_correcciones',{filter:q=>q.contains('animales',[id])}),
   ]);
 
   const ahora = Date.now();
@@ -96,6 +97,7 @@ export default async function AnimalPage({ params }: { params: Promise<{ id: str
         }
       />
       {canEdit(perfil?.rol)&&<ParentageForm animal={animal} animals={parents}/>}
+      {perfil?.rol==='admin'&&<PhysicalCorrections animal={animal} events={eventos} moves={movimientos} corrections={corrections}/>}
       {perfil?.rol==='admin'&&<WeightReview events={eventos}/>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Peso actual" value={animal.peso_actual ? `${fmtNum(animal.peso_actual)} kg` : '—'} />

@@ -29,7 +29,7 @@ BEGIN
   OR nullif(trim(item->>'categoria'),'') IS NULL OR length(item->>'categoria')>100
   THEN RAISE EXCEPTION 'GANPRO_INVALID_INPUT'; END IF;
   amount=round(public.ganpro_money(item->>'cantidad')*public.ganpro_money(item->>'precio'),2);
-  IF amount<=0 OR amount>999999999999.99 OR (item->>'unidad'='IMPORTE' AND (item->>'cantidad')::numeric<>1)
+  IF amount<=0 OR amount>999999999999.99 OR (item->>'unidad'='CABEZA' AND mod((item->>'cantidad')::numeric,1)<>0) OR (item->>'unidad'='IMPORTE' AND (item->>'cantidad')::numeric<>1)
   OR EXISTS(SELECT 1 FROM jsonb_array_elements(lines) prior WHERE prior->>'mes'=item->>'mes'
    AND prior->>'tipo'=item->>'tipo' AND prior->>'categoria'=upper(trim(item->>'categoria')))
   THEN RAISE EXCEPTION 'GANPRO_INVALID_INPUT'; END IF;

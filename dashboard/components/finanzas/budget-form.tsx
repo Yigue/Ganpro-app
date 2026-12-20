@@ -21,8 +21,8 @@ export function BudgetForm({lotes,previous}:{lotes:Lote[];previous?:Budget}){
    <Field label="Mes"><Input type="month" value={line.mes} required onChange={e=>update(index,{mes:e.target.value})}/></Field>
    <Field label="Tipo"><Select value={line.tipo} onChange={e=>update(index,{tipo:e.target.value as Line['tipo']})}><option>INGRESO</option><option>GASTO</option></Select></Field>
    <Field label="Categoría económica"><Input value={line.categoria} placeholder="VENTA, SANIDAD, NUTRICION…" maxLength={100} required onChange={e=>update(index,{categoria:e.target.value.toUpperCase()})}/></Field>
-   <Field label="Unidad"><Select value={line.unidad} onChange={e=>update(index,{unidad:e.target.value as Line['unidad'],cantidad:e.target.value==='IMPORTE'?'1':line.cantidad})}><option value="IMPORTE">Importe directo</option><option>KG</option><option>CABEZA</option></Select></Field>
-   <Field label="Cantidad"><Input type="number" min="0.01" step="0.01" value={line.cantidad} disabled={line.unidad==='IMPORTE'} required onChange={e=>update(index,{cantidad:e.target.value})}/></Field>
+   <Field label="Unidad"><Select value={line.unidad} onChange={e=>update(index,{unidad:e.target.value as Line['unidad'],cantidad:e.target.value==='IMPORTE'?'1':line.cantidad})}><option value="IMPORTE">Importe directo</option><option value="KG">Kg facturados</option><option>CABEZA</option></Select></Field>
+   <Field label="Cantidad"><Input type="number" min="0.01" step={line.unidad==='CABEZA'?"1":"0.01"} value={line.cantidad} disabled={line.unidad==='IMPORTE'} required onChange={e=>update(index,{cantidad:e.target.value})}/></Field>
    <Field label={line.unidad==='IMPORTE'?'Importe (ARS)':'Precio unitario (ARS)'}><Input type="number" min="0.01" step="0.01" value={line.precio} required onChange={e=>update(index,{precio:e.target.value})}/></Field>
    {lines.length>1&&<button type="button" className="text-left text-sm underline" onClick={()=>setLines(rows=>rows.filter((_,i)=>i!==index))}>Quitar partida {index+1}</button>}
   </fieldset>)}

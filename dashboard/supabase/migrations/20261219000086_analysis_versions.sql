@@ -28,7 +28,7 @@ DECLARE from_ts bigint:=(d->>'desde')::bigint; to_ts bigint:=(d->>'hasta')::bigi
  INTO snap;
  IF d->>'corte'='CONSERVAR' THEN snap=parent.snapshot;
  ELSE
-  snap=snap||jsonb_build_object('version',2,'contrato',95,'alcance','Stock y lotes actuales; documentos del período; antecedentes de peso de hasta 90 días anteriores.',
+  snap=snap||jsonb_build_object('version',2,'contrato',(public.ganpro_v1_capabilities()->'version'),'alcance','Stock y lotes actuales; documentos del período; antecedentes de peso de hasta 90 días anteriores.',
   'pesos',(SELECT coalesce(jsonb_agg(to_jsonb(e)),'[]') FROM public.eventos e JOIN public.animals a ON a.id=e.animal_id
    WHERE e.tipo IN('PESAJE','PESO_ESTIMADO','PESO_ORIGEN_PENDIENTE','PESAJE_INCOMPLETO','PESAJE_DESCARTADO')
    AND e.timestamp BETWEEN greatest(1,from_ts-7776000000) AND least(to_ts,(snap->>'corte')::bigint)

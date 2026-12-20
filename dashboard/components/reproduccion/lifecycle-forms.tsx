@@ -8,7 +8,7 @@ import type {Animal} from '@/lib/db/types';
 import type {ManagementData} from '@/lib/management/schema';
 const date=()=><Field label="Fecha del hecho"><Input name="fecha" type="date" max={businessToday()} defaultValue={businessToday()} required/></Field>;
 export function ReproductiveLifecycle({animals,cycles}:{animals:Animal[];cycles:ManagementData['ciclos']}){
- const [calves,setCalves]=useState([{sexo:'H',caravana:'',peso:''}]);
+ const [calves,setCalves]=useState([{sexo:'',caravana:'',peso:''}]);
  const mothers=animals.filter(animal=>animal.estado==='ACTIVO'&&animal.sexo==='H'&&['Vaca','Vaquillona'].includes(animal.categoria));
  const name=(id:string)=>animals.find(animal=>animal.id===id)?.id_caravana??id;
  return <div className="my-3 flex flex-wrap gap-3">
@@ -22,11 +22,11 @@ export function ReproductiveLifecycle({animals,cycles}:{animals:Animal[];cycles:
    {date()}<input type="hidden" name="crias" value={JSON.stringify(calves.map(calf=>({...calf,peso:calf.peso?Number(calf.peso):undefined})))}/>
    {calves.map((calf,index)=><fieldset key={index} className="grid gap-3 rounded border p-3"><legend>Cría {index+1}</legend>
     <Field label="Caravana (opcional)"><Input value={calf.caravana} maxLength={100} onChange={event=>setCalves(rows=>rows.map((row,i)=>i===index?{...row,caravana:event.target.value}:row))}/></Field>
-    <Field label="Sexo de la cría"><Select value={calf.sexo} onChange={event=>setCalves(rows=>rows.map((row,i)=>i===index?{...row,sexo:event.target.value}:row))}><option value="H">Hembra</option><option value="M">Macho</option></Select></Field>
+    <Field label="Sexo de la cría"><Select required value={calf.sexo} onChange={event=>setCalves(rows=>rows.map((row,i)=>i===index?{...row,sexo:event.target.value}:row))}><option value="">Elegir sexo…</option><option value="H">Hembra</option><option value="M">Macho</option></Select></Field>
     <Field label="Peso individual observado (opcional, kg)"><Input type="number" min="0.01" max="9999" step="0.01" value={calf.peso} onChange={event=>setCalves(rows=>rows.map((row,i)=>i===index?{...row,peso:event.target.value}:row))}/></Field>
     {calves.length>1&&<button type="button" className="underline" onClick={()=>setCalves(rows=>rows.filter((_,i)=>i!==index))}>Quitar cría {index+1}</button>}
    </fieldset>)}
-   <button type="button" disabled={calves.length>=3} className="rounded border p-2" onClick={()=>setCalves(rows=>[...rows,{sexo:'H',caravana:'',peso:''}])}>Agregar otra cría</button>
+   <button type="button" disabled={calves.length>=3} className="rounded border p-2" onClick={()=>setCalves(rows=>[...rows,{sexo:'',caravana:'',peso:''}])}>Agregar otra cría</button>
    <p>Todas las crías se registran juntas y conservan madre y padre conocido. Dejá vacío el peso si no hubo pesada.</p>
   </FormDialog>
  </div>;

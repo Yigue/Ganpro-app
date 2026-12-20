@@ -1,4 +1,4 @@
-> Actualización posterior: [Supabase real y corrección 83](15-actualizacion-supabase.md). Los resultados y limitaciones siguientes describen el incremento original.
+> Actualizaciones posteriores: [Supabase real y corrección 83](15-actualizacion-supabase.md) y [cierre funcional 95–96](17-cierre-del-backlog.md). Los resultados y limitaciones siguientes describen el incremento original.
 
 # Implementación y verificación de Ganpro V1
 
