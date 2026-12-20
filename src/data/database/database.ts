@@ -27,7 +27,8 @@ import { PotreroFeedingLogModel } from '../models/PotreroFeedingLogModel';
 const adapter = new SQLiteAdapter({
   schema,
   migrations,
-  // jsi: true — enable for production JSI performance; disable for simulator
+  // Match the Expo plugin's async bridge; the legacy JSI host hook was removed in RN 0.81.
+  jsi: false,
   onSetUpError: (error) => {
     console.error('[WatermelonDB] Setup error:', error);
   },

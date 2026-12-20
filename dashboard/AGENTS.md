@@ -17,3 +17,5 @@ Leer `../openspec/rules/coding-standards.md` y `docs/COMMANDS_AND_ERRORS.md`.
 - No inventar cobros/pagos de registros anteriores ni confundir caja con margen.
 - Pruebas locales aisladas y migraciones aditivas; nunca reset ni seed sobre producción.
 - Validar lint, tipos, unitarias, PostgreSQL/RLS, build y navegador antes de publicar PR.
+- Actualizar dependencias con validación funcional; CI comprueba `npm audit --omit=dev --audit-level=high`.
+  Conservar las pruebas de dibujo/recarga/capas al modificar MapLibre y los contratos al modificar Zod.

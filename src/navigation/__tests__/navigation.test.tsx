@@ -14,7 +14,7 @@ jest.mock('@features/financiero/FinancieroScreen',()=>({FinancieroScreen:()=>moc
 jest.mock('@features/settings/SettingsScreen',()=>({SettingsScreen:()=>mockScreen('Pantalla Ajustes')}));
 
 it('opens the real navigator and switches through all seven configured field modules',async()=>{
- render(<SafeAreaProvider initialMetrics={{frame:{x:0,y:0,width:390,height:844},insets:{top:0,bottom:0,left:0,right:0}}}><RootNavigator/></SafeAreaProvider>);
+ render(<SafeAreaProvider initialMetrics={{frame:{x:0,y:0,width:390,height:844},insets:{top:0,bottom:34,left:0,right:0}}}><RootNavigator/></SafeAreaProvider>);
  await waitFor(()=>expect(screen.getByText('Pantalla Manga')).toBeTruthy());
  for(const [tab,title]of [['Inventario','Inventario'],['Sanidad','Sanidad'],['Potreros','Potreros'],['Dashboard','Empresa'],['Finanzas','Finanzas'],['Ajustes','Ajustes'],['Escanear','Manga']]){
   fireEvent.press(screen.getByText(tab));

@@ -46,7 +46,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
       },
     ],
-    '@morrowdigital/watermelondb-expo-plugin',
+    ['@morrowdigital/watermelondb-expo-plugin', {disableJsi: true}],
     ['expo-av', { microphonePermission: false }],
     [
       'expo-notifications',

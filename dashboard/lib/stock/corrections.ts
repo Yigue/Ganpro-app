@@ -11,4 +11,4 @@ export interface PhysicalCorrection{
  id:string;referencia:string;tipo:string;animales:string[];fecha:number;fecha_original:number;
  kg_ajuste:string|null;valor_ajuste:string|null;motivo:string;registrado_en:number;
 }
-export const birthCorrection=physicalCorrection.extend({crias_version:z.record(z.coerce.number().int().positive())});
+export const birthCorrection=physicalCorrection.extend({crias_version:z.record(z.string(),z.coerce.number().int().positive())});

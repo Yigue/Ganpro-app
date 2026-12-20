@@ -31,11 +31,16 @@ jobs:
           java-version: '17'
       - run: npm ci
       - run: npx expo install --check
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test -- --runInBand
+      - run: npm run test:assets
+      - run: npm run test:templates
       - name: Generate isolated native pilot
         run: npx expo prebuild --platform android --no-install
+      - name: Verify generated host and pilot identity
+        run: node scripts/check-android-prebuild.cjs
       - name: Build ARM64 APK with embedded JavaScript
         working-directory: android
         run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" -Dorg.gradle.workers.max=2

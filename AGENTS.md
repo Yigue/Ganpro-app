@@ -18,3 +18,9 @@ Usar tipos explícitos y validación de datos externos. Mantener funciones de
 negocio compartidas, módulos nuevos de hasta 150 líneas y JSX legible.
 Registrar evidencia y condiciones pendientes en el documento de ejecución.
 Los ensayos de base usan exclusivamente bases locales con sufijo _tests.
+
+Cambios de dependencias nativas requieren `expo install --check`, tipos/lint/Jest,
+`test:assets` y `test:templates`. Mantener los parches de Metro/Expo versionados y
+probar prebuild; un bundle no acredita compilación Kotlin, SQLite ni lector real.
+CI rechaza alertas altas/críticas en el árbol de producción (`npm audit --omit=dev`).
+Registrar y evaluar también las alertas moderadas; no desactivar el control para publicar.

@@ -44,6 +44,7 @@ jobs:
           cache: npm
           cache-dependency-path: dashboard/package-lock.json
       - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
       - name: Verify generated SQL bundle
         run: |
           npm run db:upgrade:bundle

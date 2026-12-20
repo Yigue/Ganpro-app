@@ -1,6 +1,10 @@
 {
   "name": "ganpro",
   "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
@@ -11,7 +15,9 @@
     "test": "jest",
     "test:watch": "jest --watchAll",
     "lint": "eslint src --ext .ts,.tsx",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:assets": "node scripts/check-native-assets.cjs",
+    "test:templates": "node scripts/check-native-templates.cjs"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "^5.2.9",
@@ -60,5 +66,13 @@
     "patch-package": "^8.0.1",
     "react-test-renderer": "19.1.0",
     "typescript": "^5.3.3"
+  },
+  "overrides": {
+    "@babel/runtime": "^7.26.10",
+    "@expo/metro-config": {
+      "postcss": "^8.5.32"
+    },
+    "image-size": "^2.0.3",
+    "tar": "^8.0.2"
   }
 }
