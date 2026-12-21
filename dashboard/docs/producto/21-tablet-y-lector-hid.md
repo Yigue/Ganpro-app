@@ -88,7 +88,14 @@ Se envía la versión de fórmula consultada: el servidor debe rechazar una fór
 reformulada durante la desconexión. Esa guarda requiere el contrato 97 antes
 de adoptar este APK para entregas reales.
 
-Tipos/lint y 58 Jest aprobados. Los dos layouts v3 se ensayaron con SQLite real,
+Tipos/lint y 61 Jest aprobados. Los dos layouts v3 se ensayaron con SQLite real,
 conservación completa del archivo y rollback ante falla tardía. El workflow añade
 ambas actualizaciones al recorrido de Android nativo; su resultado se registrará
 al terminar. El lector físico y los respaldos de negocio siguen pendientes.
+
+
+La activación HID vuelve a enfocar al pasar de pantalla o iniciar la sesión;
+«Lector listo» se muestra sólo tras confirmar foco nativo. Hay activación manual
+también durante la manga. Los terminadores CR/LF vacíos no alteran una lectura
+aceptada y un foco tardío de una pantalla inactiva no se marca como disponible.
+El ensayo móvil conserva pendiente la validación física del lector.

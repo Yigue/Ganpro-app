@@ -9,11 +9,14 @@ import {PaddockClimate} from './paddock-climate';
 import {PaddockInfo} from './paddock-info';
 import {closePolygon,previewHectares,type Point} from '@/lib/maps/geometry';
 import type {MapPaddock,BaseLayer} from '@/lib/maps/types';
-// The WebGL engine owns its DOM; mount it after hydration to isolate imperative changes.
+function MapPlaceholder(){return <div role="status" className="h-[480px] w-full rounded-lg sm:h-[600px]">Cargando mapa…</div>;}
+// Both SSR and the first client pass render the same plain placeholder. The effect mounts WebGL on fresh DOM.
 const MapCanvas=dynamic(()=>import('./map-canvas').then(module=>module.MapCanvas),{
- ssr:false,loading:()=> <div role="status" className="h-[480px] w-full rounded-lg sm:h-[600px]">Cargando mapa…</div>,
+ ssr:false,loading:MapPlaceholder,
 });
 export function MapWorkspace({paddocks,editable,initialSelected=null}:{paddocks:MapPaddock[];editable:boolean;initialSelected?:string|null}){
+ const [mounted,setMounted]=useState(false);
+ useEffect(()=>{setMounted(true);},[]);
  const [selected,setSelected]=useState<string|null>(initialSelected),[points,setPoints]=useState<Point[]>([]),[drawing,setDrawing]=useState(false),[editing,setEditing]=useState(false),[layer,setLayer]=useState<BaseLayer>('satelite');
  const [state,action,pending]=useAccion(guardarMapa);const p=paddocks.find(p=>p.id===selected)??null;
  useEffect(()=>{if(state.ok){setDrawing(false);setEditing(false);setPoints([]);}},[state]);
@@ -21,7 +24,7 @@ export function MapWorkspace({paddocks,editable,initialSelected=null}:{paddocks:
  const exportGeo=()=>{const blob=new Blob([JSON.stringify({type:'FeatureCollection',features:paddocks.filter(p=>p.geometry).map(p=>({type:'Feature',geometry:p.geometry,properties:{nombre:p.nombre,hectareas:p.hectareas,tipo:p.tipo}}))},null,2)],{type:'application/geo+json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='potreros-ganpro.geojson';a.click();URL.revokeObjectURL(url);};
  return <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
  <div className="min-w-0 space-y-3"><div className="flex flex-wrap gap-2">{(['calles','satelite','relieve']as const).map(l=><Button key={l} type="button" variant={layer===l?'default':'outline'} onClick={()=>setLayer(l)} aria-pressed={layer===l}>{l==='satelite'?'Satélite':l==='calles'?'Calles':'Relieve'}</Button>)}<Button type="button" variant="outline" onClick={exportGeo}>Exportar GeoJSON</Button></div>
- <div className="relative"><MapCanvas paddocks={paddocks} layer={layer} points={points} drawing={drawing} select={id=>{if(!drawing)setSelected(id);}} add={point=>setPoints(old=>old.length<500?[...old,point]:old)} move={(i,point)=>setPoints(old=>old.map((v,k)=>k===i?point:v))}/>{p&&!drawing&&<div className="absolute right-2 top-2 z-10 max-h-[360px] w-60 overflow-auto sm:w-72"><PaddockInfo p={p} close={()=>setSelected(null)}/></div>}</div>
+ <div className="relative">{mounted?<MapCanvas paddocks={paddocks} layer={layer} points={points} drawing={drawing} select={id=>{if(!drawing)setSelected(id);}} add={point=>setPoints(old=>old.length<500?[...old,point]:old)} move={(i,point)=>setPoints(old=>old.map((v,k)=>k===i?point:v))}/>:<MapPlaceholder/>}{p&&!drawing&&<div className="absolute right-2 top-2 z-10 max-h-[360px] w-60 overflow-auto sm:w-72"><PaddockInfo p={p} close={()=>setSelected(null)}/></div>}</div>
  <p className="text-xs text-muted-foreground">Tocá un potrero para ver su ficha. La medición es aproximada y no reemplaza una mensura. Las capas requieren Internet.</p>
  {editable&&<><div className="flex flex-wrap gap-2"><Button type="button" onClick={()=>start(false)}>Dibujar potrero</Button>{p&&<Button type="button" variant="outline" onClick={()=>start(true)}>Editar límite</Button>}{drawing&&<><Button type="button" variant="outline" onClick={()=>setPoints(old=>old.slice(0,-1))}>Deshacer punto</Button><Button type="button" variant="outline" onClick={()=>{setDrawing(false);setPoints([]);}}>Cancelar dibujo</Button></>}</div>
  {drawing&&<form action={action} className="space-y-4 rounded-lg border bg-card p-4" key={editing?p?.id:'new'}>

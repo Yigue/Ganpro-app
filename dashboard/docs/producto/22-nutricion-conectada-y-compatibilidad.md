@@ -53,3 +53,15 @@ El servidor solicita/valida los mismos comandos; no se habilitó sync legado.
 El respaldo privado incluye esquema/datos de aplicación y referencias de Auth;
 no contiene contraseñas/sesiones ni los binarios de Storage. Sigue pendiente
 aceptar los datos históricos, saldos y jornada física con Lenovo Tab P12/lector.
+
+## Recarga del mapa
+
+El ensayo de navegador detectó una recuperación intermitente de hidratación al
+recargar el mapa. Ahora el servidor y la primera pasada del cliente muestran el
+mismo marcador de carga; WebGL se monta después sobre un nodo nuevo. La señal de
+vista preparada espera al encuadre inicial y a la capa de potreros cargada.
+
+El ensayo enfocado en Node 22 aprobó dibujo, guardado, seis recargas, selección de
+ficha, cambio de capas, exportación y ausencia de errores de página. La geometría,
+los IDs y los cálculos de superficie no cambiaron. La validación completa en CI
+se registra al finalizar.
