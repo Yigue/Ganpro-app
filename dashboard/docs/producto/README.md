@@ -1,7 +1,7 @@
 # Ganpro: plan funcional y de negocio
 
 Estado actual: contrato 97 instalado; aceptación con datos respaldados y equipo físico pendiente.
-Ver [publicación y adopción](18-publicacion-y-adopcion.md), [dependencias](20-dependencias-y-compilacion.md) y [tablet/lector HID](21-tablet-y-lector-hid.md) y [nutrición conectada](22-nutricion-conectada-y-compatibilidad.md) para la evidencia vigente.
+Ver [verificación vigente](23-verificacion-web-y-piloto-tablet.md), [publicación y adopción](18-publicacion-y-adopcion.md), [dependencias](20-dependencias-y-compilacion.md) y [tablet/lector HID](21-tablet-y-lector-hid.md) y [nutrición conectada](22-nutricion-conectada-y-compatibilidad.md) para la evidencia vigente.
 Las secciones de diagnóstico y necesidades siguientes conservan la referencia original del plan.
 Alcance confirmado por el propietario: **cría, recría y venta de hacienda propia**; **gestión interna de caja, deudas, costos y rentabilidad**.
 Referencia analizada: Ganpro-app, commit `822839b`, rama `fix/caravanas-historicas`, PR #4 abierto al revisar. La base de ese PR sigue en `70fc547`.

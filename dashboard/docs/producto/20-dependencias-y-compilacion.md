@@ -1,5 +1,7 @@
 # Dependencias y compilación reproducible
 
+> Registro de la entrega `7c59b33`. La revisión posterior de plist y sus comprobaciones está en [tablet y captura](21-tablet-y-lector-hid.md) y la evidencia vigente en [23](23-verificacion-web-y-piloto-tablet.md).
+
 Incremento de seguridad sobre el cierre funcional: código
 `7c59b33c16eaf5299d92f3fbf44b5921c8388aef`. Se conserva el contrato Supabase 96,
 el esquema móvil v3 y los datos anteriores. No hay una migración de datos por actualizar librerías.

@@ -1,5 +1,7 @@
 # Publicación y adopción del contrato 96
 
+> Registro de la entrega anterior. La publicación vigente del contrato 97 y el piloto tablet se documentan en [23](23-verificacion-web-y-piloto-tablet.md).
+
 Publicado el 20/12/2026 en [Ganpro](https://ganpro-app.vercel.app).
 El [PR #4](https://github.com/Yigue/Ganpro-app/pull/4) conserva base `v1` y sigue abierto.
 No se fusionó ni se trabajó sobre Campo-app.

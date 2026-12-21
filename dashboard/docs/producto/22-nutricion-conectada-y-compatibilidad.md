@@ -63,5 +63,4 @@ vista preparada espera al encuadre inicial y a la capa de potreros cargada.
 
 El ensayo enfocado en Node 22 aprobó dibujo, guardado, seis recargas, selección de
 ficha, cambio de capas, exportación y ausencia de errores de página. La geometría,
-los IDs y los cálculos de superficie no cambiaron. La validación completa en CI
-se registra al finalizar.
+los IDs y los cálculos de superficie no cambiaron. La validación completa aprobó en [CI Dashboard](https://github.com/Yigue/Ganpro-app/actions/runs/50902796915); ver [publicación vigente](23-verificacion-web-y-piloto-tablet.md).
