@@ -1,7 +1,7 @@
 import {businessToday} from '../../lib/calc/business-date';
 import {test,expect} from '@playwright/test';
 test('admin navigates real home, cash and map, draws and persists a polygon',async({page})=>{
- test.setTimeout(60000);
+ test.setTimeout(90000);
  await page.route('**/api/potreros/*/clima',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({fetchedAt:Date.now(),reference:[-58.4,-32.4],recent:{days:7,from:'2026-11-01',to:'2026-11-07',rain:5,et0:25,balance:-20,min:8,max:25,wind:10},forecast:{days:7,from:'2026-11-08',to:'2026-11-14',rain:20,et0:25,balance:-5,min:7,max:28,wind:15},recommendations:['Revisar disponibilidad de forraje antes de aumentar la carga.']})}));
  const errors:string[]=[];page.on('pageerror',e=>errors.push(new URL(page.url()).pathname+': '+e.message));
  await page.goto('/login');await page.getByLabel('Email',{exact:true}).fill('admin@test.invalid');await page.getByLabel('Contraseña',{exact:true}).fill('local-test-only');await page.getByRole('button',{name:'Ingresar',exact:true}).click();
@@ -16,7 +16,7 @@ test('admin navigates real home, cash and map, draws and persists a polygon',asy
  await expect(page.getByText('Clima y revisión del potrero',{exact:true})).toBeVisible();
  await page.reload();await expect(map.locator('canvas')).toBeVisible();await expect(map).toHaveAttribute('data-map-ready','true',{timeout:15000});await page.waitForTimeout(1000);await page.mouse.click(saved.x+saved.width/2,saved.y+saved.height/2);await expect(page.getByRole('button',{name:'Cerrar ficha',exact:true})).toBeVisible();
  for(const name of ['Calles','Relieve','Satélite']){await page.getByRole('button',{name,exact:true}).click();await page.getByRole('button',{name:'Cerrar ficha',exact:true}).click();await page.waitForTimeout(700);await expect(map).toHaveAttribute('data-map-ready','true',{timeout:15000});await page.mouse.click(saved.x+saved.width/2,saved.y+saved.height/2);await expect(page.getByRole('button',{name:'Cerrar ficha',exact:true})).toBeVisible();}
- for(let i=0;i<3;i++){await page.reload();await expect(map.locator('canvas')).toBeVisible();await expect(map).toHaveAttribute('data-map-ready','true',{timeout:15000});await page.waitForTimeout(1000);await page.mouse.click(saved.x+saved.width/2,saved.y+saved.height/2);await expect(page.getByRole('button',{name:'Cerrar ficha',exact:true})).toBeVisible();}
+ for(let i=0;i<10;i++){await page.reload();await expect(map.locator('canvas')).toBeVisible();await expect(map).toHaveAttribute('data-map-ready','true',{timeout:15000});await page.waitForTimeout(1000);await page.mouse.click(saved.x+saved.width/2,saved.y+saved.height/2);await expect(page.getByRole('button',{name:'Cerrar ficha',exact:true})).toBeVisible();}
  const csv=await page.request.get(`/api/export/finanzas?mes=${businessToday().slice(0,7)}`);expect(csv.status()).toBe(200);expect(await csv.text()).toContain('Caja navegador');expect(errors).toEqual([]);
 });
 test('advisor sees data but cannot see editing controls',async({page})=>{
