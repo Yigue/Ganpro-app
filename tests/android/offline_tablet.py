@@ -1,6 +1,7 @@
 """Run against the release APK on a fresh API33 tablet emulator, using its real SQLite adapter."""
 import sys
-from device import adb, evidence, launch, report, restart, scan, tap, type_text, wait, reveal, hide_keyboard
+from activity import launch, restart, home_and_resume
+from device import adb, evidence, report, scan, tap, type_text, wait, reveal, hide_keyboard
 
 cases = []
 try:
@@ -18,8 +19,7 @@ try:
     tap('Ajustes')
     tap('https://api.ganpro.com')
     type_text('https://invalid.example.test')
-    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
-    launch()
+    home_and_resume()
     wait('https://invalid.example.test')
     type_text('/keyboard-draft')
     wait('https://invalid.example.test/keyboard-draft')

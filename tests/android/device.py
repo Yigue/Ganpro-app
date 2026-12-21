@@ -78,15 +78,6 @@ def scan(rfid):
     adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
 
 
-def launch():
-    adb('shell', 'am', 'start', '-n', PACKAGE + '/.MainActivity')
-
-
-def restart():
-    adb('shell', 'am', 'force-stop', PACKAGE)
-    launch()
-
-
 def evidence(name):
     (ARTIFACTS / (name + '.png')).write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
     (ARTIFACTS / (name + '.xml')).write_text(ET.tostring(snapshot(), encoding='unicode'))

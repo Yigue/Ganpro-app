@@ -5,7 +5,8 @@ import sqlite3
 import subprocess
 import tempfile
 from pathlib import Path
-from device import PACKAGE, ARTIFACTS, adb, launch, tap, wait, evidence
+from activity import launch
+from device import PACKAGE, ARTIFACTS, adb, tap, wait, evidence
 from upgrade_fixtures import build_fixture
 
 
