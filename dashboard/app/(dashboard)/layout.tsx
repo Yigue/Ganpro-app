@@ -1,5 +1,4 @@
 import {CommandNotifications} from '@/components/ui/command-notifications';
-import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { Sidebar } from '@/components/layout/sidebar';
 import { getSessionPerfil } from '@/lib/db/auth';
@@ -21,11 +20,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
         usuario={perfil.nombre ?? perfil.email ?? 'Usuario'}
         rol={perfil.rol}
       />
-      <main className="min-w-0 flex-1">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 lg:px-8 lg:py-8">
-          {/* Async page data streams inside its own boundary; the layout keeps its hydration cursor. */}
-          <Suspense fallback={<p role="status">Cargando sección…</p>}>{children}</Suspense>
-        </div>
+      <main className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col gap-6 px-4 py-6 lg:px-8 lg:py-8">
+        {children}
       </main>
     </div>
   );
