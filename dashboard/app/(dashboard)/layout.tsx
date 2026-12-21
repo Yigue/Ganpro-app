@@ -20,8 +20,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
         usuario={perfil.nombre ?? perfil.email ?? 'Usuario'}
         rol={perfil.rol}
       />
-      <main className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col gap-6 px-4 py-6 lg:px-8 lg:py-8">
-        {children}
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 lg:px-8 lg:py-8">{children}</div>
       </main>
     </div>
   );
