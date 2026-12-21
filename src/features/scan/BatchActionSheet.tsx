@@ -125,6 +125,7 @@ export function BatchActionSheet({ visible, onClose }: Props) {
       ref={bottomSheetRef}
       index={0}
       snapPoints={snapPoints}
+      enableDynamicSizing={false}
       backgroundStyle={styles.sheet}
       handleIndicatorStyle={styles.indicator}
       onDismiss={onClose}

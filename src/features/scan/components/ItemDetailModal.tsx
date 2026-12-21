@@ -295,6 +295,7 @@ export function ItemDetailModal({ item, bottomSheetRef, onClose, onProcessed }: 
       ref={bottomSheetRef}
       index={0}
       snapPoints={snapPoints}
+      enableDynamicSizing={false}
       backgroundStyle={styles.sheet}
       handleIndicatorStyle={styles.handle}
       onDismiss={onClose}

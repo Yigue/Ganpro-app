@@ -9,6 +9,12 @@ const cli = path.dirname(expoRequire.resolve('@expo/cli/package.json'));
 const {extractNpmTarballAsync} = require(path.join(cli, 'build/src/utils/npm.js'));
 
 async function check() {
+  // Expo and xcode still load plist through CommonJS; Node 22 must support the patched ESM release.
+  const plist = require('plist');
+  const simplePlist = require('simple-plist');
+  const settings = {CFBundleName:'GanproPrueba', Enabled:true, Count:2, Modes:['scan','batch']};
+  assert.deepEqual(plist.parse(plist.build(settings)), settings);
+  assert.deepEqual(simplePlist.parse(simplePlist.stringify(settings)), settings);
   const cache = path.resolve('node_modules/.cache');
   fs.mkdirSync(cache, {recursive:true});
   const root = fs.mkdtempSync(path.join(cache, 'template-check-'));
