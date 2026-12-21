@@ -22,24 +22,35 @@ def snapshot():
     return ET.fromstring(adb('shell', 'cat', '/sdcard/ganpro-ui.xml'))
 
 
-def matching(root, label, contains=False):
+def matching(root, label, contains=False, control=False):
+    parents = {child: parent for parent in root.iter() for child in parent}
+    candidates = []
     for node in root.iter('node'):
         bounds = list(map(int, re.findall(r'\d+', node.get('bounds', ''))))
         if len(bounds) != 4 or bounds[2] <= bounds[0] or bounds[3] <= bounds[1]:
             continue
         values = [node.get('text', '').casefold(), node.get('content-desc', '').casefold()]
         expected = label.casefold()
-        if any(expected in value if contains else expected == value for value in values):
-            return node
-    return None
+        if not any(expected in value if contains else expected == value for value in values):
+            continue
+        target = node
+        while target.get('clickable') != 'true' and target in parents:
+            target = parents[target]
+        if control and target.get('clickable') != 'true':
+            continue
+        candidates.append(node)
+    # A sheet heading can equal its submit label after case folding. Prefer the actual control.
+    return max(candidates, key=lambda node: (
+        node.get('clickable') == 'true', label in [node.get('text'), node.get('content-desc')]
+    ), default=None)
 
 
-def wait(label, contains=False, seconds=40):
+def wait(label, contains=False, seconds=40, control=False):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         try:
             root = snapshot()
-            node = matching(root, label, contains)
+            node = matching(root, label, contains, control)
             if node is not None:
                 return root, node
         except (subprocess.SubprocessError, ET.ParseError):
@@ -52,7 +63,7 @@ def tap(label, contains=False):
     # Android can keep the tab bar behind the IME; dismiss it like the system Back gesture.
     if label in ['Escanear', 'Inventario', 'Ajustes', 'Potreros', 'Sanidad', 'Dashboard', 'Finanzas']:
         hide_keyboard()
-    root, node = wait(label, contains)
+    root, node = wait(label, contains, control=True)
     if node.get('enabled') == 'false':
         raise AssertionError(f'Android control is disabled: {label}')
     parents = {child: parent for parent in root.iter() for child in parent}
@@ -101,7 +112,7 @@ def report(cases):
 def reveal(label, contains=False):
     for _ in range(5):
         root = snapshot()
-        node = matching(root, label, contains)
+        node = matching(root, label, contains, control=True)
         if node is not None:
             return
         bounds = list(map(int, re.findall(r'\d+', root.find('node').get('bounds'))))
