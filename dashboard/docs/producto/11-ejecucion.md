@@ -76,3 +76,20 @@ En ese incremento anterior persistían decisiones y trabajos de S0/S1: saldos in
 procedencia de pesos históricos y contrato autenticado de comandos para cada dispositivo.
 Un comprobante sanitario manual sin vínculo explícito no puede deduplicarse contra una aplicación por importe o fecha.
 El costo histórico por lote/cabeza y la paridad financiera móvil tampoco se dan por resueltos en este incremento.
+
+
+## Continuación: contrato 97, mapa y captura en tablet
+
+La entrega nutricional conserva la revisión elegida y rechaza la fórmula que
+cambió antes de confirmar; el reenvío de una entrega confirmada conserva su
+recibo. La actualización local v4 archiva íntegramente ambas variantes v3 de
+raciones y mantiene las capturas pendientes para revisión. El lector sólo toma
+foco en Escanear, confirma foco nativo y conserva ceros y sesión al reiniciar.
+Los formularios de manga usan puntos de apertura explícitos para conservar sus
+controles dentro de la pantalla. El mapa monta WebGL después de hidratar y el
+recorrido conserva seis recargas sin errores de página.
+
+[Verificación vigente](23-verificacion-web-y-piloto-tablet.md) reúne publicación,
+pruebas y condiciones de aceptación. El responsable debe aprobar saldos,
+históricos y jornada Lenovo/lector; esas condiciones no se reemplazan por datos
+de ensayo ni por la aprobación de una compilación.

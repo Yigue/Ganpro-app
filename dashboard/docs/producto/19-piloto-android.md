@@ -1,5 +1,7 @@
 # Piloto Android sin reemplazar la app de campo
 
+> Registro del primer instalador. El APK universal, la actualización SQLite v4 y el recorrido tablet vigentes se documentan en [23](23-verificacion-web-y-piloto-tablet.md).
+
 El workflow [Android pilot APK](https://github.com/Yigue/Ganpro-app/actions/workflows/android-preview.yml)
 compila la app nativa con Gradle en GitHub, sin credenciales de Expo/EAS ni claves de producción.
 Genera JavaScript embebido; no necesita Metro ni Expo Go para abrirse.

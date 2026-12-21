@@ -42,7 +42,9 @@ para completar indicadores. Un origen desconocido no se convierte en nacimiento/
 Una apertura de stock confirmada no genera caja ni una obligación financiera.
 Los saldos iniciales, pagos anteriores y la fecha de adopción requieren respaldo del responsable.
 
-## Verificación local
+## Verificación de la entrega 95–96
+
+La evidencia vigente del contrato 97 y el piloto tablet está en [23](23-verificacion-web-y-piloto-tablet.md).
 
 - 103 casos unitarios web, 101 PostgreSQL/RPC/RLS y 31 Jest móvil aprobados.
 - 25 recorridos de navegador aprobados en conjunto, con build de producción y PostgreSQL real

@@ -48,7 +48,7 @@ arnés puede repetir la prueba sobre un artifact existente, indicando run y SHA
 completos; el informe distingue siempre código del APK y código del arnés.
 El recorrido usa el adaptador SQLite real, entrada HID por texto + Enter y
 force-stop/reinicio; conserva evidencias con datos exclusivamente sintéticos.
-La ejecución se registrará al finalizar. No declara sincronización productiva
+El recorrido aprobó nueve escenarios; ver [evidencia vigente](23-verificacion-web-y-piloto-tablet.md). No declara sincronización productiva
 ni aceptación física de la Lenovo.
 
 ## Preparación de la prueba física
@@ -90,8 +90,8 @@ de adoptar este APK para entregas reales.
 
 Tipos/lint y 61 Jest aprobados. Los dos layouts v3 se ensayaron con SQLite real,
 conservación completa del archivo y rollback ante falla tardía. El workflow añade
-ambas actualizaciones al recorrido de Android nativo; su resultado se registrará
-al terminar. El lector físico y los respaldos de negocio siguen pendientes.
+ambas actualizaciones al recorrido de Android nativo, que aprobó los nueve escenarios;
+ver [evidencia vigente](23-verificacion-web-y-piloto-tablet.md). El lector físico y los respaldos de negocio siguen pendientes.
 
 
 La activación HID vuelve a enfocar al pasar de pantalla o iniciar la sesión;

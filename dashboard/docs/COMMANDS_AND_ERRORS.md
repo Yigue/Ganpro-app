@@ -163,3 +163,21 @@ Una entrega `nutrition.deliver` expresa kg totales tal cual y lleva lote, potrer
 fórmula, `formula_version` y fecha efectiva. No reintentar con una clave nueva por
 perder la respuesta: conservar la original para recuperar su recibo. Una fórmula
 cambiada requiere revisión, no reemplazar automáticamente su versión en el envío.
+
+Contrato 97: el bloqueo de la fórmula y su revisión se valida dentro del comando
+antes de consumir. La búsqueda de un recibo ya confirmado antecede a esa guarda:
+una edición posterior no vuelve a ejecutar la entrega ni invalida el recibo.
+La versión enviada corresponde a la fórmula que el operador eligió, no a una
+consulta nueva al pulsar Guardar. Los clientes anteriores conservan compatibilidad;
+no usar esa compatibilidad para quitar la revisión de los formularios nuevos.
+
+SQLite local v4 archiva completas las dos variantes v3 de `raciones`, con IDs,
+columnas y estados pendientes. No borrar/reiniciar para corregir el esquema ni
+convertir un plan histórico en una entrega. Ensayar ambas variantes en el adaptador
+Android real y conservar la recuperación antes de pedir un pull completo.
+
+Las hojas de manga con puntos de apertura porcentuales fijos desactivan el tamaño
+dinámico para no insertar un punto mínimo fuera de pantalla. El recorrido nativo
+comprueba los controles de selección/alta, su persistencia y la pesada posterior.
+Un mock del componente no acredita posición ni acceso con el teclado nativo.
+Ver [verificación vigente](producto/23-verificacion-web-y-piloto-tablet.md).
