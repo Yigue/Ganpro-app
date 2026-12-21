@@ -24,6 +24,9 @@ def snapshot():
 
 def matching(root, label, contains=False):
     for node in root.iter('node'):
+        bounds = list(map(int, re.findall(r'\d+', node.get('bounds', ''))))
+        if len(bounds) != 4 or bounds[2] <= bounds[0] or bounds[3] <= bounds[1]:
+            continue
         values = [node.get('text', '').casefold(), node.get('content-desc', '').casefold()]
         expected = label.casefold()
         if any(expected in value if contains else expected == value for value in values):
@@ -50,6 +53,8 @@ def tap(label, contains=False):
     if label in ['Escanear', 'Inventario', 'Ajustes', 'Potreros', 'Sanidad', 'Dashboard', 'Finanzas']:
         hide_keyboard()
     root, node = wait(label, contains)
+    if node.get('enabled') == 'false':
+        raise AssertionError(f'Android control is disabled: {label}')
     parents = {child: parent for parent in root.iter() for child in parent}
     target = node
     while target.get('clickable') != 'true' and target in parents:
@@ -62,6 +67,8 @@ def tap(label, contains=False):
     left, top, right, bottom = numbers
     coordinates = [(left + right) // 2, (top + bottom) // 2]
     trace = ARTIFACTS / 'actions.jsonl'
+    (ARTIFACTS / ('action-' + str(len(trace.read_text().splitlines()) if trace.exists() else 0) + '.xml')).write_text(
+        ET.tostring(root, encoding='unicode'))
     with trace.open('a') as output:
         output.write(json.dumps({'label': label, 'coordinates': coordinates}) + '\n')
     adb('shell', 'input', 'tap', *map(str, coordinates))
