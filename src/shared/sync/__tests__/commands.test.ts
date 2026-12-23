@@ -47,3 +47,20 @@ it('retains one nutrition delivery key and its total kg across a lost confirmati
  expect(JSON.parse(String(request.mock.calls[1][1]?.body)).key).toBe(key);
  request.mockRestore();
 });
+
+it('keeps one stable capture across storage failure, concurrent retry, confirmation and reordered fields', async () => {
+ const key = '30000000-0000-4000-8000-000000000099';
+ const data = {animal_id: 'a', dosis: 2.5, fecha: 1800000000000};
+ jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('disk unavailable'));
+ await expect(useCommandQueue.getState().enqueue('health.apply', data, key)).rejects.toThrow('disk unavailable');
+ expect(useCommandQueue.getState().commands).toHaveLength(0);
+ await Promise.all([useCommandQueue.getState().enqueue('health.apply', data, key),
+  useCommandQueue.getState().enqueue('health.apply', {fecha: data.fecha, dosis: 2.5, animal_id: 'a'}, key)]);
+ expect(useCommandQueue.getState().commands).toHaveLength(1);
+ useCommandQueue.getState().resolve(key, 'confirmed', null, {id: 'receipt'});
+ await useCommandQueue.getState().enqueue('health.apply', data, key);
+ expect(useCommandQueue.getState().commands).toHaveLength(1);
+ expect(useCommandQueue.getState().commands[0].status).toBe('confirmed');
+ await expect(useCommandQueue.getState().enqueue('health.apply', {...data, dosis: 3}, key)).rejects.toThrow('otros datos');
+ expect(useCommandQueue.getState().commands[0].data).toEqual(data);
+});
