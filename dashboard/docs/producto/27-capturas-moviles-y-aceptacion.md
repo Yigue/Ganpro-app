@@ -35,10 +35,21 @@ con contrato 97 y base local aislada: incluyen observación v3 sin cambios al st
 comando sanitario con retiro/costo/inventario y dosis opcional desconocida. El ejemplo de
 2,5 ml conserva ARS 25 de costo y deja 7,5 ml / ARS 75; no crea asiento de caja.
 
-El arnés del APK incorpora tacto vacío, formulario sanitario y formularios financieros con
-teclado/precio manual persistido, además de las lecturas, pesaje e instalación/actualización
-SQLite anteriores. Compilación y ejecución nativa se registran al terminar CI; no se acredita
-el equipo físico, una conexión productiva ni la aceptación del establecimiento por este texto.
+## Compilación y prueba nativa
+
+APK `e3c748700c63e4b58cc6a017e3ecbde37a62c07b`, **51437422 bytes**, SHA256 `353074ca805512d07ac64c93aa82c8ce16be8b75eb8e84825e126bdad201fc23`.
+[Compilación aprobada](https://github.com/Yigue/Ganpro-app/actions/runs/51232391848/job/158248704979).
+[13 escenarios aprobados](https://github.com/Yigue/Ganpro-app/actions/runs/51464016295), arnés
+`cfc29b8cbe27b3fa41d4188f603ba437bed5a35b`, sobre el mismo APK y SQLite Android real. Incluye tacto vacío, sanidad,
+importe/tercero completos, precio manual persistido, HID en ráfaga + Enter, reinicios y
+ambas actualizaciones históricas. Artifact APK `17620933062`; evidencia
+`17718777605`, disponibles hasta el 06/01/2027.
+
+Los campos manuales se ensayan con ritmo humano y validación del texto completo; las
+caravanas se siguen enviando en ráfaga. La inspección del ensayo anterior detectó el límite
+de `adb input text` con espacios y avisos ANR de Pixel Launcher. El arnés conserva evidencia
+y sólo cierra el aviso exacto de ese lanzador; dos regresiones prueban que no descarta errores
+de Ganpro u otras apps. No se omiten controles de historial, valores ni migración para aprobar.
 
 ## Qué requiere evidencia externa
 

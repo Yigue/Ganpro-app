@@ -1,4 +1,4 @@
-# Verificación de publicación y piloto tablet — 21/12/2026
+# Verificación de publicación y piloto tablet — 23/12/2026
 
 La primera versión necesita aceptación de campo y de saldos respaldados antes de
 usarse como registro único. Esta página reúne la evidencia reciente; los registros
@@ -33,32 +33,32 @@ revisar compatibilidad antes de hacerlo y conservar las capturas de los teléfon
 
 ## Piloto Android
 
-- Código del APK: `09083cbea6b436e94f783e408dfbcaa4e2a00e51`.
-- [Compilación Gradle aprobada](https://github.com/Yigue/Ganpro-app/actions/runs/50904854579/job/157134495033),
-  ARM64 + x86_64, bundle JavaScript embebido, paquete `com.ganpro.app.preview`.
-  Artifact `17484316796`, disponible hasta el 04/01/2027.
-- APK: **51.418.626 bytes**, SHA256
-  `2affc4d8072bbe98e203f7910a5a9d72841cdebb4c323f510a1cd762603a7c64`.
-- [Recorrido tablet aprobado](https://github.com/Yigue/Ganpro-app/actions/runs/50910038732):
-  **9 escenarios** en Android 13, SQLite nativo, datos sintéticos, sin servidor.
-  Arnés `157db2e446afa819f98d1d5352941e0987f7d388`, mismo APK verificado por checksum;
-  evidencia `17485543251`. La compilación y el recorrido son ejecuciones separadas.
-- Confirma arranque offline; foco en Ajustes al volver de Inicio; RFID con ceros y
-  duplicados; recuperación de cola; alta masiva sin lote; inventario al reiniciar;
-  pesada individual **250,5 kg** e historial conservados tras reiniciar; y ambas
-  actualizaciones v3→v4 con preservación exacta de animales, eventos, IDs y archivo
-  íntegro de raciones. La caché sólo reconstruye fórmulas confirmadas.
-- [CI móvil del código del APK](https://github.com/Yigue/Ganpro-app/actions/runs/50904866783)
-  y [CI móvil del arnés](https://github.com/Yigue/Ganpro-app/actions/runs/50910045073)
-  aprobados: 61 Jest, tipos, lint, SDK, assets/plantillas y bundles Android/iOS.
-  La auditoría de producción queda sin altas/críticas y con ocho moderadas transitivas.
+- Código del APK: `e3c748700c63e4b58cc6a017e3ecbde37a62c07b`. Arnés: `cfc29b8cbe27b3fa41d4188f603ba437bed5a35b`.
+- [Compilación Gradle aprobada](https://github.com/Yigue/Ganpro-app/actions/runs/51232391848/job/158248704979),
+  ARM64 + x86_64, bundle embebido, paquete `com.ganpro.app.preview`.
+  Artifact `17620933062`, disponible hasta el 06/01/2027.
+- APK: **51.437.422 bytes**, SHA256
+  `353074ca805512d07ac64c93aa82c8ce16be8b75eb8e84825e126bdad201fc23`.
+- [13 escenarios nativos aprobados](https://github.com/Yigue/Ganpro-app/actions/runs/51464016295):
+  arranque offline, foco tras Inicio, HID en ráfaga con ceros iniciales/duplicados,
+  cola recuperada, alta masiva sin lote, inventario y pesada de 250,5 kg tras reinicio;
+  tacto vacío conservando categoría/stock/peso, formulario sanitario, precio manual
+  persistido y comprobante con importe/tercero completos y bloqueo sin autorización.
+  Ambas variantes v3→v4 conservan animales, eventos, IDs y archivo íntegro de raciones.
+- Evidencia Android `17718777605`. Los campos manuales se escriben
+  con ritmo de teclado humano y se comparan completos, incluidos espacios; RFID
+  mantiene el envío en ráfaga + Enter. El arnés registra y cierra únicamente el ANR
+  de Pixel Launcher del emulador; un bloqueo de Ganpro sigue haciendo fallar la prueba.
+- [CI móvil aprobado](https://github.com/Yigue/Ganpro-app/actions/runs/51464022293):
+  **94 Jest**, 25 suites, tipos, lint, SDK, assets/plantillas y bundles Android/iOS.
+  Auditoría de producción sin altas/críticas; ocho moderadas transitivas documentadas.
+- [Regresión web actual del PR](https://github.com/Yigue/Ganpro-app/actions/runs/51464022279):
+  105 unitarias, **107 PostgreSQL/RPC/RLS** y 26 recorridos de navegador. El código
+  publicado en Vercel continúa siendo el indicado arriba; esta revisión no cambia SQL.
 
-El ensayo detectó el alta masiva fuera de pantalla, corregida antes de compilar
-este APK. También se corrigió el arnés: confundía el título «Registrar Evento» con
-el botón «REGISTRAR EVENTO» al ignorar mayúsculas. Ahora elige el control real,
-valida el peso escrito, exige un área visible y comprueba que el formulario cierre.
-La captura posterior y el SQLite recuperado confirman el guardado; no se omite el
-control de historial para obtener un resultado aprobado.
+Los cambios de captura, transacciones y errores están en [27](27-capturas-moviles-y-aceptacion.md).
+Las reglas para colaboradores están en `docs/NATIVE_COMMANDS_AND_ERRORS.md` de la raíz.
+La verificación en emulador no certifica teclado/lector físicos ni sincronización productiva.
 
 ## Aceptación que requiere el equipo real
 
