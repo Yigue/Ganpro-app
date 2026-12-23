@@ -87,8 +87,9 @@ def tap(label, contains=False):
 
 
 def type_text(text):
-    # subprocess argv, not shell interpolation. Scenarios use only ASCII test values.
-    adb('shell', 'input', 'text', text)
+    # adb shell rejoins argv: input text needs %s for spaces to remain one argument.
+    # Scenarios use only hard-coded ASCII values, never production input or credentials.
+    adb('shell', 'input', 'text', text.replace(' ', '%s'))
 
 
 def scan(rfid):

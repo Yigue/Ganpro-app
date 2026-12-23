@@ -23,6 +23,7 @@ def finance_cases():
     type_text('12.50')
     tap('Cliente / proveedor')
     type_text('Synthetic supplier')
+    wait('Synthetic supplier')
     hide_keyboard()
     reveal('GUARDAR')
     _, submit = wait('GUARDAR', control=True)
