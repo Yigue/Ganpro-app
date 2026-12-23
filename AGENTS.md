@@ -31,3 +31,6 @@ fallos operativos con referencia y `recordNativeFailure` para logs sin payload.
 El lector sólo toma foco en la pantalla activa y fuera de formularios.
 Cambios de SQLite deben ensayar instalación nueva y ambas variantes históricas
 v3 de raciones; conservar archivo completo y estados pendientes para revisión.
+
+Para formularios móviles de comandos aplicar `docs/NATIVE_COMMANDS_AND_ERRORS.md`:
+identidad/fecha estables, bloqueo inmediato de doble confirmación y destinatarios explícitos.

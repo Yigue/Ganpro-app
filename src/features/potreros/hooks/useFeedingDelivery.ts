@@ -1,3 +1,4 @@
+import {useCommandCapture} from '@shared/hooks/useCommandCapture';
 import {useEffect, useState} from 'react';
 import {Alert} from 'react-native';
 import {Q} from '@nozbe/watermelondb';
@@ -19,6 +20,7 @@ export const deliverySchema = z.object({lote_id: z.string().min(1), potrero_id: 
 /** A delivery is total as-fed kg, not a per-animal daily plan. Stock/cost/MS confirm together on the server. */
 export function useFeedingDelivery(visible: boolean, onClose: () => void) {
   const database = useDatabase();
+  const capture = useCommandCapture(visible);
   const [options, setOptions] = useState<Options>({recipes: [], targets: []});
   const [targetId, setTarget] = useState<string | null>(null);
   const [recipeId, setRecipe] = useState<string | null>(null);
@@ -55,15 +57,22 @@ export function useFeedingDelivery(visible: boolean, onClose: () => void) {
       const recipe = options.recipes.find(row => row.id === recipeId);
       const amount = parseDecimal(kg);
       if (!target || !recipe || amount == null || amount <= 0) throw new NativeValidationError('Elegí destino, fórmula y kg totales positivos. Podés usar coma decimal.');
+      if (notes.trim().length > 2000) throw new NativeValidationError('Las notas admiten hasta 2.000 caracteres.');
+      await capture(async ({key: captureKey, fecha}) => {
+        setSaving(true);
+        try {
       const data = deliverySchema.parse({lote_id: target.loteId, potrero_id: target.potreroId, racion_id: recipe.id, formula_version: recipe.version,
-        cantidad_kg: amount, fecha: Date.now(), notas: notes.trim()});
-      setSaving(true);
-      const key = await useCommandQueue.getState().enqueue('nutrition.deliver', data);
+        cantidad_kg: amount, fecha, notas: notes.trim()});
+      const key = await useCommandQueue.getState().enqueue('nutrition.deliver', data, captureKey);
       Alert.alert('Entrega capturada', `Pendiente de confirmación del servidor. El descuento de insumos, materia seca y costo se confirman juntos. Referencia: ${key}`);
       onClose();
+        } catch (failure) {
+          setError(nativeUserMessage(failure, 'feeding.capture', 'No se pudo conservar la entrega.'));
+        } finally {setSaving(false);}
+      });
     } catch (failure) {
       setError(nativeUserMessage(failure, 'feeding.capture', 'No se pudo conservar la entrega.'));
-    } finally {setSaving(false);}
+    }
   }
   return {...options, targetId, setTarget, recipeId, setRecipe, kg, setKg, notes, setNotes, error, saving, save};
 }

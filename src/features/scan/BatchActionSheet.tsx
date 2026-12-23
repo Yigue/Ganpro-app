@@ -1,3 +1,4 @@
+import {completeTreatmentCapture} from './model/completeTreatmentCapture';
 import {recordNativeFailure} from '@shared/utils/nativeFailure';
 import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import {BatchTreatment} from '@features/sanidad/BatchTreatment';
@@ -268,8 +269,8 @@ export function BatchActionSheet({ visible, onClose }: Props) {
         )}
 
         {selectedAction === 'PESAJE' && <BatchWeights items={queue} weights={weights} onChange={setWeights}/>}
-        {selectedAction === 'VACUNACION' && <BatchTreatment ids={queue.filter(item=>item.animalId&&item.status!=='processed').map(item=>item.animalId!)} onCaptured={()=>{
-          useScanStore.setState(state=>({queue:state.queue.map(item=>item.animalId?{...item,status:'processed'}:item)}));
+        {selectedAction === 'VACUNACION' && <BatchTreatment ids={queue.filter(item=>item.animalId&&item.status!=='processed').map(item=>item.animalId!)} onCaptured={capturedIds=>{
+          useScanStore.setState(state=>({queue:completeTreatmentCapture(state.queue, capturedIds)}));
           onClose();
         }}/>}
         {/* Optional notes for Pesaje / Cambio de Lote */}

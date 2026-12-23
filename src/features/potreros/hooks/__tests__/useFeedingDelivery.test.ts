@@ -24,7 +24,7 @@ it('captures 1,5 as 1.5 total as-fed kg with lot, actual paddock, recipe and eff
   act(() => result.current.setKg('1,5'));
   await act(async () => {await result.current.save();});
   expect(mockEnqueue).toHaveBeenLastCalledWith('nutrition.deliver', expect.objectContaining({cantidad_kg: 1.5,
-    lote_id: 'lot', potrero_id: 'paddock', racion_id: 'recipe', formula_version: 7, fecha: expect.any(Number)}));
+    lote_id: 'lot', potrero_id: 'paddock', racion_id: 'recipe', formula_version: 7, fecha: expect.any(Number)}), expect.any(String));
   expect(Alert.alert).toHaveBeenCalledWith('Entrega capturada', expect.stringContaining('Pendiente de confirmación'));
   expect(close).toHaveBeenCalledTimes(1);
 });
@@ -38,4 +38,16 @@ it('keeps the form open on invalid input or technical capture failure', async ()
   await act(async () => {await result.current.save();});
   expect(result.current.error).toContain('delivery-reference'); expect(result.current.error).not.toContain('SQL');
   expect(close).not.toHaveBeenCalled();
+});
+
+it('retains a stable key/date after a failed capture and blocks two submissions in the same render', async () => {
+  mockEnqueue.mockReset().mockRejectedValueOnce(new Error('storage failure')).mockResolvedValue('key');
+  const {result, close} = await prepare();
+  act(() => result.current.setKg('2'));
+  await act(async () => {await Promise.all([result.current.save(), result.current.save()]);});
+  expect(mockEnqueue).toHaveBeenCalledTimes(1);
+  expect(close).not.toHaveBeenCalled();
+  await act(() => result.current.save());
+  expect(mockEnqueue.mock.calls[1]).toEqual(mockEnqueue.mock.calls[0]);
+  expect(close).toHaveBeenCalledTimes(1);
 });

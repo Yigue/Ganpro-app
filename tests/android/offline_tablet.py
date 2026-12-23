@@ -118,6 +118,8 @@ try:
     assert submit.get('enabled') == 'false', 'An unauthorized device must not prepare a treatment'
     cases.append('health sheet remains usable with the keyboard and refuses capture without device authorization')
     evidence('health-sheet-offline')
+    from finance_tablet import finance_cases
+    cases.extend(finance_cases())
     from upgrade_tablet import upgrade_cases
     cases.extend(upgrade_cases('pilot-artifact/sqlite-schema.json'))
     report(cases)
