@@ -6,6 +6,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from system_dialog import dismiss_launcher_dialog
 
 PACKAGE = 'com.ganpro.app.preview'
 ARTIFACTS = Path('android-evidence')
@@ -50,6 +51,8 @@ def wait(label, contains=False, seconds=40, control=False):
     while time.monotonic() < deadline:
         try:
             root = snapshot()
+            if dismiss_launcher_dialog(root, adb, ARTIFACTS):
+                continue
             node = matching(root, label, contains, control)
             if node is not None:
                 return root, node
