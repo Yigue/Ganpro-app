@@ -1,6 +1,7 @@
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
-  View,
+
   Text,
   StyleSheet,
   TextInput,
@@ -11,7 +12,7 @@ import { useDatabase } from '@shared/hooks/useDatabase';
 import { useHapticFeedback } from '@shared/hooks/useHapticFeedback';
 import { Button } from '@shared/components/Button';
 import { colors, spacing, typography } from '@theme/index';
-import LoteModel from '@data/models/LoteModel';
+import type LoteModel from '@data/models/LoteModel';
 
 interface Props {
   visible: boolean;
@@ -69,8 +70,7 @@ export function LoteFormModal({ visible, lote, onClose }: Props) {
       triggerSuccess();
       onClose();
     } catch (error) {
-      console.error('[LoteForm] Save error:', error);
-      Alert.alert('Error', 'No se pudo guardar el lote.');
+      Alert.alert('Revisá la operación', nativeUserMessage(error, 'LoteFormModal.save', 'No se pudo guardar el lote.'));
     } finally {
       setSaving(false);
     }

@@ -54,3 +54,8 @@
   * { @apply border-border; }
   body { @apply bg-background text-foreground antialiased; }
 }
+
+/* Allow grid and flex items to shrink while their tables remain scrollable. */
+main section, main .grid > *, main .flex > * { min-width: 0; }
+main input, main select, main textarea { max-width: 100%; }
+dialog { overscroll-behavior: contain; }

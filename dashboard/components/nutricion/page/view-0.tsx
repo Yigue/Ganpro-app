@@ -26,7 +26,7 @@ export function NutricionView0({data}:{data:PageData}){const {potreros,config,su
 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Carga general" value={`${fmtNum(cargaEVha(ev, hectareas), 2)} EV/ha`} hint={`${fmtNum(ev, 0)} EV en ${fmtNum(hectareas)} ha`} />
         <StatCard label="Potreros sobrecargados" value={sobrecargados.length} hint="Más EV que su capacidad" tone={sobrecargados.length ? 'danger' : 'default'} />
-        <StatCard label="MS entregada (30 días)" value={`${fmtNum(totalKgMS / 1000, 1)} t`} hint={fmtARS(totalCosto)} />
+        <StatCard label="MS entregada (30 días)" value={`${fmtNum(totalKgMS == null ? null : totalKgMS / 1000, 1)} t`} hint={fmtARS(totalCosto)} />
         <StatCard label="Insumos bajo mínimo" value={bajos.length} hint={bajos.map((b) => b.nombre).join(', ') || 'Stock OK'} tone={bajos.length ? 'warning' : 'default'} />
       </div>
 <Section title="Potreros" description="Carga actual contra capacidad" flush>

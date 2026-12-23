@@ -1,8 +1,9 @@
-import { Database, Q } from '@nozbe/watermelondb';
-import type { Query } from '@nozbe/watermelondb';
-import MovimientoFinancieroModel from '../models/MovimientoFinancieroModel';
-import PrecioMercadoModel from '../models/PrecioMercadoModel';
-import AgregadoFinancieroModel from '../models/AgregadoFinancieroModel';
+import {NativeValidationError} from '@shared/utils/nativeValidation';
+import { Q } from '@nozbe/watermelondb';
+import type { Query , Database} from '@nozbe/watermelondb';
+import type MovimientoFinancieroModel from '../models/MovimientoFinancieroModel';
+import type PrecioMercadoModel from '../models/PrecioMercadoModel';
+import type AgregadoFinancieroModel from '../models/AgregadoFinancieroModel';
 
 export class FinancieroRepository {
   constructor(private database: Database) {}
@@ -20,6 +21,7 @@ export class FinancieroRepository {
     comprobante?: string;
     dteNumero?: string;
   }): Promise<MovimientoFinancieroModel> {
+    if (!Number.isFinite(params.monto) || params.monto <= 0) throw new NativeValidationError('Ingresá un importe positivo.');
     return this.database.write(async () => {
       return this.database
         .get<MovimientoFinancieroModel>('movimientos_financieros')

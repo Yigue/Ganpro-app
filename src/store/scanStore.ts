@@ -1,4 +1,7 @@
+import {randomUUID} from 'expo-crypto';
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type ScanPhase =
   | 'idle'       // Waiting for scan
@@ -18,6 +21,7 @@ export type QueueItemStatus =
 
 export interface QueueItem {
   rfid: string;
+  captureId?: string;
   scannedAt: number;
   status: QueueItemStatus;
   animalId?: string;
@@ -28,6 +32,8 @@ export interface QueueItem {
 
 interface ScanState {
   currentRfid: string | null;
+  scanError: string | null;
+  setScanError: (message: string | null) => void;
   phase: ScanPhase;
   lastScanTime: number | null;
   isRegistrationModalOpen: boolean;
@@ -70,8 +76,11 @@ interface ScanState {
   hydrateQueueItem: (rfid: string, patch: Partial<Omit<QueueItem, 'rfid' | 'scannedAt'>>) => void;
 }
 
-export const useScanStore = create<ScanState>((set) => ({
+export const useScanRecovery=create<{ready:boolean;failed:boolean}>(()=>({ready:false,failed:false}));
+export const useScanStore = create<ScanState>()(persist((set) => ({
   currentRfid: null,
+  scanError: null,
+  setScanError: scanError => set({scanError}),
   phase: 'idle',
   lastScanTime: null,
   isRegistrationModalOpen: false,
@@ -95,6 +104,7 @@ export const useScanStore = create<ScanState>((set) => ({
   reset: () =>
     set({
       currentRfid: null,
+      scanError: null,
       phase: 'idle',
       isRegistrationModalOpen: false,
       isEventSheetOpen: false,
@@ -103,7 +113,7 @@ export const useScanStore = create<ScanState>((set) => ({
   toggleBatchMode: () =>
     set((state) => ({
       batchMode: !state.batchMode,
-      queue: !state.batchMode ? state.queue : [],
+      queue: state.queue,
       isBatchSheetOpen: false,
     })),
   enqueueScan: (rfid, animalId) =>
@@ -112,7 +122,7 @@ export const useScanStore = create<ScanState>((set) => ({
       return {
         queue: [
           ...state.queue,
-          { rfid, scannedAt: Date.now(), status: 'pending', animalId },
+          { rfid, captureId:randomUUID(), scannedAt: Date.now(), status: 'pending', animalId },
         ],
       };
     }),
@@ -128,8 +138,8 @@ export const useScanStore = create<ScanState>((set) => ({
   openBulkRegistration: () => set({ isBulkRegistrationOpen: true }),
   closeBulkRegistration: () => set({ isBulkRegistrationOpen: false }),
 
-  startSession: () => set({ sessionActive: true, sessionStartedAt: Date.now(), queue: [] }),
-  endSession: () => set({ sessionActive: false, sessionStartedAt: null, queue: [] }),
+  startSession: () => set(state => ({ sessionActive: true, sessionStartedAt: Date.now(), queue:state.queue.filter(item=>item.status!=='processed') })),
+  endSession: () => set({ sessionActive: false, sessionStartedAt: null }),
   setHardwareMode: (mode) => set({ hardwareMode: mode }),
   enqueueLoading: (rfid) =>
     set((state) => {
@@ -137,7 +147,7 @@ export const useScanStore = create<ScanState>((set) => ({
       return {
         queue: [
           ...state.queue,
-          { rfid, scannedAt: Date.now(), status: 'loading' },
+          { rfid, captureId:randomUUID(), scannedAt: Date.now(), status: 'loading' },
         ],
       };
     }),
@@ -147,4 +157,22 @@ export const useScanStore = create<ScanState>((set) => ({
         item.rfid === rfid ? { ...item, ...patch } : item
       ),
     })),
+}), {
+  name: 'ganpro-scan-session',
+  onRehydrateStorage:()=> (state,error)=>{
+    if(error){useScanRecovery.setState({ready:false,failed:true});return;}
+    if(state)useScanStore.setState({queue:state.queue.map(item=>({...item,captureId:item.captureId??randomUUID()}))});
+    useScanRecovery.setState({ready:true,failed:false});
+  },
+  storage: createJSONStorage(() => AsyncStorage),
+  partialize: state => ({
+    queue: state.queue.map(item => ({
+      ...item,
+      status: item.status === 'loading' || item.status === 'processing' ? 'pending' : item.status,
+    })),
+    sessionActive: state.sessionActive,
+    sessionStartedAt: state.sessionStartedAt,
+    batchMode: state.batchMode,
+    hardwareMode: state.hardwareMode,
+  }),
 }));

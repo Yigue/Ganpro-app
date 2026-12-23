@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
@@ -12,7 +12,15 @@
     "db:types": "supabase gen types typescript --linked --schema public > lib/db/database.types.ts",
     "test:db": "vitest run --config vitest.integration.config.ts",
     "test:db:migrate": "node tests/db/migrate.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:upgrade:bundle": "python3 scripts/build-upgrade.py",
+    "db:audit": "node scripts/audit-database.mjs",
+    "test:db:upgrade": "node tests/db/upgrade-60.mjs",
+    "test:db:upgrade:v1": "node tests/db/upgrade-82.mjs",
+    "test:db:upgrade:completion": "node tests/db/upgrade-95.mjs",
+    "test:db:benchmark": "node tests/db/benchmark.mjs",
+    "test:db:upgrade:physical": "node tests/db/upgrade-96.mjs",
+    "test:db:upgrade:nutrition": "node tests/db/upgrade-97.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -22,14 +30,14 @@
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "lucide-react": "^1.66.0",
-    "maplibre-gl": "^4.7.1",
-    "next": "^15.5.28",
-    "react": "^19.1.10",
-    "react-dom": "^19.1.10",
+    "maplibre-gl": "~5.24.1",
+    "next": "^16.5.3",
+    "react": "^19.2.9",
+    "react-dom": "^19.2.9",
     "recharts": "^2.15.4",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
@@ -44,6 +52,11 @@
     "postcss": "^8.5.32",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    }
   }
 }

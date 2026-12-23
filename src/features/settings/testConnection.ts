@@ -1,4 +1,7 @@
+import {z} from 'zod';
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
 const TIMEOUT_MS = 5_000;
+const pingSchema=z.object({ok:z.literal(true),timestamp:z.number().int().positive()});
 
 export interface ConnectionTestResult {
   ok: boolean;
@@ -36,10 +39,11 @@ export async function testSyncConnection(rawUrl: string): Promise<ConnectionTest
       return {
         ok: false,
         latencyMs,
-        error: `HTTP ${response.status} ${response.statusText}`,
+        error: response.status===401||response.status===403?'Revisá la autorización de este teléfono en Configuración.':'El servicio no está disponible. Referencia '+recordNativeFailure(new Error('Connection unavailable'),'device.ping'),
       };
     }
 
+    pingSchema.parse(await response.json());
     return { ok: true, latencyMs };
   } catch (error) {
     const latencyMs = Date.now() - start;
@@ -47,7 +51,7 @@ export async function testSyncConnection(rawUrl: string): Promise<ConnectionTest
       if (error.name === 'TimeoutError' || error.name === 'AbortError') {
         return { ok: false, latencyMs, error: 'Tiempo de espera agotado (5s)' };
       }
-      return { ok: false, latencyMs, error: error.message };
+      return { ok: false, latencyMs, error: 'No pudimos confirmar la conexión. Referencia '+recordNativeFailure(error,'device.ping') };
     }
     return { ok: false, latencyMs, error: 'Error desconocido de red' };
   }

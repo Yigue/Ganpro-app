@@ -1,3 +1,4 @@
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import {
   View,
@@ -20,159 +21,17 @@ import { useDatabase } from '@shared/hooks/useDatabase';
 import { useHapticFeedback } from '@shared/hooks/useHapticFeedback';
 import { NutricionRepository } from '@data/repositories/NutricionRepository';
 import type LoteModel from '@data/models/LoteModel';
-import type SuplementoModel from '@data/models/SuplementoModel';
+import {FeedingDeliveryModal} from './FeedingDeliveryModal';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 type Tab = 'potreros' | 'nutricion' | 'cc';
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: 'potreros', label: 'Potreros', icon: '🌿' },
+  { key: 'potreros', label: 'Lotes', icon: '🌿' },
   { key: 'nutricion', label: 'Nutrición', icon: '🌾' },
   { key: 'cc', label: 'Cond. Corporal', icon: '📊' },
 ];
-
-// ─── RacionFormModal ──────────────────────────────────────────────────────────
-
-function RacionFormModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const bottomSheetRef = useRef<BottomSheetModal>(null);
-  const snapPoints = useMemo(() => ['70%', '90%'], []);
-  const db = useDatabase();
-  const { triggerSuccess } = useHapticFeedback();
-
-  const [lotes, setLotes] = useState<LoteModel[]>([]);
-  const [suplementos, setSuplementos] = useState<SuplementoModel[]>([]);
-  const [selectedLoteId, setSelectedLoteId] = useState<string | null>(null);
-  const [selectedSupId, setSelectedSupId] = useState<string | null>(null);
-  const [kgDia, setKgDia] = useState('');
-  const [notas, setNotas] = useState('');
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (visible) {
-      bottomSheetRef.current?.present();
-      setSelectedLoteId(null);
-      setSelectedSupId(null);
-      setKgDia('');
-      setNotas('');
-      void (async () => {
-        const [l, s] = await Promise.all([
-          db.get<LoteModel>('lotes').query().fetch(),
-          db.get<SuplementoModel>('suplementos').query().fetch(),
-        ]);
-        setLotes(l);
-        setSuplementos(s);
-      })();
-    } else {
-      bottomSheetRef.current?.dismiss();
-    }
-  }, [visible, db]);
-
-  const handleSave = useCallback(async () => {
-    if (!selectedLoteId || !selectedSupId || !kgDia) return;
-    setSaving(true);
-    try {
-      const repo = new NutricionRepository(db);
-      await repo.createRacion({
-        loteId: selectedLoteId,
-        suplementoId: selectedSupId,
-        kgDiaAnimal: parseFloat(kgDia),
-        fechaInicio: Date.now(),
-        notas: notas.trim(),
-      });
-      triggerSuccess();
-      onClose();
-    } catch {
-      Alert.alert('Error', 'No se pudo guardar la ración.');
-    } finally {
-      setSaving(false);
-    }
-  }, [selectedLoteId, selectedSupId, kgDia, notas, db, triggerSuccess, onClose]);
-
-  return (
-    <BottomSheetModal
-      ref={bottomSheetRef}
-      index={0}
-      snapPoints={snapPoints}
-      backgroundStyle={modalStyles.sheet}
-      handleIndicatorStyle={modalStyles.indicator}
-      onDismiss={onClose}
-      enablePanDownToClose
-    >
-      <BottomSheetScrollView contentContainerStyle={modalStyles.content}>
-        <Text style={modalStyles.title}>Nueva Ración</Text>
-
-        <Text style={modalStyles.fieldLabel}>POTRERO</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={modalStyles.chips}>
-            {lotes.map((l) => (
-              <TouchableOpacity
-                key={l.id}
-                style={[modalStyles.chip, selectedLoteId === l.id && modalStyles.chipActive]}
-                onPress={() => setSelectedLoteId(l.id)}
-              >
-                <Text style={[modalStyles.chipText, selectedLoteId === l.id && modalStyles.chipTextActive]}>
-                  {l.nombre}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </ScrollView>
-
-        <Text style={modalStyles.fieldLabel}>SUPLEMENTO</Text>
-        {suplementos.length === 0 ? (
-          <Text style={modalStyles.emptyText}>Sin suplementos registrados</Text>
-        ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View style={modalStyles.chips}>
-              {suplementos.map((s) => (
-                <TouchableOpacity
-                  key={s.id}
-                  style={[modalStyles.chip, selectedSupId === s.id && modalStyles.chipActive]}
-                  onPress={() => setSelectedSupId(s.id)}
-                >
-                  <Text style={[modalStyles.chipText, selectedSupId === s.id && modalStyles.chipTextActive]}>
-                    {s.nombre}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </ScrollView>
-        )}
-
-        <Text style={modalStyles.fieldLabel}>KG / DÍA / ANIMAL</Text>
-        <TextInput
-          style={modalStyles.input}
-          placeholder="Ej: 3.5"
-          placeholderTextColor={colors.textDisabled}
-          keyboardType="numeric"
-          value={kgDia}
-          onChangeText={setKgDia}
-        />
-
-        <Text style={modalStyles.fieldLabel}>NOTAS (opcional)</Text>
-        <TextInput
-          style={[modalStyles.input, modalStyles.inputMultiline]}
-          placeholder="Observaciones..."
-          placeholderTextColor={colors.textDisabled}
-          multiline
-          textAlignVertical="top"
-          value={notas}
-          onChangeText={setNotas}
-        />
-
-        <Button
-          label="GUARDAR RACIÓN"
-          onPress={handleSave}
-          size="lg"
-          disabled={!selectedLoteId || !selectedSupId || !kgDia}
-          loading={saving}
-          style={modalStyles.saveButton}
-        />
-      </BottomSheetScrollView>
-    </BottomSheetModal>
-  );
-}
 
 // ─── CCFormModal ──────────────────────────────────────────────────────────────
 
@@ -213,8 +72,8 @@ function CCFormModal({ visible, onClose }: { visible: boolean; onClose: () => vo
       });
       triggerSuccess();
       onClose();
-    } catch {
-      Alert.alert('Error', 'No se pudo registrar la CC.');
+    } catch (error) {
+      Alert.alert('Error', nativeUserMessage(error, 'PotrerosScreen.save', 'No se pudo registrar la CC.'));
     } finally {
       setSaving(false);
     }
@@ -384,7 +243,7 @@ export function PotrerosScreen() {
           lote={editingLote}
           onClose={() => { setShowLoteModal(false); setEditingLote(null); }}
         />
-        <RacionFormModal visible={showRacionModal} onClose={() => setShowRacionModal(false)} />
+        <FeedingDeliveryModal visible={showRacionModal} onClose={() => setShowRacionModal(false)} />
         <CCFormModal visible={showCCModal} onClose={() => setShowCCModal(false)} />
       </SafeAreaView>
     </ObservableErrorBoundary>

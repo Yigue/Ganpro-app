@@ -1,6 +1,7 @@
-import { Database, Q } from '@nozbe/watermelondb';
-import LoteModel from '../models/LoteModel';
-import AnimalModel from '../models/AnimalModel';
+import type { Database} from '@nozbe/watermelondb';
+import { Q } from '@nozbe/watermelondb';
+import type LoteModel from '../models/LoteModel';
+import type AnimalModel from '../models/AnimalModel';
 
 export class LoteRepository {
   constructor(private database: Database) {}
@@ -81,7 +82,7 @@ export class LoteRepository {
 
     await this.database.write(async () => {
       await lote.update((l) => {
-        l.densidadCarga = activeAnimals / (lote.hectareas as number);
+        l.densidadCarga = activeAnimals / (lote.hectareas!);
       });
     });
   }

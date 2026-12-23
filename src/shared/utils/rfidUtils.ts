@@ -1,8 +1,8 @@
-const RFID_PATTERN = /^[A-Za-z0-9\-]{6,24}$/;
+const RFID_PATTERN = /^[A-Za-z0-9-]{6,24}$/;
 
 /** Strips non-printable chars and trailing newlines from HID keyboard input */
 export function sanitizeRfid(raw: string): string {
-  return raw.replace(/[\r\n\t\x00-\x1F\x7F]/g, '').trim();
+  return Array.from(raw).filter(character => character.charCodeAt(0) >= 32 && character.charCodeAt(0) !== 127).join('').trim();
 }
 
 /** Returns true if the RFID string is a valid ear-tag ID */

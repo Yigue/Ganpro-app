@@ -4,7 +4,7 @@ import { fmtARS, fmtCompact, fmtNum, fmtPct, fmtUSD } from '@/lib/calc/format';
 
 export interface KpisInicio {
   cabezas: number;
-  ev: number;
+  ev: number | null;
   cargaEvHa: number | null;
   hectareas: number | null;
   prenezPct: number | null;
@@ -17,9 +17,9 @@ export interface KpisInicio {
 
 export function KpiGrid({ k }: { k: KpisInicio }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
       <StatCard label="Cabezas" value={fmtNum(k.cabezas)} hint="Animales activos" icon={<Beef />} />
-      <StatCard label="EV" value={fmtNum(k.ev, 1)} hint="Equivalentes vaca" icon={<Scale />} />
+      <StatCard label="EV" value={fmtNum(k.ev, 1)} hint={k.ev==null?'Faltan coeficientes por categoría':'Equivalentes vaca'} icon={<Scale />} />
       <StatCard
         label="Carga"
         value={k.cargaEvHa != null ? `${fmtNum(k.cargaEvHa, 2)} EV/ha` : '—'}

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ObservableErrorBoundary } from '@shared/components/ObservableErrorBoundary';
 import { EmptyState } from '@shared/components/EmptyState';
-import withObservables from '@nozbe/with-observables';
+import { withObservables } from '@nozbe/watermelondb/react';
 import { FlatList } from 'react-native';
 import { colors, spacing, typography } from '@theme/index';
 import { database } from '@data/database/database';

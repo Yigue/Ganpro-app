@@ -3,7 +3,7 @@ import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { ObservableErrorBoundary } from '@shared/components/ObservableErrorBoundary';
 import { EmptyState } from '@shared/components/EmptyState';
 import { Button } from '@shared/components/Button';
-import withObservables from '@nozbe/with-observables';
+import { withObservables } from '@nozbe/watermelondb/react';
 import { Q } from '@nozbe/watermelondb';
 import { colors, spacing, typography } from '@theme/index';
 import { database } from '@data/database/database';
@@ -16,9 +16,9 @@ function RacionCard({ racion }: { racion: RacionModel }) {
   return (
     <View style={styles.card}>
       <View style={styles.cardInfo}>
-        <Text style={styles.cardName}>{racion.kgDiaAnimal} kg/día/animal</Text>
-        <Text style={styles.cardSub}>Lote ID: {racion.loteId.slice(0, 8)}…</Text>
-        {racion.notas ? <Text style={styles.cardSub}>{racion.notas}</Text> : null}
+        <Text style={styles.cardName}>{racion.nombre}</Text>
+        <Text style={styles.cardSub}>Fórmula · cantidad y destino se registran en cada entrega</Text>
+        {racion.descripcion ? <Text style={styles.cardSub}>{racion.descripcion}</Text> : null}
       </View>
       <View style={[styles.badge, styles.badgeActive]}>
         <Text style={[styles.badgeText, styles.badgeTextActive]}>ACTIVA</Text>
@@ -41,10 +41,10 @@ function RacionTabInner({ raciones, onAdd }: RacionTabProps) {
     <>
       <View style={styles.tabHeader}>
         <Text style={styles.tabSubtitle}>{raciones.length} raciones activas</Text>
-        <Button label="+ Nueva" onPress={onAdd} size="sm" />
+        <Button label="+ Entrega" onPress={onAdd} size="sm" />
       </View>
       {raciones.length === 0 ? (
-        <EmptyState icon="🌾" title="Sin raciones" subtitle="Asigná raciones a los potreros" />
+        <EmptyState icon="🌾" title="Sin raciones" subtitle="Configurá las fórmulas en el dashboard y sincronizá" />
       ) : (
         <FlatList
           data={raciones}

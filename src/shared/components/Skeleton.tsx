@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -56,7 +57,6 @@ export function SkeletonList({ rows = 5 }: { rows?: number }) {
   return (
     <>
       {Array.from({ length: rows }).map((_, i) => (
-        // eslint-disable-next-line react/no-array-index-key
         <Animated.View key={i} style={styles.rowContainer}>
           <Skeleton width={40} height={40} borderRadius={12} />
           <Animated.View style={styles.rowText}>

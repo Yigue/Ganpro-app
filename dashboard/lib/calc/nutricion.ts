@@ -1,5 +1,5 @@
 import type { Animal, CategoriaConfig, Potrero, PotreroFeedingLog, RacionIngrediente, Suplemento } from '@/lib/db/types';
-import { coefEV } from './stock';
+import { totalEV } from './stock';
 
 export interface ComposicionRacion {
   costoKg: number | null;
@@ -29,22 +29,21 @@ export function composicionRacion(ingredientes: RacionIngrediente[], suplementos
 export interface CargaPotrero {
   potrero: Potrero;
   cabezas: number;
-  ev: number;
+  ev: number | null;
   evHa: number | null;
   ocupacionPct: number | null;
 }
 
 export function cargaPorPotrero(potreros: Potrero[], animals: Animal[], config: CategoriaConfig[]): CargaPotrero[] {
-  const ev = coefEV(config);
   return potreros.map((p) => {
     const enPotrero = animals.filter((a) => a.estado === 'ACTIVO' && a.potrero_id === p.id);
-    const totalEv = enPotrero.reduce((acc, a) => acc + (ev.get(a.categoria) ?? 1), 0);
+    const totalEv = totalEV(enPotrero, config);
     return {
       potrero: p,
       cabezas: enPotrero.length,
       ev: totalEv,
-      evHa: p.hectareas ? totalEv / p.hectareas : null,
-      ocupacionPct: p.capacidad_ev ? (totalEv / p.capacidad_ev) * 100 : null,
+      evHa: p.hectareas && totalEv != null ? totalEv / p.hectareas : null,
+      ocupacionPct: p.capacidad_ev && totalEv != null ? (totalEv / p.capacidad_ev) * 100 : null,
     };
   });
 }
@@ -52,7 +51,7 @@ export function cargaPorPotrero(potreros: Potrero[], animals: Animal[], config: 
 export interface EntregaPotrero {
   potreroId: string;
   kg: number;
-  kgMS: number;
+  kgMS: number | null;
   costo: number | null;
 }
 
@@ -64,10 +63,10 @@ export function entregasPorPotrero(
   const out = new Map<string, EntregaPotrero>();
   for (const l of logs) {
     if (l.fecha < desde) continue;
-    const comp = composicion.get(l.racion_id);
+
     const prev = out.get(l.potrero_id) ?? { potreroId: l.potrero_id, kg: 0, kgMS: 0, costo: 0 };
     prev.kg += l.cantidad_kg;
-    prev.kgMS += l.cantidad_kg * ((comp?.msPct ?? 0) / 100);
+    prev.kgMS = prev.kgMS == null || l.kg_materia_seca == null ? null : prev.kgMS + l.kg_materia_seca;
     prev.costo = prev.costo == null || l.costo_total == null ? null : prev.costo + l.costo_total;
     out.set(l.potrero_id, prev);
   }

@@ -1,4 +1,5 @@
-import { Model, Relation } from '@nozbe/watermelondb';
+import type { Relation } from '@nozbe/watermelondb';
+import { Model } from '@nozbe/watermelondb';
 import { field, date, readonly, relation } from '@nozbe/watermelondb/decorators';
 import type PotreroModel from './PotreroModel';
 

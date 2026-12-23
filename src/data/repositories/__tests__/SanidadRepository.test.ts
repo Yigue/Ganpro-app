@@ -63,14 +63,14 @@ describe('SanidadRepository.getCarenciaActivaDetalle', () => {
     expect(result?.id).toBe('trat-latest');
   });
 
-  it('queries tratamientos_sanidad table with animal_id and future fechaFinCarencia', async () => {
+  it('queries operation_logs table with animal_id and future fechaFinCarencia', async () => {
     const db = makeMockDb([]);
     const mockGet = db.get as jest.Mock;
     const repo = new SanidadRepository(db);
 
     await repo.getCarenciaActivaDetalle(ANIMAL_ID);
 
-    expect(mockGet).toHaveBeenCalledWith('tratamientos_sanidad');
+    expect(mockGet).toHaveBeenCalledWith('operation_logs');
     const mockQuery = mockGet.mock.results[0].value.query as jest.Mock;
     // query should have been called with Q clauses — at least 2 Q.where arguments
     expect(mockQuery).toHaveBeenCalled();

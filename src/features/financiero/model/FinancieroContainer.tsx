@@ -1,3 +1,4 @@
+import {useServerState} from '@store/serverStateStore';
 import React from 'react';
 import {
   View,
@@ -8,12 +9,11 @@ import {
   StyleSheet,
   RefreshControl,
 } from 'react-native';
-import withObservables from '@nozbe/with-observables';
+import { withObservables } from '@nozbe/watermelondb/react';
 import { Q } from '@nozbe/watermelondb';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@shared/components/EmptyState';
 import { ObservableErrorBoundary } from '@shared/components/ObservableErrorBoundary';
-import { TrendBadge } from '@shared/components/TrendBadge';
 import { colors, spacing, typography } from '@theme/index';
 import { database } from '@data/database/database';
 import {
@@ -92,6 +92,7 @@ function FinancieroView({
   refreshing,
   onRefresh,
 }: FinancieroContainerProps) {
+  const confirmed = useServerState();
   const precio = ultimoPrecio[0];
 
   const gastos = movimientos.filter((m) => m.tipo === TIPO_MOVIMIENTO.GASTO);
@@ -107,26 +108,30 @@ function FinancieroView({
         <Text style={styles.title}>Financiero</Text>
       </View>
 
+      <Text style={{color:colors.textSecondary,paddingHorizontal:16}}>
+        {confirmed.cash != null ? 'Caja confirmada ARS ' + confirmed.cash + ' · corte ' + new Date(confirmed.asOf!).toLocaleString('es-AR') : 'Caja confirmada disponible para Administración al conectar.'}
+      </Text>
+      <Text style={{color:colors.textSecondary,paddingHorizontal:16}}>Registros locales filtrados. Revisá su conciliación en Finanzas del dashboard.</Text>
       {/* Summary Cards */}
       <View style={styles.summaryRow}>
         <View style={[styles.summaryCard, styles.summaryGasto]}>
           <Text style={styles.summaryAmount}>${totalGastos.toLocaleString('es-AR')}</Text>
-          <Text style={styles.summaryLabel}>Gastos</Text>
-          <TrendBadge value={0} />
+          <Text style={styles.summaryLabel}>Gastos registrados</Text>
+
         </View>
         <View style={[styles.summaryCard, styles.summaryIngreso]}>
           <Text style={[styles.summaryAmount, { color: colors.primary }]}>
             ${totalIngresos.toLocaleString('es-AR')}
           </Text>
-          <Text style={styles.summaryLabel}>Ingresos</Text>
-          <TrendBadge value={0} />
+          <Text style={styles.summaryLabel}>Ingresos registrados</Text>
+
         </View>
         <View style={[styles.summaryCard, { borderColor: balance >= 0 ? colors.primary : colors.error }]}>
           <Text style={[styles.summaryAmount, { color: balance >= 0 ? colors.primary : colors.error }]}>
-            ${Math.abs(balance).toLocaleString('es-AR')}
+            ${balance.toLocaleString('es-AR')}
           </Text>
-          <Text style={styles.summaryLabel}>{balance >= 0 ? 'Superávit' : 'Déficit'}</Text>
-          <TrendBadge value={0} />
+          <Text style={styles.summaryLabel}>{'Resultado de los registros filtrados'}</Text>
+
         </View>
       </View>
 
@@ -213,10 +218,10 @@ export const FinancieroContainer = withObservables(
     movimientos: (filterCategoria
       ? database
           .get<MovimientoFinancieroModel>('movimientos_financieros')
-          .query(Q.where('categoria', filterCategoria), Q.sortBy('fecha', Q.desc), Q.take(100))
+          .query(Q.where('categoria', filterCategoria), Q.sortBy('fecha', Q.desc))
       : database
           .get<MovimientoFinancieroModel>('movimientos_financieros')
-          .query(Q.sortBy('fecha', Q.desc), Q.take(100))
+          .query(Q.sortBy('fecha', Q.desc))
     ).observe(),
     ultimoPrecio: database
       .get<PrecioMercadoModel>('precios_mercado')

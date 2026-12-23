@@ -42,7 +42,7 @@ export function SanidadCalendar({
   const dayMap = new Map(days.map((d) => [d.date, d]));
 
   const cells: (number | null)[] = [
-    ...Array(firstDayOfMonth).fill(null),
+    ...Array.from({length:firstDayOfMonth},()=>null),
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
 

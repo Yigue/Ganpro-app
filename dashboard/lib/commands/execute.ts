@@ -1,3 +1,4 @@
+import {receiptLink} from './receipt-link';
 import { randomUUID } from 'node:crypto';
 import { commandContext } from './context';
 import { emit, logFailure, type Observer } from './events';
@@ -9,16 +10,17 @@ export function isControlFlow(error: unknown): boolean {
   return error.digest.startsWith('NEXT_REDIRECT;') || error.digest.startsWith('NEXT_HTTP_ERROR_FALLBACK;');
 }
 export async function executeCommand(options: {
-  name: string; key: string; handle: () => Promise<string | void>; observers?: readonly Observer[];
+  name: string; key: string; operationAt?: number; handle: () => Promise<string | void>; observers?: readonly Observer[];
 }): Promise<ActionState> {
   const requestId = randomUUID(), started = Date.now();
-  return commandContext.run({ command: options.name, requestId, key: options.key }, async () => {
+  return commandContext.run({ command: options.name, requestId, key: options.key, operationAt: options.operationAt }, async () => {
     const event = (type: 'started' | 'succeeded' | 'failed', code?: string) => emit({ type, command: options.name, requestId, durationMs: Date.now() - started, ...(code ? { code } : {}) }, options.observers);
     await event('started');
     try {
       const message = await options.handle();
       await event('succeeded');
-      return { ok: true, message: message ?? 'Guardado', requestId };
+      const recordId=commandContext.getStore()?.recordId;
+      return { ok: true, message: message ?? 'Guardado', requestId, ...(recordId?{recordId,href:receiptLink(options.name,recordId)}:{}) };
     } catch (error) {
       if (isControlFlow(error)) throw error;
       const failure = publicFailure(error);

@@ -1,3 +1,8 @@
+import {PhysicalCorrections} from '@/components/stock/physical-correction';
+import {ParentageForm} from '@/components/reproduccion/lifecycle-forms';
+import {WeightReview} from '@/components/stock/weight-review';
+import {getTreatmentHistory} from '@/lib/db/treatments';
+import {animalLabel} from '@/lib/stock/identity';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -10,36 +15,37 @@ import { StatCard } from '@/components/ui/stat-card';
 import { fmtDate, fmtDateShort, fmtNum } from '@/lib/calc/format';
 import { gdp } from '@/lib/calc/pesadas';
 import { parseTacto } from '@/lib/calc/reproduccion';
+import { treatmentsForAnimal } from '@/lib/calc/treatment-history';
 import { animalesEnCarencia } from '@/lib/calc/sanidad';
 import { edadMeses } from '@/lib/calc/stock';
 import { canEdit, getSessionPerfil } from '@/lib/db/auth';
-import { byId, getCatalogo, getCategoriasConfig, getLotes, getPotreros, selectAll, selectOne } from '@/lib/db/client';
+import { byId, getCatalogo, getCategoriasConfig, getLotes, getPotreros, getAnimals,selectAll, selectOne } from '@/lib/db/client';
 
 export default async function AnimalPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const animal = await selectOne('animals', id);
   if (!animal) notFound();
 
-  const [eventos, movimientos, logsAnimal, logsLote, cc, catalogo, lotes, potreros, config, perfil] = await Promise.all([
+  const [eventos, movimientos, logs, cc, catalogo, lotes, potreros, config, perfil, parents, corrections] = await Promise.all([
     selectAll('eventos', { filter: (q) => q.eq('animal_id', id), order: 'timestamp' }),
     selectAll('animal_movements', { filter: (q) => q.eq('animal_id', id), order: 'fecha' }),
-    selectAll('operation_logs', { filter: (q) => q.eq('animal_id', id) }),
-    animal.lote_id ? selectAll('operation_logs', { filter: (q) => q.eq('lote_id', animal.lote_id) }) : Promise.resolve([]),
+    getTreatmentHistory(id),
     selectAll('condicion_corporal', { filter: (q) => q.eq('animal_id', id), order: 'fecha' }),
     getCatalogo(),
     getLotes(),
     getPotreros(),
     getCategoriasConfig(),
-    getSessionPerfil(),
+    getSessionPerfil(),getAnimals(),selectAll('stock_correcciones',{filter:q=>q.contains('animales',[id])}),
   ]);
 
   const ahora = Date.now();
+  const tratamientos = treatmentsForAnimal(animal, logs, movimientos, eventos);
   const cat = byId(catalogo);
   const lotesById = byId(lotes);
   const potrerosById = byId(potreros);
   const pesajes = eventos.filter((e) => e.tipo === 'PESAJE' && e.valor != null).map((e) => ({ timestamp: e.timestamp, valor: e.valor! }));
   const g = gdp(pesajes);
-  const carencia = animalesEnCarencia([animal], [...logsAnimal, ...logsLote], ahora)[0];
+  const carencia = animalesEnCarencia([animal], tratamientos, ahora)[0];
   const edad = edadMeses(animal, ahora);
   const ultimoTacto = [...eventos].reverse().find((e) => e.tipo === 'TACTO');
 
@@ -60,7 +66,7 @@ export default async function AnimalPage({ params }: { params: Promise<{ id: str
             : e.tipo,
       detalle: [e.notas, e.dte_numero && `DTE ${e.dte_numero}`].filter(Boolean).join(' · ') || null,
     })),
-    ...[...logsAnimal, ...logsLote].map((l) => ({
+    ...tratamientos.map((l) => ({
       fecha: l.fecha_aplicacion,
       tipo: 'SANIDAD',
       titulo: cat.get(l.operation_id)?.nombre ?? 'Aplicación',
@@ -80,7 +86,7 @@ export default async function AnimalPage({ params }: { params: Promise<{ id: str
         <ArrowLeft className="h-4 w-4" /> Stock
       </Link>
       <PageHeader
-        title={`Caravana ${animal.id_caravana}`}
+        title={animalLabel(animal)}
         description={[animal.categoria, animal.raza, animal.sexo === 'H' ? 'Hembra' : 'Macho', animal.rfid && `RFID ${animal.rfid}`].filter(Boolean).join(' · ')}
         actions={
           <>
@@ -90,6 +96,9 @@ export default async function AnimalPage({ params }: { params: Promise<{ id: str
           </>
         }
       />
+      {canEdit(perfil?.rol)&&<ParentageForm animal={animal} animals={parents}/>}
+      {perfil?.rol==='admin'&&<PhysicalCorrections animal={animal} events={eventos} moves={movimientos} corrections={corrections}/>}
+      {perfil?.rol==='admin'&&<WeightReview events={eventos}/>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Peso actual" value={animal.peso_actual ? `${fmtNum(animal.peso_actual)} kg` : '—'} />
         <StatCard label="Ganancia diaria" value={g == null ? '—' : `${fmtNum(g, 2)} kg/día`} hint={`${pesajes.length} pesadas`} />

@@ -1,3 +1,10 @@
+import {completeTreatmentCapture} from './model/completeTreatmentCapture';
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
+import {BatchTreatment} from '@features/sanidad/BatchTreatment';
+import {applyManga} from '@data/repositories/MangaRepository';
+import {BatchWeights} from './components/BatchWeights';
+import {positiveWeight} from '@shared/utils/numericInput';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
@@ -6,18 +13,14 @@ import {
   TouchableOpacity,
   TextInput as RNTextInput,
   Alert,
-  ActivityIndicator,
-} from 'react-native';
+  } from 'react-native';
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useDatabase } from '@shared/hooks/useDatabase';
 import { useHapticFeedback } from '@shared/hooks/useHapticFeedback';
 import { Button } from '@shared/components/Button';
 import { colors, spacing, typography } from '@theme/index';
-import { EVENTO_TIPO } from '@core/constants/eventTypes';
 import { CATEGORIAS_MACHO, CATEGORIAS_HEMBRA, type CategoriaType } from '@core/constants/categories';
-import type EventoModel from '@data/models/EventoModel';
 import type LoteModel from '@data/models/LoteModel';
-import { AnimalRepository } from '@data/repositories/AnimalRepository';
 import { useScanStore, type QueueItem } from '@store/scanStore';
 
 type BatchAction = 'VACUNACION' | 'PESAJE' | 'CAMBIO_LOTE' | 'CAMBIO_CATEGORIA';
@@ -42,28 +45,27 @@ export function BatchActionSheet({ visible, onClose }: Props) {
   const database = useDatabase();
   const { triggerSuccess, triggerSelection } = useHapticFeedback();
   const queue = useScanStore(s => s.queue);
-  const clearQueue = useScanStore(s => s.clearQueue);
 
   const [selectedAction, setSelectedAction] = useState<BatchAction | null>(null);
-  const [vacuna, setVacuna] = useState('');
   const [notas, setNotas] = useState('');
   const [lotes, setLotes] = useState<LoteModel[]>([]);
   const [loteDestinoId, setLoteDestinoId] = useState<string | null>(null);
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<CategoriaType | null>(null);
+  const [weights, setWeights] = useState<Record<string, string>>({});
   const [applying, setApplying] = useState(false);
 
   useEffect(() => {
     if (visible) {
       bottomSheetRef.current?.present();
       setSelectedAction(null);
-      setVacuna('');
+      setWeights({});
       setNotas('');
       setLoteDestinoId(null);
       setCategoriaSeleccionada(null);
       void (async () => {
         try {
           setLotes(await database.get<LoteModel>('lotes').query().fetch());
-        } catch (e) { console.error('[BatchActionSheet] load lotes error:', e); }
+        } catch (e) { recordNativeFailure(e, 'BatchActionSheet.load'); }
       })();
     } else {
       bottomSheetRef.current?.dismiss();
@@ -77,51 +79,23 @@ export function BatchActionSheet({ visible, onClose }: Props) {
 
     setApplying(true);
     try {
-      const animalRepo = new AnimalRepository(database);
-      const knownItems: QueueItem[] = queue.filter((item) => item.animalId != null);
+      const knownItems: QueueItem[] = queue.filter((item) => item.animalId != null && item.status !== 'processed');
 
-      if (selectedAction === 'CAMBIO_CATEGORIA' && categoriaSeleccionada) {
-        await database.write(async () => {
-          for (const item of knownItems) {
-            const animal = await animalRepo.findById(item.animalId!);
-            await animal.update((a) => {
-              a.categoria = categoriaSeleccionada;
-            });
-          }
-        });
-      } else if (selectedAction === 'CAMBIO_LOTE' && loteDestinoId) {
-        // Each transferToLote runs its own atomic write internally.
-        for (const item of knownItems) {
-          const animal = await animalRepo.findById(item.animalId!);
-          await animalRepo.transferToLote(animal, loteDestinoId, notas);
-        }
-      } else {
-        // Batch all eventos in a single write for Vacunación / Pesaje.
-        const tipo =
-          selectedAction === 'VACUNACION' ? EVENTO_TIPO.VACUNACION : EVENTO_TIPO.PESAJE;
-        const notasText =
-          selectedAction === 'VACUNACION' ? vacuna.trim() || notas.trim() : notas.trim();
-
-        await database.write(async () => {
-          for (const item of knownItems) {
-            await database.get<EventoModel>('eventos').create((evento) => {
-              evento.animalId = item.animalId!;
-              evento.tipo = tipo;
-              evento.valor = null;
-              evento.notas = notasText;
-              evento.loteDestinoId = null;
-              evento.timestamp = Date.now();
-            });
-          }
-        });
+      if (selectedAction === 'VACUNACION') {
+        throw new Error('Registrá el tratamiento con el producto y la dosis desde Sanidad.');
       }
+      await applyManga(database, {
+        action: selectedAction, ids: knownItems.map(item => item.animalId!),
+        weights, captureIds:Object.fromEntries(knownItems.filter(item=>item.captureId).map(item=>[item.animalId!,item.captureId!])), capturedAt:Object.fromEntries(knownItems.map(item => [item.animalId!, item.scannedAt])), lotId: loteDestinoId, category: categoriaSeleccionada, notes: notas,
+      });
+      const completed = new Set(knownItems.map(item => item.rfid));
+      useScanStore.setState(state => ({queue: state.queue.filter(item => !completed.has(item.rfid))}));
 
       triggerSuccess();
-      clearQueue();
+
       onClose();
     } catch (error) {
-      console.error('[BatchActionSheet] Apply error:', error);
-      Alert.alert('Error', 'No se pudo aplicar la acción. Intente nuevamente.');
+      Alert.alert('Revisá la operación', nativeUserMessage(error, 'BatchActionSheet.save', 'No se pudo aplicar la acción. Intente nuevamente.'));
     } finally {
       setApplying(false);
     }
@@ -130,11 +104,9 @@ export function BatchActionSheet({ visible, onClose }: Props) {
     queue,
     loteDestinoId,
     categoriaSeleccionada,
-    vacuna,
     notas,
     database,
     triggerSuccess,
-    clearQueue,
     onClose,
   ]);
 
@@ -146,13 +118,15 @@ export function BatchActionSheet({ visible, onClose }: Props) {
     knownCount > 0 &&
     (selectedAction !== 'CAMBIO_LOTE' || loteDestinoId !== null) &&
     (selectedAction !== 'CAMBIO_CATEGORIA' || categoriaSeleccionada !== null) &&
-    !applying;
+    (selectedAction !== 'PESAJE' || queue.filter(item => item.animalId).every(item => positiveWeight(weights[item.animalId!] ?? '') != null)) &&
+    selectedAction !== 'VACUNACION' && !applying;
 
   return (
     <BottomSheetModal
       ref={bottomSheetRef}
       index={0}
       snapPoints={snapPoints}
+      enableDynamicSizing={false}
       backgroundStyle={styles.sheet}
       handleIndicatorStyle={styles.indicator}
       onDismiss={onClose}
@@ -230,21 +204,6 @@ export function BatchActionSheet({ visible, onClose }: Props) {
           ))}
         </View>
 
-        {/* Vacunación: vacuna name */}
-        {selectedAction === 'VACUNACION' && (
-          <View style={styles.fieldSection}>
-            <Text style={styles.fieldLabel}>VACUNA</Text>
-            <RNTextInput
-              style={styles.textInput}
-              placeholder="Ej: Aftosa, Brucelosis..."
-              placeholderTextColor={colors.textDisabled}
-              value={vacuna}
-              onChangeText={setVacuna}
-              returnKeyType="done"
-            />
-          </View>
-        )}
-
         {/* Cambio de Lote: lote picker */}
         {selectedAction === 'CAMBIO_LOTE' && (
           <View style={styles.fieldSection}>
@@ -309,6 +268,11 @@ export function BatchActionSheet({ visible, onClose }: Props) {
           </View>
         )}
 
+        {selectedAction === 'PESAJE' && <BatchWeights items={queue} weights={weights} onChange={setWeights}/>}
+        {selectedAction === 'VACUNACION' && <BatchTreatment ids={queue.filter(item=>item.animalId&&item.status!=='processed').map(item=>item.animalId!)} onCaptured={capturedIds=>{
+          useScanStore.setState(state=>({queue:completeTreatmentCapture(state.queue, capturedIds)}));
+          onClose();
+        }}/>}
         {/* Optional notes for Pesaje / Cambio de Lote */}
         {(selectedAction === 'PESAJE' || selectedAction === 'CAMBIO_LOTE') && (
           <View style={styles.fieldSection}>

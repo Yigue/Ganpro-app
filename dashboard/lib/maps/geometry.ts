@@ -1,8 +1,14 @@
 import {z} from 'zod';
-export const pointSchema=z.tuple([z.number().finite().min(-180).max(180),z.number().finite().min(-85).max(85)]);
-export type Point=z.infer<typeof pointSchema>;
-export const polygonSchema=z.object({type:z.literal('Polygon'),coordinates:z.tuple([z.array(pointSchema).min(4).max(501)])}).refine(p=>JSON.stringify(p.coordinates[0][0])===JSON.stringify(p.coordinates[0].at(-1)));
-export type Polygon=z.infer<typeof polygonSchema>;
+import {readPolygon,isPoint,type Polygon,type Point} from '../../../src/shared/utils/paddockGeometry';
+export type {Polygon,Point} from '../../../src/shared/utils/paddockGeometry';
+export const pointSchema=z.tuple([z.number(),z.number()]).refine(isPoint);
+export const polygonSchema=z.unknown().transform((value,context):Polygon=>{
+ const polygon=readPolygon(value);
+ if(!polygon||!value||typeof value!=='object'||!('type' in value)||value.type!=='Polygon'){
+  context.addIssue({code:'custom',message:'Dibujá un polígono cerrado válido.'});return z.NEVER;
+ }
+ return polygon;
+});
 export function closePolygon(points:Point[]):Polygon{return {type:'Polygon',coordinates:[[...points,...(points.length?[points[0]]:[])]]};}
 /** Preview only. The RPC computes the authoritative spherical area and perimeter. */
 export function previewHectares(points:Point[]):number{
@@ -12,7 +18,6 @@ export function previewHectares(points:Point[]):number{
 }
 export function readGeometry(raw:string|null):{geometry:Polygon|null;invalid:boolean}{
  if(!raw)return {geometry:null,invalid:false};
- try{let value:unknown=JSON.parse(raw);if(value&&typeof value==='object'&&'type'in value){if(value.type==='Feature'&&'geometry'in value)value=value.geometry;else if(value.type==='FeatureCollection'&&'features'in value&&Array.isArray(value.features)&&value.features.length===1)value=value.features[0]?.geometry;}
- const result=polygonSchema.safeParse(value);return result.success?{geometry:result.data,invalid:false}:{geometry:null,invalid:true};}
- catch{return {geometry:null,invalid:true};}
+ try {const geometry=readPolygon(JSON.parse(raw));return {geometry,invalid:geometry==null};}
+ catch {return {geometry:null,invalid:true};}
 }

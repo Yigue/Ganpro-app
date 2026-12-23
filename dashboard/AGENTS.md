@@ -1,7 +1,8 @@
 # Trabajo en Ganpro Dashboard
 
 Objetivo: `Yigue/Ganpro-app`, base `v1`, carpeta `dashboard`. No trasladar modelos
-ni migraciones de otros proyectos. Conservar el contrato WatermelonDB v3 y los
+ni migraciones de otros proyectos. Conservar el contrato de intercambio WatermelonDB v3
+(incluida la actualización local v4 que archiva las variantes históricas de raciones) y los
 roles `admin`, `campo`, `asesor` del establecimiento compartido.
 
 Leer `../openspec/rules/coding-standards.md` y `docs/COMMANDS_AND_ERRORS.md`.
@@ -17,3 +18,5 @@ Leer `../openspec/rules/coding-standards.md` y `docs/COMMANDS_AND_ERRORS.md`.
 - No inventar cobros/pagos de registros anteriores ni confundir caja con margen.
 - Pruebas locales aisladas y migraciones aditivas; nunca reset ni seed sobre producción.
 - Validar lint, tipos, unitarias, PostgreSQL/RLS, build y navegador antes de publicar PR.
+- Actualizar dependencias con validación funcional; CI comprueba `npm audit --omit=dev --audit-level=high`.
+  Conservar las pruebas de dibujo/recarga/capas al modificar MapLibre y los contratos al modificar Zod.

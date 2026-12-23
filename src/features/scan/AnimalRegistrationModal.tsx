@@ -4,9 +4,8 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ActivityIndicator,
+
   Alert,
-  ScrollView,
   TextInput as RNTextInput,
 } from 'react-native';
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
@@ -22,7 +21,10 @@ import {
   type SexoType,
   type CategoriaType,
 } from '@core/constants/categories';
-import type LoteModel from '@data/models/LoteModel';
+import {useRegistrationLots} from './hooks/useRegistrationLots';
+import {RegistrationLotPicker} from './components/RegistrationLotPicker';
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
+import {RegistrationValidationError} from '@data/repositories/registration';
 import { AnimalRepository } from '@data/repositories/AnimalRepository';
 
 interface Props {
@@ -44,7 +46,7 @@ export function AnimalRegistrationModal({ visible, rfid, onClose, onSaved }: Pro
   const [raza, setRaza] = useState('');
   const [loteId, setLoteId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [lotes, setLotes] = useState<LoteModel[]>([]);
+  const {lots, error: lotsError} = useRegistrationLots(visible);
 
   useEffect(() => {
     if (visible) {
@@ -53,13 +55,7 @@ export function AnimalRegistrationModal({ visible, rfid, onClose, onSaved }: Pro
       setCategoria(null);
       setRaza('');
       setLoteId(null);
-      void (async () => {
-        try {
-          setLotes(await database.get<LoteModel>('lotes').query().fetch());
-        } catch (e) {
-          console.error('[Registration] load lotes error:', e);
-        }
-      })();
+
     } else {
       bottomSheetRef.current?.dismiss();
     }
@@ -83,17 +79,17 @@ export function AnimalRegistrationModal({ visible, rfid, onClose, onSaved }: Pro
   );
 
   const handleLoteSelect = useCallback(
-    (id: string) => {
+    (id: string | null) => {
       triggerSelection();
       setLoteId(id);
     },
     [triggerSelection]
   );
 
-  const isFormValid = sexo !== null && categoria !== null && loteId !== null;
+  const isFormValid = sexo !== null && categoria !== null;
 
   const handleSave = useCallback(async () => {
-    if (!isFormValid || !sexo || !categoria || !loteId) return;
+    if (!isFormValid || !sexo || !categoria) return;
     setSaving(true);
     try {
       const repo = new AnimalRepository(database);
@@ -108,8 +104,9 @@ export function AnimalRegistrationModal({ visible, rfid, onClose, onSaved }: Pro
       triggerSuccess();
       onSaved(newAnimal);
     } catch (error) {
-      console.error('[Registration] Save error:', error);
-      Alert.alert('Error', 'No se pudo guardar el animal. Intente nuevamente.');
+      const message = error instanceof RegistrationValidationError ? error.message :
+        `No se pudo guardar el animal. Conservá la lectura y reintentá. Referencia: ${recordNativeFailure(error, 'registration.save')}`;
+      Alert.alert('Revisá el alta', message);
     } finally {
       setSaving(false);
     }
@@ -123,6 +120,7 @@ export function AnimalRegistrationModal({ visible, rfid, onClose, onSaved }: Pro
       ref={bottomSheetRef}
       index={0}
       snapPoints={snapPoints}
+      enableDynamicSizing={false}
       backgroundStyle={styles.sheet}
       handleIndicatorStyle={styles.indicator}
       onDismiss={onClose}
@@ -204,43 +202,7 @@ export function AnimalRegistrationModal({ visible, rfid, onClose, onSaved }: Pro
           returnKeyType="done"
         />
 
-        {/* LOTE */}
-        <Text style={styles.sectionLabel}>LOTE / POTRERO</Text>
-        {lotes.length === 0 ? (
-          <Text style={styles.noLotesText}>
-            No hay lotes configurados. Creá uno en la pestaña Lotes.
-          </Text>
-        ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.loteList}
-          >
-            {lotes.map((lote) => (
-              <TouchableOpacity
-                key={lote.id}
-                style={[
-                  styles.loteChip,
-                  loteId === lote.id && styles.loteChipSelected,
-                ]}
-                onPress={() => handleLoteSelect(lote.id)}
-                activeOpacity={0.8}
-              >
-                <Text
-                  style={[
-                    styles.loteChipText,
-                    loteId === lote.id && styles.loteChipTextSelected,
-                  ]}
-                >
-                  {lote.nombre}
-                </Text>
-                {lote.ubicacion ? (
-                  <Text style={styles.loteChipUbicacion}>{lote.ubicacion}</Text>
-                ) : null}
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        )}
+        <RegistrationLotPicker lots={lots} error={lotsError} selected={loteId} onSelect={handleLoteSelect}/>
 
         {/* Save */}
         <Button

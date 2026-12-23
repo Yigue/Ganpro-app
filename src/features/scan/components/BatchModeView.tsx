@@ -1,11 +1,12 @@
 import React from 'react';
+import type {
+  ListRenderItemInfo} from 'react-native';
 import {
   View,
   Text,
   FlatList,
   TouchableOpacity,
-  StyleSheet,
-  ListRenderItemInfo,
+  StyleSheet
 } from 'react-native';
 import { colors, spacing, typography } from '@theme/index';
 

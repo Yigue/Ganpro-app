@@ -3,6 +3,8 @@ import { create } from 'zustand';
 export type SyncStatus = 'idle' | 'syncing' | 'success' | 'error';
 
 interface SyncState {
+  requested: number;
+  requestSync: () => void;
   status: SyncStatus;
   lastSyncAt: number | null;
   errorMessage: string | null;
@@ -15,6 +17,8 @@ interface SyncState {
 }
 
 export const useSyncStore = create<SyncState>((set) => ({
+  requested: 0,
+  requestSync: () => set(state => ({requested: state.requested + 1})),
   status: 'idle',
   lastSyncAt: null,
   errorMessage: null,

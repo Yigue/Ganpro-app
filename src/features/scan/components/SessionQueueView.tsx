@@ -1,12 +1,13 @@
 import React from 'react';
+import type {
+  ListRenderItemInfo} from 'react-native';
 import {
   View,
   Text,
   FlatList,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
-  ListRenderItemInfo,
+  ActivityIndicator
 } from 'react-native';
 import { colors, spacing, typography } from '@theme/index';
 import { type QueueItem } from '@store/scanStore';
@@ -34,7 +35,7 @@ function StatusIndicator({ status }: { status: QueueItem['status'] }) {
 
   return (
     <View
-      style={[styles.statusDot, { backgroundColor: dotColor[status as Exclude<QueueItem['status'], 'loading'>] }]}
+      style={[styles.statusDot, { backgroundColor: dotColor[status] }]}
     />
   );
 }

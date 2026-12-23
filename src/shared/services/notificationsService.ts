@@ -13,10 +13,10 @@ export interface ScheduledNotification {
  */
 export async function requestNotificationPermissions(): Promise<boolean> {
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  if (existingStatus === 'granted') return true;
+  if (existingStatus === Notifications.PermissionStatus.GRANTED) return true;
 
   const { status } = await Notifications.requestPermissionsAsync();
-  return status === 'granted';
+  return status === Notifications.PermissionStatus.GRANTED;
 }
 
 /**

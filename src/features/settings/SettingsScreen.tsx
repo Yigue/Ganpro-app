@@ -1,3 +1,7 @@
+import {LegacyNutritionNotice} from './LegacyNutritionNotice';
+import {nativeUserMessage} from '@shared/utils/nativeUserMessage';
+import {shareRecoveryCapture} from '@shared/sync/recoveryCapture';
+import {IncompleteWeights} from './IncompleteWeights';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -5,6 +9,7 @@ import {
   StyleSheet,
   TextInput,
   Switch,
+  Alert,
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,10 +47,17 @@ export function SettingsScreen() {
     setTesting(false);
   }, [urlDraft]);
 
-  const handleSave = useCallback(() => {
-    setSyncApiUrl(urlDraft.trim());
-    setSavedFlash(true);
-    setTimeout(() => setSavedFlash(false), 1500);
+  const handleSave = useCallback(async () => {
+    try {
+      const url=new URL(urlDraft.trim());
+      if(url.protocol!=='https:' && !(__DEV__ && ['127.0.0.1','localhost'].includes(url.hostname))) {
+        Alert.alert('Revisá la dirección','Usá la dirección HTTPS autorizada por Administración.');return;
+      }
+      await setSyncApiUrl(urlDraft.trim().replace(/\/+$/, ''));
+      setSavedFlash(true);
+      setTimeout(() => setSavedFlash(false), 1500);
+    }catch (error) {
+      Alert.alert('Dirección del teléfono', nativeUserMessage(error, 'SettingsScreen.save', 'No se pudo guardar la autorización. Revisá la dirección y volvé a intentar.'));}
   }, [urlDraft, setSyncApiUrl]);
 
   return (
@@ -57,6 +69,9 @@ export function SettingsScreen() {
       >
         <Text style={styles.title}>Configuración</Text>
 
+        <IncompleteWeights/>
+        <LegacyNutritionNotice/>
+        <Button label="Compartir capturas para revisión" onPress={() => {void shareRecoveryCapture();}}/>
         {/* Sincronización */}
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>SINCRONIZACIÓN</Text>

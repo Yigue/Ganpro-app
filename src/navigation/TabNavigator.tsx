@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type { TabParamList } from './navigationTypes';
 import { ScanScreen } from '@features/scan/ScanScreen';
 import { InventoryScreen } from '@features/inventory/InventoryScreen';
@@ -20,6 +21,7 @@ function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
 }
 
 export function TabNavigator() {
+  const insets=useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -27,8 +29,8 @@ export function TabNavigator() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: spacing.touchTargetLg + spacing.md,
-          paddingBottom: spacing.sm,
+          height: spacing.touchTargetLg + spacing.md + insets.bottom,
+          paddingBottom: Math.max(spacing.sm,insets.bottom),
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,

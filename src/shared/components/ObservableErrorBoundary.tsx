@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Button } from './Button';
 import { colors, spacing, typography } from '@theme/index';
+import {recordNativeFailure} from '@shared/utils/nativeFailure';
 
 interface Props {
   children: React.ReactNode;
@@ -10,6 +11,7 @@ interface Props {
 
 interface State {
   error: Error | null;
+  reference: string | null;
   resetKey: number;
 }
 
@@ -19,18 +21,18 @@ interface State {
  * Shows a retry button that resets its subtree by bumping a key.
  */
 export class ObservableErrorBoundary extends React.Component<Props, State> {
-  state: State = { error: null, resetKey: 0 };
+  state: State = { error: null, reference: null, resetKey: 0 };
 
   static getDerivedStateFromError(error: Error): Partial<State> {
     return { error };
   }
 
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('[ObservableErrorBoundary]', error.message, info.componentStack);
+  componentDidCatch(error: Error) {
+    this.setState({reference:recordNativeFailure(error,'observable.render')});
   }
 
   handleRetry = () => {
-    this.setState((prev) => ({ error: null, resetKey: prev.resetKey + 1 }));
+    this.setState((prev) => ({ error: null, reference:null, resetKey: prev.resetKey + 1 }));
   };
 
   render() {
@@ -42,7 +44,8 @@ export class ObservableErrorBoundary extends React.Component<Props, State> {
         <View style={styles.container}>
           <Text style={styles.icon}>⚠️</Text>
           <Text style={styles.title}>{fallbackTitle ?? 'Error al cargar datos'}</Text>
-          <Text style={styles.message}>{error.message}</Text>
+          <Text style={styles.message}>No pudimos cargar la información. Reintentá. Si continúa, compartí la referencia con soporte sin borrar los datos de la app.</Text>
+          {this.state.reference&&<Text style={styles.message}>Referencia {this.state.reference}</Text>}
           <Button
             label="REINTENTAR"
             onPress={this.handleRetry}

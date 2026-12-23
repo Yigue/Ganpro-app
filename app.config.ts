@@ -1,8 +1,10 @@
 import type { ExpoConfig, ConfigContext } from 'expo/config';
+// The pilot installs alongside the field app and cannot overwrite its offline database.
+const androidPreview = process.env.GANPRO_ANDROID_PREVIEW === 'true';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'Ganpro',
+  name: androidPreview ? 'Ganpro Prueba' : 'Ganpro',
   slug: 'ganpro',
   version: '1.0.0',
   orientation: 'portrait',
@@ -23,7 +25,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       foregroundImage: './assets/icon.png',
       backgroundColor: '#0A1628',
     },
-    package: 'com.ganpro.app',
+    package: androidPreview ? 'com.ganpro.app.preview' : 'com.ganpro.app',
   },
   extra: {
     eas: {
@@ -31,6 +33,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
   },
   plugins: [
+    'expo-font',
+    'expo-secure-store',
     [
       'expo-build-properties',
       {
@@ -39,11 +43,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           compileSdkVersion: 36,
           targetSdkVersion: 36,
           minSdkVersion: 26,
-          ndkVersion: '26.1.10909125',
         },
       },
     ],
-    '@morrowdigital/watermelondb-expo-plugin',
+    ['@morrowdigital/watermelondb-expo-plugin', {disableJsi: true}],
     ['expo-av', { microphonePermission: false }],
     [
       'expo-notifications',

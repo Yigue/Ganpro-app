@@ -1,3 +1,4 @@
+import {readPolygon} from '@shared/utils/paddockGeometry';
 /**
  * Pure TypeScript GIS utilities for GanPro.
  * No React/RN imports.
@@ -24,32 +25,10 @@ export interface SvgPoint {
  */
 export function parseGeoJSON(raw: string): GeoPolygon | null {
   try {
-    const parsed = JSON.parse(raw);
-    let coordinates: number[][] | null = null;
-
-    if (parsed.type === 'Polygon') {
-      coordinates = parsed.coordinates?.[0] ?? null;
-    } else if (parsed.type === 'Feature' && parsed.geometry?.type === 'Polygon') {
-      coordinates = parsed.geometry.coordinates?.[0] ?? null;
-    } else if (
-      parsed.type === 'FeatureCollection' &&
-      Array.isArray(parsed.features) &&
-      parsed.features.length > 0
-    ) {
-      const firstFeature = parsed.features[0];
-      if (firstFeature?.geometry?.type === 'Polygon') {
-        coordinates = firstFeature.geometry.coordinates?.[0] ?? null;
-      }
-    }
-
-    if (!coordinates || !Array.isArray(coordinates)) return null;
-
-    const points: GeoPoint[] = coordinates.map((coord) => ({
-      lon: coord[0],
-      lat: coord[1],
-    }));
-
-    return { points };
+    const value: unknown = JSON.parse(raw);
+    const polygon=readPolygon(value);
+    if (!polygon) return null;
+    return {points:polygon.coordinates[0].map(([lon,lat])=>({lon,lat}))};
   } catch {
     return null;
   }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { RootStackParamList } from './navigationTypes';
 import { TabNavigator } from './TabNavigator';
@@ -11,6 +11,7 @@ export function RootNavigator() {
   return (
     <NavigationContainer
       theme={{
+        ...DarkTheme,
         dark: true,
         colors: {
           primary: colors.primary,

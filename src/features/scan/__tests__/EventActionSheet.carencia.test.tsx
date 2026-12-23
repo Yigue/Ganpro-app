@@ -1,103 +1,6 @@
-/**
- * Integration tests for EventActionSheet — Carencia & TACTO behavior.
- *
- * Covers:
- *   1. Animal in carencia → VACUNACION button disabled, banner visible
- *   2. Animal not in carencia → VACUNACION button enabled
- *   3. TACTO: selecting "Vacía" sets tactoResultado='vacia' and categoria changes
- *   4. TACTO: selecting "Preñada" does not change categoria
- */
-
-import React from 'react';
-import { render, fireEvent, waitFor, screen } from '@testing-library/react-native';
-
-// ── Database mock ──────────────────────────────────────────────────────────────
-
-const NOW = Date.now();
-const DAY = 86_400_000;
-
-const mockAnimal = {
-  id: 'animal-001',
-  idCaravana: 'AR123456',
-  loteId: 'lote-001',
-  categoria: 'Vaca',
-  estado: 'ACTIVO',
-};
-
-const mockCarenciaActiva = {
-  id: 'trat-001',
-  animalId: 'animal-001',
-  fechaFinCarencia: NOW + DAY * 5,
-  medicamentoId: 'med-001',
-};
-
-const mockFindByRfid = jest.fn();
-const mockGetCarenciaActivaDetalle = jest.fn();
-const mockUpdateCategoria = jest.fn();
-const mockCreate = jest.fn();
-const mockTransferToLote = jest.fn();
-const mockFetchLotes = jest.fn().mockResolvedValue([]);
-const mockFetchCount = jest.fn().mockResolvedValue(0);
-const mockWrite = jest.fn(async (fn: () => Promise<unknown>) => fn());
-
-jest.mock('@data/repositories/AnimalRepository', () => ({
-  AnimalRepository: jest.fn().mockImplementation(() => ({
-    findByRfid: mockFindByRfid,
-    transferToLote: mockTransferToLote,
-    updateCategoria: mockUpdateCategoria,
-  })),
-}));
-
-jest.mock('@data/repositories/EventoRepository', () => ({
-  EventoRepository: jest.fn().mockImplementation(() => ({
-    create: mockCreate,
-  })),
-}));
-
-jest.mock('@data/repositories/SanidadRepository', () => ({
-  SanidadRepository: jest.fn().mockImplementation(() => ({
-    getCarenciaActivaDetalle: mockGetCarenciaActivaDetalle,
-  })),
-}));
-
-jest.mock('@shared/hooks/useDatabase', () => ({
-  useDatabase: () => ({
-    get: jest.fn().mockReturnValue({
-      query: jest.fn().mockReturnValue({ fetch: mockFetchLotes, fetchCount: mockFetchCount }),
-      find: jest.fn().mockResolvedValue({ update: jest.fn(), hectareas: 10 }),
-    }),
-    write: mockWrite,
-  }),
-}));
-
-jest.mock('@shared/hooks/useHapticFeedback', () => ({
-  useHapticFeedback: () => ({
-    triggerSelection: jest.fn(),
-    triggerSuccess: jest.fn(),
-    triggerHeavy: jest.fn(),
-    triggerError: jest.fn(),
-  }),
-}));
-
-jest.mock('@gorhom/bottom-sheet', () => {
-  const React = require('react');
-  const { View, ScrollView } = require('react-native');
-  return {
-    BottomSheetModal: React.forwardRef(
-      ({ children, onDismiss }: { children: React.ReactNode; onDismiss?: () => void }, ref: React.Ref<unknown>) => {
-        React.useImperativeHandle(ref, () => ({
-          present: jest.fn(),
-          dismiss: jest.fn(),
-        }));
-        return <View>{children}</View>;
-      }
-    ),
-    BottomSheetScrollView: ({ children }: { children: React.ReactNode }) => (
-      <ScrollView>{children}</ScrollView>
-    ),
-  };
-});
-
+import {Alert} from 'react-native';
+import {render, fireEvent, waitFor, screen} from '@testing-library/react-native';
+import {mockAnimal, mockCarenciaActiva, mockFindByRfid, mockGetCarenciaActivaDetalle, mockCreate, mockUpdateCategoria, mockTransferToLote} from './eventAction.fixture';
 import { EventActionSheet } from '../EventActionSheet';
 
 // ── Tests ──────────────────────────────────────────────────────────────────────
@@ -147,21 +50,53 @@ describe('EventActionSheet — TACTO resultado', () => {
     mockUpdateCategoria.mockResolvedValue(undefined);
   });
 
-  it('shows descarte note when "Vacía" is selected', async () => {
-    render(
-      <EventActionSheet visible rfid="AR123456" onClose={jest.fn()} />
-    );
-
-    await waitFor(() => expect(mockFindByRfid).toHaveBeenCalled());
-
+  it('requires a result and records an empty diagnosis without changing category', async () => {
+    const close = jest.fn();
+    render(<EventActionSheet visible rfid="AR123456" onClose={close} />);
+    await waitFor(() => expect(screen.getByRole('button', {name: 'Tacto'}).props.accessibilityState.disabled).toBe(false));
     fireEvent.press(screen.getByText('Tacto'));
+    expect(screen.getByRole('button', {name: 'REGISTRAR EVENTO'}).props.accessibilityState.disabled).toBe(true);
+    fireEvent.press(screen.getByText('Vacía'));
+    fireEvent.press(screen.getByRole('button', {name: 'REGISTRAR EVENTO'}));
+    await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({animalId: mockAnimal.id, tipo: 'TACTO', tactoResultado: 'vacia', captureId: expect.any(String)}));
+    expect(mockUpdateCategoria).not.toHaveBeenCalled();
+    expect(mockTransferToLote).not.toHaveBeenCalled();
+    expect(screen.getByText(/Para actualizar el ciclo/)).toBeTruthy();
+  });
 
-    await waitFor(() => {
-      expect(screen.getByText(/Vacía — Descarte/i)).toBeTruthy();
-    });
+  it('preserves the same capture and result after a storage failure; prevents double submission', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const close = jest.fn();
+    mockCreate.mockRejectedValueOnce(new Error('private SQL detail'));
+    render(<EventActionSheet visible rfid="AR123456" onClose={close} />);
+    await waitFor(() => expect(screen.getByRole('button', {name: 'Tacto'}).props.accessibilityState.disabled).toBe(false));
+    fireEvent.press(screen.getByText('Tacto'));
+    fireEvent.press(screen.getByText('Preñada'));
+    const save = screen.getByRole('button', {name: 'REGISTRAR EVENTO'});
+    fireEvent.press(save); fireEvent.press(save);
+    await waitFor(() => expect(alert).toHaveBeenCalled());
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+    expect(close).not.toHaveBeenCalled();
+    expect(alert.mock.calls[0][1]).toContain('Referencia:');
+    expect(alert.mock.calls[0][1]).not.toContain('private SQL');
+    fireEvent.press(screen.getByRole('button', {name: 'REGISTRAR EVENTO'}));
+    await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
+    expect(mockCreate.mock.calls[1][0]).toEqual(mockCreate.mock.calls[0][0]);
+    alert.mockRestore();
+  });
 
-    fireEvent.press(screen.getByText(/Vacía — Descarte/i));
-
-    expect(screen.getByText(/Categoría cambiará a Vaca Descarte/i)).toBeTruthy();
+  it.each([
+    {sexo: 'M', categoria: 'Toro', estado: 'ACTIVO'},
+    {sexo: 'H', categoria: 'Ternera', estado: 'ACTIVO'},
+    {sexo: 'H', categoria: 'Vaca', estado: 'VENDIDO'},
+  ])('disables pregnancy diagnosis for an ineligible animal: %j', async fields => {
+    mockFindByRfid.mockResolvedValue({...mockAnimal, ...fields});
+    render(<EventActionSheet visible rfid="AR123456" onClose={jest.fn()} />);
+    await waitFor(() => expect(screen.getByText('sólo vientres activos')).toBeTruthy());
+    expect(screen.getByRole('button', {name: 'Tacto'}).props.accessibilityState.disabled).toBe(true);
+    fireEvent.press(screen.getByText('Tacto'));
+    expect(screen.queryByText('RESULTADO DEL TACTO')).toBeNull();
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 });

@@ -1,8 +1,9 @@
-import { Database, Q } from '@nozbe/watermelondb';
-import type { Query } from '@nozbe/watermelondb';
-import SuplementoModel from '../models/SuplementoModel';
-import RacionModel from '../models/RacionModel';
-import CondicionCorporalModel from '../models/CondicionCorporalModel';
+import {NativeValidationError} from '@shared/utils/nativeValidation';
+import type LoteModel from '../models/LoteModel';
+import { Q } from '@nozbe/watermelondb';
+import type { Query , Database} from '@nozbe/watermelondb';
+import type SuplementoModel from '../models/SuplementoModel';
+import type CondicionCorporalModel from '../models/CondicionCorporalModel';
 
 export class NutricionRepository {
   constructor(private database: Database) {}
@@ -19,6 +20,9 @@ export class NutricionRepository {
     stockKg?: number;
     proveedor?: string;
   }): Promise<SuplementoModel> {
+    if (!params.nombre.trim() || !params.tipo.trim() || !Number.isFinite(params.materiaSecaPct) || params.materiaSecaPct < 0 || params.materiaSecaPct > 100 ||
+      [params.proteinaBrutaPct, params.energiaMcalKg, params.precioPorTonelada, params.stockKg].some(value => value != null && (!Number.isFinite(value) || value < 0)) ||
+      (params.proteinaBrutaPct != null && params.proteinaBrutaPct > 100)) throw new NativeValidationError('Revisá el nombre, los porcentajes y los importes del suplemento.');
     return this.database.write(async () => {
       return this.database.get<SuplementoModel>('suplementos').create((s) => {
         s.nombre = params.nombre;
@@ -37,53 +41,6 @@ export class NutricionRepository {
     return this.database.get<SuplementoModel>('suplementos').query();
   }
 
-  // ── Raciones ────────────────────────────────────────────────────────────────
-
-  /**
-   * Deactivates any currently active racion for the same lote, then creates
-   * a new active racion. Both operations run inside a single write transaction.
-   */
-  async createRacion(params: {
-    loteId: string;
-    suplementoId: string;
-    kgDiaAnimal: number;
-    fechaInicio: number;
-    fechaFin?: number;
-    notas?: string;
-  }): Promise<RacionModel> {
-    return this.database.write(async () => {
-      // Deactivate previous active raciones for this lote
-      const activeRaciones = await this.database
-        .get<RacionModel>('raciones')
-        .query(Q.where('lote_id', params.loteId), Q.where('activa', true))
-        .fetch();
-
-      await Promise.all(
-        activeRaciones.map((r) =>
-          r.update((rec) => {
-            rec.activa = false;
-          })
-        )
-      );
-
-      return this.database.get<RacionModel>('raciones').create((r) => {
-        r.loteId = params.loteId;
-        r.suplementoId = params.suplementoId;
-        r.kgDiaAnimal = params.kgDiaAnimal;
-        r.fechaInicio = params.fechaInicio;
-        r.fechaFin = params.fechaFin ?? null;
-        r.notas = params.notas ?? '';
-        r.activa = true;
-      });
-    });
-  }
-
-  queryRacionesActivasByLote(loteId: string): Query<RacionModel> {
-    return this.database
-      .get<RacionModel>('raciones')
-      .query(Q.where('lote_id', loteId), Q.where('activa', true));
-  }
-
   // ── Condición Corporal ──────────────────────────────────────────────────────
 
   async createCC(params: {
@@ -94,7 +51,11 @@ export class NutricionRepository {
     evaluador?: string;
     notas?: string;
   }): Promise<CondicionCorporalModel> {
+    if (!Number.isFinite(params.score) || params.score < 1 || params.score > 9 || !Number.isFinite(params.fecha)) {
+      throw new NativeValidationError('Ingresá condición corporal entre 1 y 9 y una fecha válida.');
+    }
     return this.database.write(async () => {
+      await this.database.get<LoteModel>('lotes').find(params.loteId);
       return this.database
         .get<CondicionCorporalModel>('condicion_corporal')
         .create((cc) => {

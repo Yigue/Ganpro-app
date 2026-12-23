@@ -13,12 +13,15 @@ export default class AnimalModel extends Model {
   };
 
   @text('id_caravana') idCaravana!: string;
+  @field('rfid') rfid!: string | null;
   @text('sexo') sexo!: string;           // 'M' | 'H'
   @text('categoria') categoria!: string;
   @text('raza') raza!: string;
   @field('fecha_nacimiento') fechaNacimiento!: number | null;
   @text('estado') estado!: string;       // ACTIVO | VENDIDO | MUERTO
-  @field('lote_id') loteId!: string;
+  @field('lote_id') loteId!: string | null;
+  @field('potrero_id') potreroId!: string | null;
+  @field('peso_actual') pesoActual!: number | null;
   @field('synced_at') syncedAt!: number | null;
   @readonly @date('created_at') createdAt!: Date;
   @date('updated_at') updatedAt!: Date;

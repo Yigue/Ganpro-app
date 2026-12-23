@@ -8,8 +8,10 @@ import {
   Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useScanStore } from '@store/scanStore';
+import {useSettingsStore} from '@store/settingsStore';
+import {useIsFocused} from '@react-navigation/native';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useScanRecovery,useScanStore } from '@store/scanStore';
 import { useSyncStore } from '@store/syncStore';
 import { useRFIDScanner } from './hooks/useRFIDScanner';
 import { AnimalRegistrationModal } from './AnimalRegistrationModal';
@@ -38,8 +40,10 @@ const SHOW_MOCK_BUTTON =
   __DEV__ || process.env.EXPO_PUBLIC_ENABLE_MOCK_BUTTON === 'true';
 
 export function ScanScreen() {
+  const recovery=useScanRecovery();
   const currentRfid = useScanStore(s => s.currentRfid);
   const phase = useScanStore(s => s.phase);
+  const scanError = useScanStore(s => s.scanError);
   const isRegistrationModalOpen = useScanStore(s => s.isRegistrationModalOpen);
   const isEventSheetOpen = useScanStore(s => s.isEventSheetOpen);
   const closeRegistrationModal = useScanStore(s => s.closeRegistrationModal);
@@ -61,13 +65,16 @@ export function ScanScreen() {
   const openBulkRegistration = useScanStore(s => s.openBulkRegistration);
   const closeBulkRegistration = useScanStore(s => s.closeBulkRegistration);
   const isOnline = useSyncStore(s => s.isOnline);
+  const hasServer = useSettingsStore(s => Boolean(s.syncApiUrl));
   const syncStatus = useSyncStore(s => s.status);
-
-  const { inputRef, ensureFocus, onSubmitEditing, onChangeText, injectMock } =
-    useRFIDScanner();
 
   const [selectedQueueItem, setSelectedQueueItem] = useState<QueueItem | null>(null);
   const itemDetailModalRef = useRef<BottomSheetModal>(null);
+  const isFocused = useIsFocused();
+  const readerEnabled = isFocused && recovery.ready && (!batchMode || sessionActive) && !selectedQueueItem &&
+    !isRegistrationModalOpen && !isEventSheetOpen && !isBatchSheetOpen && !isBulkRegistrationOpen;
+  const {inputRef, ensureFocus, onBlur, onFocus, isReady, onSubmitEditing, injectMock} =
+    useRFIDScanner(readerEnabled);
 
   // Drive the ItemDetailModal via ref instead of visible prop
   useEffect(() => {
@@ -133,7 +140,7 @@ export function ScanScreen() {
     setSelectedQueueItem(item);
   }, []);
 
-  const handleItemProcessed = useCallback((_rfid: string) => {
+  const handleItemProcessed = useCallback(() => {
     setSelectedQueueItem(null);
     ensureFocus();
   }, [ensureFocus]);
@@ -143,6 +150,7 @@ export function ScanScreen() {
     ensureFocus();
   }, [ensureFocus]);
 
+  if(!recovery.ready)return <SafeAreaView style={{flex:1,padding:24,backgroundColor:colors.background}}><Text style={{color:colors.textPrimary}}>{recovery.failed?'Las lecturas guardadas requieren recuperación. Abrí Ajustes para conservar una copia antes de continuar.':'Recuperando las lecturas guardadas…'}</Text></SafeAreaView>;
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
 
@@ -155,20 +163,20 @@ export function ScanScreen() {
        *
        * CRITICAL: Do NOT move or conditionally render this input. It MUST stay
        * unconditionally in ScanScreen at the root level to ensure HID events
-       * are captured at all times.
+       * are captured only while this screen owns focus and no form is open.
        */}
       <TextInput
         ref={inputRef}
         style={styles.hiddenInput}
-        autoFocus={true}
+        editable={Boolean(readerEnabled)}
         showSoftInputOnFocus={false}
         autoCorrect={false}
         autoCapitalize="none"
         keyboardType="default"
         returnKeyType="done"
         onSubmitEditing={onSubmitEditing}
-        onChangeText={onChangeText}
-        onBlur={ensureFocus}
+        onBlur={onBlur}
+        onFocus={onFocus}
         blurOnSubmit={false}
         testID="rfid-input"
         accessible={false}
@@ -187,12 +195,17 @@ export function ScanScreen() {
       <View style={styles.statusBar}>
         <View style={[styles.dot, { backgroundColor: isOnline ? colors.success : colors.error }]} />
         <Text style={styles.statusText}>
-          {isOnline ? 'En línea' : 'Sin conexión'}
+          {!hasServer ? 'Guardado local · Servidor sin configurar' : isOnline ? 'Red disponible' : 'Sin conexión'}
           {syncStatus === 'syncing' ? ' · Sincronizando...' : ''}
           {syncStatus === 'success' ? ' · Sincronizado ✓' : ''}
         </Text>
       </View>
 
+      {scanError && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{color: colors.error, paddingHorizontal: spacing.md}}>{scanError}</Text>}
+
+      <Text accessibilityLiveRegion="polite" style={{color: isReady ? colors.success : colors.textSecondary, paddingHorizontal: spacing.md}}>
+        {readerEnabled ? isReady ? 'Lector listo' : 'Activando lector · tocá para activar si el foco automático está deshabilitado' : 'Lector en pausa'}
+      </Text>
       {/* Mode toggle */}
       <View style={styles.segmentedWrapper}>
         <SegmentedControl
@@ -272,8 +285,8 @@ export function ScanScreen() {
         )}
       </View>
 
-      {/* Bottom refocus button — individual mode only */}
-      {!batchMode && (
+      {/* Explicit activation is also available for a session with automatic focus disabled. */}
+      {(!batchMode || sessionActive) && (
         <TouchableOpacity
           style={styles.refocusButton}
           onPress={handleManualRefocus}
@@ -282,7 +295,7 @@ export function ScanScreen() {
           accessibilityRole="button"
         >
           <Text style={styles.refocusButtonText}>
-            {phase === 'idle' ? 'TAP PARA ESCANEAR' : 'NUEVO ESCANEO'}
+            {batchMode ? 'ACTIVAR LECTOR' : phase === 'idle' ? 'TAP PARA ESCANEAR' : 'NUEVO ESCANEO'}
           </Text>
         </TouchableOpacity>
       )}

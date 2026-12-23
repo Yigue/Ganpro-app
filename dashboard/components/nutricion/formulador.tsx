@@ -37,7 +37,8 @@ export function Formulador({
   const sup = useMemo(() => new Map(suplementos.map((s) => [s.id, s])), [suplementos]);
 
   const total = items.reduce((a, i) => a + (i.porcentaje || 0), 0);
-  const costoKg = total ? items.reduce((a, i) => a + ((i.porcentaje || 0) / 100) * ((sup.get(i.suplemento_id)?.precio_por_tonelada ?? 0) / 1000), 0) / (total / 100) : 0;
+  const missingPrice = items.some(i => sup.get(i.suplemento_id)?.precio_por_tonelada == null);
+  const costoKg = missingPrice ? null : total ? items.reduce((a, i) => a + ((i.porcentaje || 0) / 100) * ((sup.get(i.suplemento_id)?.precio_por_tonelada ?? 0) / 1000), 0) / (total / 100) : 0;
   const ms = total ? items.reduce((a, i) => a + ((i.porcentaje || 0) / 100) * (sup.get(i.suplemento_id)?.materia_seca_pct ?? 0), 0) / (total / 100) : 0;
 
   const cambiarRacion = (id: string) => {
@@ -152,7 +153,7 @@ export function Formulador({
                       <TD className="text-right tabular-nums">{n}</TD>
                       <TD className="text-right tabular-nums">{g}</TD>
                       <TD className="text-right tabular-nums">{fmtNum((n * g * 30) / 1000)}</TD>
-                      <TD className="text-right tabular-nums">{fmtARS((g / 1000) * costoKg)}</TD>
+                      <TD className="text-right tabular-nums">{fmtARS(costoKg == null ? null : (g / 1000) * costoKg)}</TD>
                     </TR>
                   );
                 })}

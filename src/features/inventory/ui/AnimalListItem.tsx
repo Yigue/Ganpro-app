@@ -1,5 +1,6 @@
+import {displayAnimalIdentity} from '@shared/utils/animalIdentity';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import type AnimalModel from '@data/models/AnimalModel';
 import { StatusBadge } from '@shared/components/StatusBadge';
 import { colors, spacing, typography } from '@theme/index';
@@ -20,10 +21,10 @@ export function AnimalListItem({ animal, onPress }: AnimalListItemProps) {
   const sexoLabel = animal.sexo === 'M' ? 'Macho' : 'Hembra';
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity accessibilityRole="button" onPress={() => onPress?.(animal)} style={styles.container}>
       <View style={styles.info}>
         <Text style={styles.caravana} numberOfLines={1}>
-          {animal.idCaravana}
+          {displayAnimalIdentity(animal)}
         </Text>
         <Text style={styles.meta}>
           {sexoLabel}
@@ -34,7 +35,7 @@ export function AnimalListItem({ animal, onPress }: AnimalListItemProps) {
         label={animal.categoria}
         categoria={animal.categoria as CategoriaType}
       />
-    </View>
+    </TouchableOpacity>
   );
 }
 

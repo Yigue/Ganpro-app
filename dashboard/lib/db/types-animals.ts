@@ -29,6 +29,8 @@ export interface Lote extends Base {
 export type EstadoAnimal = 'ACTIVO' | 'VENDIDO' | 'MUERTO' | 'DESCARTE';
 
 export interface Animal extends Base {
+  madre_id?:string|null;padre_id?:string|null;
+  visual_pendiente?:boolean;
   id_caravana: string;
   rfid: string | null;
   sexo: 'M' | 'H';
@@ -52,6 +54,8 @@ export interface AnimalMovement extends Base {
 }
 
 export interface Evento extends Base {
+  correccion_de?:string|null;
+  origen_peso?: string;
   animal_id: string;
   tipo: string;
   valor: number | null;

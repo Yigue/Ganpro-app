@@ -1,0 +1,9 @@
+diff --git a/node_modules/@nozbe/watermelondb/react/withObservables/index.d.ts b/node_modules/@nozbe/watermelondb/react/withObservables/index.d.ts
+index 843376c..8621c17 100644
+--- a/node_modules/@nozbe/watermelondb/react/withObservables/index.d.ts
++++ b/node_modules/@nozbe/watermelondb/react/withObservables/index.d.ts
+@@ -1,3 +1,3 @@
+-import { ComponentType, NamedExoticComponent } from 'react'
++import { ComponentType, NamedExoticComponent, JSX } from 'react'
+ import { Observable } from 'rxjs'
+ import hoistNonReactStatics = require('hoist-non-react-statics')

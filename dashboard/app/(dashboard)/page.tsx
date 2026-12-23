@@ -66,7 +66,7 @@ export default async function InicioPage() {
   const filas = valuacion.map((v) => ({
     categoria: v.categoria,
     cabezas: v.cabezas,
-    ev: v.cabezas * (evs.get(v.categoria) ?? 1),
+    ev: evs.has(v.categoria) ? v.cabezas * evs.get(v.categoria)! : null,
     pesoPromedio: v.pesoPromedio,
   }));
 

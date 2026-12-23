@@ -25,7 +25,7 @@ export function canEdit(rol: Rol | undefined): boolean {
 export async function requireRol(...roles: Rol[]): Promise<Perfil> {
   const perfil = await getSessionPerfil();
   if (!perfil) throw new DomainError('UNAUTHORIZED');
-  if (!roles.includes(perfil.rol)) {
+  if (perfil.aprobado === false || !roles.includes(perfil.rol)) {
     throw new DomainError('FORBIDDEN');
   }
   return perfil;
