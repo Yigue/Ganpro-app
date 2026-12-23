@@ -4,6 +4,7 @@ test('admin navigates real home, cash and map, draws and persists a polygon',asy
  test.setTimeout(90000);
  await page.route('**/api/potreros/*/clima',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({fetchedAt:Date.now(),reference:[-58.4,-32.4],recent:{days:7,from:'2026-11-01',to:'2026-11-07',rain:5,et0:25,balance:-20,min:8,max:25,wind:10},forecast:{days:7,from:'2026-11-08',to:'2026-11-14',rain:20,et0:25,balance:-5,min:7,max:28,wind:15},recommendations:['Revisar disponibilidad de forraje antes de aumentar la carga.']})}));
  const errors:string[]=[];page.on('pageerror',e=>errors.push(new URL(page.url()).pathname+': '+e.message));
+ page.on('console',message=>{if(['error','warning'].includes(message.type())&&/hydrat|Minified React error/i.test(message.text()))errors.push(new URL(page.url()).pathname+': '+message.text());});
  await page.goto('/login');await page.getByLabel('Email',{exact:true}).fill('admin@test.invalid');await page.getByLabel('Contraseña',{exact:true}).fill('local-test-only');await page.getByRole('button',{name:'Ingresar',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Caja y compromisos'})).toBeVisible();
  await page.goto('/finanzas');await expect(page.getByRole('heading',{name:'Finanzas: caja y obligaciones',exact:true})).toBeVisible();
