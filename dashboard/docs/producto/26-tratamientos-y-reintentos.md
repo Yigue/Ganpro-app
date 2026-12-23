@@ -45,6 +45,14 @@ fallo de guardado con reintento estable y doble confirmación. La cola se prueba
 almacenamiento, concurrencia, confirmación previa, campos reordenados y contenido incompatible.
 Se conservan las verificaciones de tacto sin descarte y pesaje con reenvío.
 
+PostgreSQL: **107 casos aprobados**, 22 archivos, en base local aislada con contrato 97.
+Tres regresiones nuevas comprueban el intercambio v3 de la observación TACTO sin efectos
+sobre el animal/ciclos, el comando de dispositivo sanitario y la dosis desconocida. En el
+caso numérico, 10 ml con valor ARS 100 menos 2,5 ml aplicados dejan 7,5 ml y ARS 75 de
+inventario; el costo sanitario congelado es ARS 25, no el precio de catálogo de ARS 999.
+El reenvío devuelve un recibo y un destinatario; el retiro queda a diez días y caja no cambia.
+No se ejecutan estas pruebas sobre la base real.
+
 El piloto Android incorpora el recorrido del panel sanitario con teclado y el bloqueo de
 captura sin autorización, además del tacto vacío y las dos actualizaciones SQLite históricas.
 La compilación/ejecución del APK se registra cuando termine CI. No sustituye el ensayo físico,
