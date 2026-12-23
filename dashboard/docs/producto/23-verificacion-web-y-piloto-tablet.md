@@ -7,14 +7,16 @@ usarse como registro único. Esta página reúne la evidencia reciente; los regi
 ## Dashboard publicado
 
 - Dominio: https://ganpro-app.vercel.app.
-- Código publicado: `a67ae01b3118f264c5e07dbeccdb4525ab7ac4b6`.
-- Producción `dpl_6n3wAMnJvg7hMthKrdL6h5gUTJy7`, estado READY y dominio principal asignado.
-- [CI Dashboard aprobado](https://github.com/Yigue/Ganpro-app/actions/runs/50902796915):
+- Código publicado: `c41f4458f68d1ef18ca744f23bc1ba42e939b5a2`.
+- Producción `dpl_8amrww7miDkRdbXbte77YQ8HP99k`, estado READY y dominio principal asignado.
+- [CI Dashboard aprobado](https://github.com/Yigue/Ganpro-app/actions/runs/51222782990):
   105 unitarias web, 104 PostgreSQL/RPC/RLS, 26 recorridos de navegador, tipos,
   lint, build, auditoría y ensayos protegidos de actualización hasta contrato 97.
-- El mismo conjunto de 26 recorridos pasó localmente con Node 22 y Chromium.
-  El mapa conserva dibujo, seis recargas, selección, capas y exportación sin
-  errores de página. Se prueba también conflicto de fórmula y kg fraccionados.
+- El mismo conjunto de 26 recorridos pasó localmente con Node 22 y Chromium,
+  Next 16.5.3 y React 19.2.9.
+  El mapa conserva dibujo, doce recargas, selección, capas y exportación sin
+  errores ni avisos de hidratación; la prueba adicional de cien recargas está en
+  [24](24-render-web-y-aceptacion.md). Se prueba también conflicto de fórmula y kg fraccionados.
 - Desde producción: login 200; las rutas privadas, incluida exportación y
   consulta de análisis, redirigen a login; ping de dispositivo inválido 401 con
   mensaje operativo y referencia. No se usan sesiones de otras personas ni se
@@ -26,7 +28,7 @@ usarse como registro único. Esta página reúne la evidencia reciente; los regi
 
 El PR #4 sigue abierto contra `v1`. Publicar el commit probado no fusiona la rama.
 La referencia anterior para evaluar una reversión web es
-`dpl_BSynYwJje9SwiV6PCvUB6ZaWaDU6` (`7c59b33`). Una reversión web no revierte la base;
+`dpl_6n3wAMnJvg7hMthKrdL6h5gUTJy7` (`a67ae01`). Una reversión web no revierte la base;
 revisar compatibilidad antes de hacerlo y conservar las capturas de los teléfonos.
 
 ## Piloto Android

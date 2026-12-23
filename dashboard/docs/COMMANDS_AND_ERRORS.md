@@ -181,3 +181,10 @@ dinámico para no insertar un punto mínimo fuera de pantalla. El recorrido nati
 comprueba los controles de selección/alta, su persistencia y la pesada posterior.
 Un mock del componente no acredita posición ni acceso con el teclado nativo.
 Ver [verificación vigente](producto/23-verificacion-web-y-piloto-tablet.md).
+
+
+Los cambios del renderer, contenedores o límites de carga deben verificar también
+la finalización visible de las acciones, no sólo su escritura SQL. Un formulario
+no puede quedar indefinidamente en «Guardando» después de confirmar. Los ensayos
+del mapa conservan los controles de errores de página y avisos de hidratación.
+Ver [compatibilidad y aceptación](producto/24-render-web-y-aceptacion.md).
