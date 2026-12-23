@@ -4,7 +4,6 @@ import {resolveAnimalIdentity} from '@shared/utils/animalIdentity';
 import type { Database} from '@nozbe/watermelondb';
 import { Q } from '@nozbe/watermelondb';
 import type AnimalModel from '../models/AnimalModel';
-import type EventoModel from '../models/EventoModel';
 
 /**
  * Repository encapsulates all DB access for animals.
@@ -72,21 +71,4 @@ export class AnimalRepository {
     await applyManga(this.database, {action:'CAMBIO_CATEGORIA', ids:[animal.id], weights:{}, lotId:null, category:newCategoria, notes:''});
   }
 
-  async updateEstado(
-    animal: AnimalModel,
-    newEstado: string,
-    notas?: string
-  ): Promise<void> {
-    await this.database.write(async () => {
-      await this.database.get<EventoModel>('eventos').create((evento) => {
-        evento.animalId = animal.id;
-        evento.tipo = 'BAJA';
-        evento.notas = notas ?? '';
-        evento.timestamp = Date.now();
-      });
-      await animal.update((a) => {
-        a.estado = newEstado;
-      });
-    });
-  }
 }
