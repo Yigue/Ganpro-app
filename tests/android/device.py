@@ -87,13 +87,18 @@ def tap(label, contains=False):
 
 
 def type_text(text):
-    # adb shell rejoins argv: input text needs %s for spaces to remain one argument.
-    # Scenarios use only hard-coded ASCII values, never production input or credentials.
-    adb('shell', 'input', 'text', text.replace(' ', '%s'))
+    # Manual form input: adb's zero-delay key sequence can outrun controlled fields.
+    # Spaces must remain one input argument after adb shell rejoins argv.
+    assert re.fullmatch(r'[A-Za-z0-9:/.,_ -]*', text), 'Only hard-coded ASCII form fixtures'
+    for character in text:
+        adb('shell', 'input', 'text', '%s' if character == ' ' else character)
+        time.sleep(0.06)
 
 
 def scan(rfid):
-    type_text(rfid)
+    # Keep the reader test as a burst, independently of human-paced form typing.
+    assert re.fullmatch(r'[A-Za-z0-9]{6,64}', rfid), 'Only synthetic RFID fixtures'
+    adb('shell', 'input', 'text', rfid)
     adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
 
 
